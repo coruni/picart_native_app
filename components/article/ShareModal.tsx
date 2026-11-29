@@ -3,6 +3,7 @@ import {
   CreateReportDtoTypeEnum,
   isAuthRedirectedError,
 } from "@/api";
+import { shareArticle } from "@/api/compat";
 import { ArticleData } from "@/types/article";
 import ThemedText from "@/components/ui/ThemedText";
 import { useConfirm } from "@/hooks/useConfirm";
@@ -214,7 +215,12 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
     const url = `${WEB_URL}/article/${data.id}`;
     dismiss();
     try {
-      await Share.share({ message: url, url });
+      const result = await Share.share({ message: url, url });
+      // 用户取消的不算一次分享
+      if (result.action !== Share.dismissedAction) {
+        // 计数失败不影响分享本身，也不打扰用户
+        void shareArticle(String(data.id), "link").catch(() => {});
+      }
     } catch {
       // user cancelled
     }

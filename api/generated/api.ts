@@ -23037,15 +23037,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
          * @summary 用户注册
          * @param {DtoRegisterRequest} dtoRegisterRequest 
-         * @param {string} [deviceId] 设备标识（可选；前端由默认 header 统一带，与登录同口径，缺省 20016）
          * @param {string} [authorization] 
-         * @param {string} [deviceId2] 
+         * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerRegisterUser: async (dtoRegisterRequest: DtoRegisterRequest, deviceId?: string, authorization?: string, deviceId2?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerRegisterUser: async (dtoRegisterRequest: DtoRegisterRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'dtoRegisterRequest' is not null or undefined
             assertParamExists('userControllerRegisterUser', 'dtoRegisterRequest', dtoRegisterRequest)
             const localVarPath = `/user/register`;
@@ -23063,14 +23062,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
-            if (deviceId != null) {
-                localVarHeaderParameter['device-id'] = String(deviceId);
-            }
             if (authorization != null) {
                 localVarHeaderParameter['Authorization'] = String(authorization);
             }
-            if (deviceId2 != null) {
-                localVarHeaderParameter['Device-Id'] = String(deviceId2);
+            if (deviceId != null) {
+                localVarHeaderParameter['Device-Id'] = String(deviceId);
             }
             if (deviceName != null) {
                 localVarHeaderParameter['Device-Name'] = String(deviceName);
@@ -29343,16 +29339,15 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
          * @summary 用户注册
          * @param {DtoRegisterRequest} dtoRegisterRequest 
-         * @param {string} [deviceId] 设备标识（可选；前端由默认 header 统一带，与登录同口径，缺省 20016）
          * @param {string} [authorization] 
-         * @param {string} [deviceId2] 
+         * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerRegisterUser(dtoRegisterRequest: DtoRegisterRequest, deviceId?: string, authorization?: string, deviceId2?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRegisterUser(dtoRegisterRequest, deviceId, authorization, deviceId2, deviceName, deviceType, options);
+        async userControllerRegisterUser(dtoRegisterRequest: DtoRegisterRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRegisterUser(dtoRegisterRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerRegisterUser']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -33968,16 +33963,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
          * @summary 用户注册
          * @param {DtoRegisterRequest} dtoRegisterRequest 
-         * @param {string} [deviceId] 设备标识（可选；前端由默认 header 统一带，与登录同口径，缺省 20016）
          * @param {string} [authorization] 
-         * @param {string} [deviceId2] 
+         * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerRegisterUser(dtoRegisterRequest: DtoRegisterRequest, deviceId?: string, authorization?: string, deviceId2?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebCallback200Response> {
-            return localVarFp.userControllerRegisterUser(dtoRegisterRequest, deviceId, authorization, deviceId2, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerRegisterUser(dtoRegisterRequest: DtoRegisterRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebCallback200Response> {
+            return localVarFp.userControllerRegisterUser(dtoRegisterRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -38817,16 +38811,15 @@ export class DefaultApi extends BaseAPI {
      * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
      * @summary 用户注册
      * @param {DtoRegisterRequest} dtoRegisterRequest 
-     * @param {string} [deviceId] 设备标识（可选；前端由默认 header 统一带，与登录同口径，缺省 20016）
      * @param {string} [authorization] 
-     * @param {string} [deviceId2] 
+     * @param {string} [deviceId] 
      * @param {string} [deviceName] 
      * @param {string} [deviceType] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerRegisterUser(dtoRegisterRequest: DtoRegisterRequest, deviceId?: string, authorization?: string, deviceId2?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerRegisterUser(dtoRegisterRequest, deviceId, authorization, deviceId2, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerRegisterUser(dtoRegisterRequest: DtoRegisterRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerRegisterUser(dtoRegisterRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

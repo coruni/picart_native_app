@@ -1,4 +1,5 @@
 import { api, DtoArticleReactionRequestReactionTypeEnum } from "@/api";
+import { reactArticle } from "@/api/compat";
 import { ArticleData } from "@/types/article";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
@@ -222,17 +223,9 @@ function ReactionsStats({ article, onArticleInteractionChange }: Props) {
         if (wasReacted) {
           await api.articleControllerDislikeArticle(String(article.id));
         } else {
-          await api.articleControllerLike(
+          await reactArticle(
             String(article.id),
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            {
-              data: {
-                reaction_type: emoji as DtoArticleReactionRequestReactionTypeEnum,
-              },
-            },
+            emoji as DtoArticleReactionRequestReactionTypeEnum,
           );
         }
 

@@ -3,6 +3,7 @@ import {
   DtoArticleReactionRequestReactionTypeEnum,
   isAuthRedirectedError,
 } from "@/api";
+import { reactArticle } from "@/api/compat";
 import { ArticleData } from "@/types/article";
 import { TipBubble } from "@/constants/theme";
 import ShareModal from "@/components/article/ShareModal";
@@ -885,13 +886,9 @@ function ViewerModal({
 
     try {
       if (nextLiked) {
-        await api.articleControllerLike(
+        await reactArticle(
           String(article.id),
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          { data: { reaction_type: DtoArticleReactionRequestReactionTypeEnum.Like } },
+          DtoArticleReactionRequestReactionTypeEnum.Like,
         );
       } else {
         await api.articleControllerDislikeArticle(String(article.id));

@@ -30,7 +30,7 @@
 - `void 参数` 占位清零：`sortByParam(...)`、`messageControllerMarkAllAsRead(type)` 都真的传了；热词接口仍没有 `limit`，改成本地 `slice(0, HOT_LIMIT)`（见二.2）。
 - `/user/register` 的小写 `device-id` header 由 `scripts/patch-openapi.mjs` 在生成前自动改成可选，body 回到第一个参数，注册调用从 `register(deviceId, body)` 收回 `register(body)`，`getDeviceId()` 不再需要在页面里调（client 的默认 header 已经带了）。`openapi.json` 保持后端原样，见第三节 1。
 - 装饰页映射层只填本体字段的写法改掉了，`is_owned` 是 `*bool`，所以按「有值就用、没值当没有归属语境」处理。
-- `api/compat.ts` 仍是 5 个函数：`sendVerificationCode`、`changePassword`、`resetPassword`、`sendSmsCode`、`smsLogin`。
+- `api/compat.ts` 现在 7 个函数：`sendVerificationCode`、`changePassword`、`resetPassword`、`sendSmsCode`、`smsLogin`，以及两个带路径参数、只能把 body 塞进 `options` 的 `reactArticle`（点赞表情）、`shareArticle`（分享计数）。
 - API 字段相关的 `as unknown as` 断言全部去掉；剩下的 2 处是 socket payload / 上传 Blob 的运行时桥接，与 spec 无关。
 
 **浏览历史不需要额外主键**：一条记录对应一篇文章，看多次记在 `view_count` 里，所以 `article_id` 就是唯一键，单条删除 `DELETE /article/browse/{article_id}` / 批量删除 `POST /article/browse/batch-delete` 都按它来。前端已按这个模型去重。历史页目前只有「清空」，没有做单条删除 UI。
@@ -39,12 +39,13 @@
 
 ## 二、还缺什么（按影响排序）
 
-### 1. 5 个接口没有 requestBody（还在，影响最大）
+### 1. 7 个接口没有 requestBody（还在，影响最大）
 
 `POST /auth/sms/login`、`POST /auth/sms/send` 的 DTO 已经在 components 里（`dto.SmsLoginRequest{phone, code}`、`dto.SmsCodeRequest{phone, scene}`），但 spec 没声明 `requestBody`，生成器把 body 吞成了第一个 header 参数。
 
 - 前端位置：`api/compat.ts` 的 `smsLogin` / `sendSmsCode` 手动补 body。
-- 同样缺 body 的还有 `userControllerSendVerificationCode`（`DtoEmailCodeRequest`）、`userControllerChangePassword`（`DtoChangePasswordRequest`）、`userControllerResetPassword`（`DtoResetPasswordRequest`），一共 5 个。
+- 同样缺 body 的还有 `userControllerSendVerificationCode`（`DtoEmailCodeRequest`）、`userControllerChangePassword`（`DtoChangePasswordRequest`）、`userControllerResetPassword`（`DtoResetPasswordRequest`）。
+- 带路径参数、没法顶掉第一个参数的两个：`POST /article/{id}/like`（`dto.ArticleReactionRequest{reaction_type}`）、`POST /article/{id}/share`（`dto.ArticleShareRequest{channel}`）。这两个的 body 目前在 `reactArticle` / `shareArticle` 里塞进生成方法的最后一个 `options` 参数，生成器会把它展开进 axios 配置，实际请求能带上；但 spec 一旦补上 `requestBody`，这两个调用会变成「把 body 当 options 传」，要立刻改回直接传 body。
 - 发码 / 短信登录入口：`app/auth/index.tsx` 的「短信登录」已写好，但用 `SMS_LOGIN_ENABLED = false` 关着，后端开通后翻成 `true` 即可。
 
 ### 2. 热词接口没有 `limit`

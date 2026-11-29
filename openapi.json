@@ -19376,16 +19376,6 @@
         ],
         "parameters": [
           {
-            "name": "device-id",
-            "in": "header",
-            "description": "设备标识（与登录同口径，缺省 20016）",
-            "required": false,
-            "example": "device-abc123",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "Authorization",
             "in": "header",
             "description": "",
@@ -19434,7 +19424,15 @@
               "schema": {
                 "$ref": "#/components/schemas/dto.RegisterRequest"
               },
-              "examples": {}
+              "example": {
+                "email": "alice@example.com",
+                "invite_code": "AB12CD",
+                "nickname": "爱丽丝",
+                "password": "Sakura010422",
+                "phone": "13800138000",
+                "username": "maplene",
+                "verification_code": ""
+              }
             }
           },
           "required": true
@@ -25492,7 +25490,7 @@
             "in": "path",
             "description": "分组名",
             "required": true,
-            "example": "",
+            "example": "storage",
             "schema": {
               "type": "string"
             }
@@ -25548,7 +25546,17 @@
                 "items": {
                   "$ref": "#/components/schemas/dto.ConfigRequest"
                 }
-              }
+              },
+              "example": [
+                {
+                  "key": "storage_driver",
+                  "value": "local"
+                },
+                {
+                  "key": "upload_url",
+                  "value": "http://testend.cerylab.com"
+                }
+              ]
             }
           },
           "required": true
@@ -25791,7 +25799,34 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "7": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "8": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "9": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "10": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Resource conflict",
@@ -25809,7 +25844,25 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "12": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "13": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "14": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Resource conflict",
@@ -25827,7 +25880,25 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "16": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "17": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "18": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Resource conflict",
@@ -25845,7 +25916,25 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "20": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "21": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Resource conflict",
+                      "status_code": 10005,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "22": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Resource conflict",
@@ -25863,88 +25952,7 @@
                       "timestamp": 1795540372656
                     }
                   },
-                  "25": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "27": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "29": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "31": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "33": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "35": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "37": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "39": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "41": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Resource conflict",
-                      "status_code": 10005,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "43": {
+                  "24": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Resource conflict",
@@ -25990,79 +25998,7 @@
                   }
                 },
                 "examples": {
-                  "7": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "10": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "12": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "14": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "16": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "18": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "20": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "22": {
-                    "summary": "成功示例",
-                    "value": {
-                      "message": "Too many requests, please try again later",
-                      "status_code": 10006,
-                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
-                      "timestamp": 1795540372656
-                    }
-                  },
-                  "24": {
+                  "25": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Too many requests, please try again later",
@@ -26080,7 +26016,25 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "27": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "28": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "29": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Too many requests, please try again later",
@@ -26098,7 +26052,25 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "31": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "32": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "33": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Too many requests, please try again later",
@@ -26116,7 +26088,25 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "35": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "36": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "37": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Too many requests, please try again later",
@@ -26134,7 +26124,25 @@
                       "timestamp": 1795540372656
                     }
                   },
+                  "39": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
                   "40": {
+                    "summary": "成功示例",
+                    "value": {
+                      "message": "Too many requests, please try again later",
+                      "status_code": 10006,
+                      "trace_id": "8fa6e149-1128-4541-b876-70d57b809851",
+                      "timestamp": 1795540372656
+                    }
+                  },
+                  "41": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Too many requests, please try again later",
@@ -26152,7 +26160,7 @@
                       "timestamp": 1795540372656
                     }
                   },
-                  "44": {
+                  "43": {
                     "summary": "成功示例",
                     "value": {
                       "message": "Too many requests, please try again later",

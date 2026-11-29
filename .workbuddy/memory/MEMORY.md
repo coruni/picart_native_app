@@ -179,3 +179,10 @@
 - `t("xxx")` 的命名空间写错**不会报错**，i18next 会把键名原样显示在界面上。
   改完文案跑一次 `python scripts/check-i18n-keys.py`（扫静态 key，缺失即退出 1）。
 - 注意 `message` 是字符串不是命名空间：消息页的键都在 `messagePage.*`。
+
+## openapi 生成客户端
+
+- 后端 spec 没写 `requestBody` 的接口，生成方法**没有 body 参数**，第一个是 `Authorization`。
+  body 只能塞最后一个 `options`：`api.xxx(undefined, undefined, undefined, undefined, { data: body })`。
+  用 `as` 强转成「第一个参数是 body」会让 axios 发出 `Authorization: [object Object]` 并且请求体为空。
+- 改接口调用前先看 `api/generated/api.ts` 里的真实参数表，别只看类型名。

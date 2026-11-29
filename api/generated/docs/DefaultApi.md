@@ -21400,17 +21400,15 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let dtoRegisterRequest: DtoRegisterRequest; //
-let deviceId: string; //设备标识（可选；前端由默认 header 统一带，与登录同口径，缺省 20016） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
-let deviceId2: string; // (optional) (default to '{{deviceId}}')
+let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerRegisterUser(
     dtoRegisterRequest,
-    deviceId,
     authorization,
-    deviceId2,
+    deviceId,
     deviceName,
     deviceType
 );
@@ -21421,9 +21419,8 @@ const { status, data } = await apiInstance.userControllerRegisterUser(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **dtoRegisterRequest** | **DtoRegisterRequest**|  | |
-| **deviceId** | [**string**] | 设备标识（可选；前端由默认 header 统一带，与登录同口径，缺省 20016） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
-| **deviceId2** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
+| **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
 | **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
 

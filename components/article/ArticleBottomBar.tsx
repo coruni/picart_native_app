@@ -3,6 +3,7 @@ import {
   DtoArticleReactionRequestReactionTypeEnum,
   isAuthRedirectedError,
 } from "@/api";
+import { reactArticle } from "@/api/compat";
 import { ArticleData } from "@/types/article";
 import ShareModal from "@/components/article/ShareModal";
 import CommentComposerModal from "@/components/comment/CommentComposerModal";
@@ -155,19 +156,9 @@ function ArticleBottomBar({
         if (result.userReaction === null) {
           await api.articleControllerDislikeArticle(String(article.id));
         } else {
-          // 新 spec 未声明 reaction body，沿用后端仍支持的 reaction_type
-          await api.articleControllerLike(
+          await reactArticle(
             String(article.id),
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            {
-              data: {
-                reaction_type:
-                  result.userReaction as DtoArticleReactionRequestReactionTypeEnum,
-              },
-            },
+            result.userReaction as DtoArticleReactionRequestReactionTypeEnum,
           );
         }
       } catch (error) {
