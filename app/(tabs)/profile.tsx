@@ -210,9 +210,17 @@ export default function ProfileScreen() {
     theme.secondaryBackground,
   );
 
-  // hero 顶部固定有 48% 黑色遮罩，状态栏只能是亮色图标。用声明式 <StatusBar> 压栈：
-  // 命令式的 setStyle 直接写原生、绕开 RN 的状态栏栈，会被根布局那一个 <StatusBar> 覆盖回去。
+  // hero 顶部固定有 48% 黑色遮罩，状态栏只能是亮色图标
   const isFocused = useIsFocused();
+
+  // 别的页面 blur 时会直接写原生状态栏，聚焦时补写一次才不会被它盖掉
+  useFocusEffect(
+    useCallback(() => {
+      StatusBar.setStyle("light");
+      const frame = requestAnimationFrame(() => StatusBar.setStyle("light"));
+      return () => cancelAnimationFrame(frame);
+    }, []),
+  );
 
   const refreshProfile = useCallback(async () => {
     // 没登录就不要发请求：这个请求只会 401，而 401 会把用户送回登录页，和「我的」页之间来回跳

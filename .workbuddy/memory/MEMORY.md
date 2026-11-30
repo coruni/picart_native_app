@@ -167,6 +167,12 @@
   写法是 `const isFocused = useIsFocused()`（从 `expo-router` 拿）+
   `{isFocused ? <StatusBar style="light" /> : null}`，失焦自动出栈还原。
 - 亮色图标的场景：我的页 / 圈子页 / 话题页 / 用户页（顶部有 48% 黑色遮罩或深色头图）。
+- **和命令式写法混用会偶发失效**：`circle/_layout.tsx`、`topic/[id].tsx`、`user/[id].tsx`、
+  `search/index.tsx` 还在 `useFocusEffect` cleanup 里 `StatusBar.setStyle(...)` 直接写原生，
+  它可能晚于本页声明式组件的压栈，把颜色盖回 dark，切 tab 时表现就是「偶尔不生效」。
+  我的页因此额外在 `useFocusEffect` 里聚焦时补写一次 light（下一帧再兜一次），
+  **声明式 `<StatusBar>` 必须保留**，否则栈重算时会失去 light 条目。
+  根治办法是把那 4 个页面也统一成声明式。
 
 ## 登录 / 注册
 
