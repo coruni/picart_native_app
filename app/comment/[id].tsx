@@ -66,11 +66,11 @@ async function fetchReplyPage(commentId: string, pageNum: number) {
   }
 
   const request = (async () => {
-    const { data: res } = await api.commentControllerFindOne(
-      commentId,
-      pageNum,
-      REPLY_PAGE_SIZE,
-    );
+    const { data: res } = await api.commentControllerFindOne({
+      id: commentId,
+      page: pageNum,
+      limit: REPLY_PAGE_SIZE,
+    });
     const newData = extractReplies(res.data) ?? [];
 
     return {
@@ -99,11 +99,11 @@ async function fetchRootComment(
   let total_pages = 1;
 
   while (pageNum <= total_pages && pageNum <= ROOT_COMMENT_LOOKUP_MAX_PAGES) {
-    const { data: res } = await api.commentControllerFindAll(
-      articleId,
-      pageNum,
-      ROOT_COMMENT_LOOKUP_PAGE_SIZE,
-    );
+    const { data: res } = await api.commentControllerFindAll({
+      id: articleId,
+      page: pageNum,
+      limit: ROOT_COMMENT_LOOKUP_PAGE_SIZE,
+    });
     const list = res.data?.list || [];
     const found = list.find((item) => item.id === rootId);
     if (found) return found;
@@ -302,7 +302,7 @@ export default function CommentDetailPage() {
     );
 
     try {
-      await api.commentControllerLike(String(comment.id));
+      await api.commentControllerLike({ id: String(comment.id) });
     } catch {
       setComment((prev) =>
         prev
@@ -382,7 +382,7 @@ export default function CommentDetailPage() {
       );
 
       try {
-        await api.commentControllerLike(replyId);
+        await api.commentControllerLike({ id: replyId });
       } catch {
         setReplies(
           (prev) =>

@@ -89,15 +89,12 @@ const ArticleList = React.memo(function ArticleList({
       }
       loadingRef.current = true;
       try {
-        const { data: res } = await api.articleControllerFindAll(
-          pageRef.current,
-          PAGE_SIZE,
-          undefined,
-          categoryId,
-          undefined,
-          undefined,
-          sortMode,
-        );
+        const { data: res } = await api.articleControllerFindAll({
+          page: pageRef.current,
+          limit: PAGE_SIZE,
+          categoryId: categoryId,
+          sort: sortMode,
+        });
         const list = res.data?.list ?? [];
         if (list.length > 0) {
           setArticles((prev) => {

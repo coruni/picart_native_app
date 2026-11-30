@@ -148,10 +148,7 @@ export default function MessagesScreen() {
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       try {
-        const res = await api.messageControllerGetPrivateConversations(
-          undefined,
-          50,
-        );
+        const res = await api.messageControllerGetPrivateConversations({ limit: 50 });
         if (mountedRef.current) {
           setConversations(res.data?.data?.data ?? []);
         }

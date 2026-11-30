@@ -67,11 +67,11 @@ export default function MessageCategoryList({
       if (replace) setRefreshing(true);
       else setLoading(true);
       try {
-        const { data } = await api.messageControllerFindAll(
-          nextPage,
-          PAGE_SIZE,
-          type,
-        );
+        const { data } = await api.messageControllerFindAll({
+          page: nextPage,
+          limit: PAGE_SIZE,
+          type: type,
+        });
         const list = data.data?.list ?? [];
         const meta = data.data?.meta;
         setItems((prev) => (replace ? list : [...prev, ...list]));
@@ -109,7 +109,7 @@ export default function MessageCategoryList({
     setMarkingAll(true);
     try {
       // read-all 支持按 type 过滤，只把当前分类标已读，别把另一个分类里没看的也标掉
-      await api.messageControllerMarkAllAsRead(type);
+      await api.messageControllerMarkAllAsRead({ type: type });
       setItems((prev) => prev.map((it) => ({ ...it, isRead: true })));
     } catch (error) {
       if (!isAuthRedirectedError(error)) {
@@ -128,7 +128,7 @@ export default function MessageCategoryList({
           prev.map((it) => (it.id === item.id ? { ...it, isRead: true } : it)),
         );
         void api
-          .messageControllerMarkAsRead(String(item.id), {})
+          .messageControllerMarkAsRead({ id: String(item.id), dtoMarkAllReadRequest: {} })
           .catch(() => undefined);
       }
 

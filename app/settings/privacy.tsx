@@ -129,7 +129,7 @@ export default function PrivacySettingsScreen() {
       setSavingKey(key);
 
       try {
-        await api.userControllerUpdateUserConfig(toApiPatch(next));
+        await api.userControllerUpdateUserConfig({ dtoUpdateUserConfigRequest: toApiPatch(next) });
         persistToStore(next);
       } catch {
         setConfig((prev) => ({ ...prev, [key]: previousValue }));

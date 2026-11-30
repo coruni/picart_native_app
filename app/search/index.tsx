@@ -97,13 +97,13 @@ function ArticleResults({
         setLoadingMore(true);
       }
       try {
-        const { data: res } = await api.searchControllerSearchArticles(
-          keyword,
-          categoryId,
-          sort,
-          pageRef.current,
-          PAGE_SIZE,
-        );
+        const { data: res } = await api.searchControllerSearchArticles({
+          keyword: keyword,
+          categoryId: categoryId,
+          sortBy: sort,
+          page: pageRef.current,
+          limit: PAGE_SIZE,
+        });
         const list = res.data?.list ?? [];
         setItems((prev) => {
           if (isRefresh) return list;
@@ -197,14 +197,11 @@ function TopicResults({ keyword }: { keyword: string }) {
         setLoadingMore(true);
       }
       try {
-        const { data: res } = await api.searchControllerSearchTags(
-          keyword,
-          undefined,
-          undefined,
-          undefined,
-          pageRef.current,
-          PAGE_SIZE,
-        );
+        const { data: res } = await api.searchControllerSearchTags({
+          keyword: keyword,
+          page: pageRef.current,
+          limit: PAGE_SIZE,
+        });
         const list = res.data?.list ?? [];
         setItems((prev) => {
           if (isRefresh) return list;
@@ -301,11 +298,11 @@ function UserResults({ keyword }: { keyword: string }) {
         setLoadingMore(true);
       }
       try {
-        const { data: res } = await api.searchControllerSearchUsers(
-          keyword,
-          pageRef.current,
-          PAGE_SIZE,
-        );
+        const { data: res } = await api.searchControllerSearchUsers({
+          keyword: keyword,
+          page: pageRef.current,
+          limit: PAGE_SIZE,
+        });
         const list = res.data?.list ?? [];
         setItems((prev) => {
           if (isRefresh) return list;
@@ -461,7 +458,7 @@ export default function SearchScreen() {
     void getSearchHistory().then(setHistory);
 
     api
-      .articleControllerGetHotSearches(HOT_LIMIT)
+      .articleControllerGetHotSearches({ limit: HOT_LIMIT })
       .then((res) => {
         const words = (res.data?.data ?? [])
           .map((k) => k.keyword)
@@ -471,7 +468,7 @@ export default function SearchScreen() {
       .catch(() => {});
 
     api
-      .tagControllerFindAll(1, RECOMMEND_LIMIT)
+      .tagControllerFindAll({ page: 1, limit: RECOMMEND_LIMIT })
       .then((res) => {
         setRecommendTopics(res.data?.data?.list ?? []);
       })

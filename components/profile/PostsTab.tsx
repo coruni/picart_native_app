@@ -68,11 +68,11 @@ export default function PostsTab({
       }
 
       try {
-        const { data: res } = await api.articleControllerFindByAuthor(
-          String(userId),
-          pageRef.current,
-          limit,
-        );
+        const { data: res } = await api.articleControllerFindByAuthor({
+          id: String(userId),
+          page: pageRef.current,
+          limit: limit,
+        });
         const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {

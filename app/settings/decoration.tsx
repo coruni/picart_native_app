@@ -145,7 +145,7 @@ export default function DecorationSettingsScreen() {
       if (!type || busyId !== null) return;
       setBusyId(item.id);
       try {
-        await api.decorationControllerUseDecoration(String(item.id));
+        await api.decorationControllerUseDecoration({ decorationId: String(item.id) });
         patch(type, item.id);
       } catch {
         toast.show(t("decorationPage.equipFailed"));
@@ -162,7 +162,7 @@ export default function DecorationSettingsScreen() {
       if (!type || busyId !== null) return;
       setBusyId(item.id);
       try {
-        await api.decorationControllerUnuseDecoration(String(item.id));
+        await api.decorationControllerUnuseDecoration({ decorationId: String(item.id) });
         patch(type, null);
       } catch {
         toast.show(t("decorationPage.unequipFailed"));

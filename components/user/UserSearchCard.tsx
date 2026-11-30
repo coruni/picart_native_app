@@ -58,8 +58,8 @@ function UserSearchCard({ data, keyword }: UserSearchCardProps) {
     setIsFollowed(next);
     setFollowLoading(true);
     try {
-      if (next) await api.userControllerFollow(String(data.id));
-      else await api.userControllerUnfollow(String(data.id));
+      if (next) await api.userControllerFollow({ id: String(data.id) });
+      else await api.userControllerUnfollow({ id: String(data.id) });
     } catch (e) {
       if (isAuthRedirectedError(e)) return;
       setIsFollowed(prev);

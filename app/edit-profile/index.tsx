@@ -90,11 +90,14 @@ export default function EditProfileScreen() {
         if (localAvatar) {
           avatarUrl = await uploadAvatarImage(localAvatar);
         }
-        await api.userControllerUpdate(String(profile.id), {
-          nickname: vals.nickname.trim() || undefined,
-          description: vals.bio.trim() || undefined,
-          gender: vals.gender as UpdateUserDtoGenderEnum,
-          avatar: avatarUrl,
+        await api.userControllerUpdate({
+          id: String(profile.id),
+          dtoUpdateUserRequest: {
+            nickname: vals.nickname.trim() || undefined,
+            description: vals.bio.trim() || undefined,
+            gender: vals.gender as UpdateUserDtoGenderEnum,
+            avatar: avatarUrl,
+          },
         });
         const { data } = await api.userControllerGetProfile();
         if (data.data) await setProfile(data.data);

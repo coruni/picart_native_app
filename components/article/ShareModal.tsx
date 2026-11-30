@@ -136,7 +136,7 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
       confirmText: t("confirm"),
       onConfirm: async () => {
         try {
-          await api.articleControllerDislikeArticle(String(data.id));
+          await api.articleControllerDislikeArticle({ id: String(data.id) });
         } catch (error) {
           if (isAuthRedirectedError(error)) return;
           notifyError(t("article.actionFailed"));
@@ -152,10 +152,12 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
     report({
       onSubmit: async ({ category, reason }) => {
         await api.reportControllerCreate({
-          type: CreateReportDtoTypeEnum.Article,
-          category,
-          reason,
-          reported_article_id: String(data.id),
+          dtoCreateReportRequest: {
+            type: CreateReportDtoTypeEnum.Article,
+            category,
+            reason,
+            reported_article_id: String(data.id),
+          },
         });
       },
     });
@@ -170,10 +172,10 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
       confirmText: t("article.blockConfirmBtn"),
       onConfirm: async () => {
         try {
-          await api.messageControllerBlockPrivateUser(
-            String(data.author!.id),
-            {},
-          );
+          await api.messageControllerBlockPrivateUser({
+            userId: String(data.author!.id),
+            dtoBlockUserRequest: {},
+          });
         } catch (error) {
           if (isAuthRedirectedError(error)) return;
           notifyError(t("article.actionFailed"));
@@ -198,9 +200,9 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
 
     try {
       if (nextFollowed) {
-        await api.userControllerFollow(String(data.author.id));
+        await api.userControllerFollow({ id: String(data.author.id) });
       } else {
-        await api.userControllerUnfollow(String(data.author.id));
+        await api.userControllerUnfollow({ id: String(data.author.id) });
       }
 
       setLocalFollowed(nextFollowed);

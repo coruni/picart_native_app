@@ -76,7 +76,11 @@ export default function FollowsScreen() {
           followType === "followers"
             ? api.userControllerGetFollowers
             : api.userControllerGetFollowings;
-        const { data } = await fetcher(String(userId), nextPage, PAGE_SIZE);
+        const { data } = await fetcher({
+          id: String(userId),
+          page: nextPage,
+          limit: PAGE_SIZE,
+        });
         const list = data.data?.list ?? [];
         const meta = data.data?.meta;
         setItems((prev) => (replace ? list : [...prev, ...list]));
@@ -123,9 +127,9 @@ export default function FollowsScreen() {
       );
       try {
         if (nextFollowed) {
-          await api.userControllerFollow(targetId);
+          await api.userControllerFollow({ id: targetId });
         } else {
-          await api.userControllerUnfollow(targetId);
+          await api.userControllerUnfollow({ id: targetId });
         }
       } catch (error) {
         setItems((prev) =>

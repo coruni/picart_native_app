@@ -337,7 +337,7 @@ export default function UserScreen() {
 
   const refreshUser = useCallback(async () => {
     if (!userId) return;
-    const { data } = await api.userControllerFindOne(String(userId));
+    const { data } = await api.userControllerFindOne({ id: String(userId) });
     setProfile(data.data ?? null);
   }, [setProfile, userId]);
 
@@ -767,9 +767,9 @@ export default function UserScreen() {
 
     try {
       if (nextFollowed) {
-        await api.userControllerFollow(String(profile.id));
+        await api.userControllerFollow({ id: String(profile.id) });
       } else {
-        await api.userControllerUnfollow(String(profile.id));
+        await api.userControllerUnfollow({ id: String(profile.id) });
       }
     } catch (error) {
       setProfile((prev) =>

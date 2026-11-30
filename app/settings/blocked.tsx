@@ -27,7 +27,7 @@ async function fetchBlockedUsers(): Promise<BlockedUser[]> {
     ids.map(async (id) => {
       const rawId = String(id);
       try {
-        const detail = await api.userControllerFindOne(rawId);
+        const detail = await api.userControllerFindOne({ id: rawId });
         const data = detail.data?.data;
         return {
           id: rawId,
@@ -107,7 +107,7 @@ export default function BlockedUsersScreen() {
         onConfirm: async () => {
           setPendingId(user.id);
           try {
-            await api.messageControllerUnblockPrivateUser(user.id);
+            await api.messageControllerUnblockPrivateUser({ userId: user.id });
             setUsers((prev) => prev.filter((item) => item.id !== user.id));
           } catch {
             toast.show(t("blockedUsersPage.unblockFailed"));

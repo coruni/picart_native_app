@@ -301,9 +301,11 @@ function LoginPanel({
         const res = isSms
           ? await smsLogin({ phone: vals.phone, code: vals.code })
           : await api.userControllerLogin({
+            dtoLoginRequest: {
               account: vals.account.trim(),
               password: vals.password,
-            });
+            },
+          });
         const user = res.data.data;
         if (!user?.token || !user.refresh_token) {
           showToast(t("auth.loginFailed"));
@@ -571,15 +573,17 @@ function RegisterPanel({ onBack }: { onBack: () => void }) {
         const username = vals.username.trim();
         // 设备号由 client 的默认 header 统一带，这里不用再单传
         const res = await api.userControllerRegisterUser({
-          username,
-          email: vals.email.trim() || undefined,
-          password: vals.password,
-          invite_code: inviteCodeEnabled
-            ? vals.inviteCode.trim() || undefined
-            : undefined,
-          verification_code: emailVerificationRequired
-            ? vals.verificationCode.trim() || undefined
-            : undefined,
+          dtoRegisterRequest: {
+            username,
+            email: vals.email.trim() || undefined,
+            password: vals.password,
+            invite_code: inviteCodeEnabled
+              ? vals.inviteCode.trim() || undefined
+              : undefined,
+            verification_code: emailVerificationRequired
+              ? vals.verificationCode.trim() || undefined
+              : undefined,
+          },
         });
         // 注册接口直接回登录态（和登录同一份），不用再补一次登录
         const user = res.data.data;

@@ -14,25 +14,25 @@ import type {
 // 四个 header 占位后面。别再把 body 塞进 options.data，那会发不出去。
 
 export function sendVerificationCode(body: DtoEmailCodeRequest) {
-  return api.userControllerSendVerificationCode(body);
+  return api.userControllerSendVerificationCode({ dtoEmailCodeRequest: body });
 }
 
 export function changePassword(body: DtoChangePasswordRequest) {
-  return api.userControllerChangePassword(body);
+  return api.userControllerChangePassword({ dtoChangePasswordRequest: body });
 }
 
 export function resetPassword(body: DtoResetPasswordRequest) {
-  return api.userControllerResetPassword(body);
+  return api.userControllerResetPassword({ dtoResetPasswordRequest: body });
 }
 
 /** 发送短信验证码（scene 传 login） */
 export function sendSmsCode(body: DtoSmsCodeRequest) {
-  return api.authControllerSendSmsCode(body);
+  return api.authControllerSendSmsCode({ dtoSmsCodeRequest: body });
 }
 
 /** 手机验证码登录，返回体与账号密码登录一致 */
 export function smsLogin(body: DtoSmsLoginRequest) {
-  return api.authControllerSmsLogin(body);
+  return api.authControllerSmsLogin({ dtoSmsLoginRequest: body });
 }
 
 /** 点赞 / 表态。不传 reactionType 时按普通点赞 */
@@ -40,14 +40,10 @@ export function reactArticle(
   id: string,
   reactionType: DtoArticleReactionRequestReactionTypeEnum = "like",
 ) {
-  return api.articleControllerLike(
-    String(id),
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-    { reaction_type: reactionType },
-  );
+  return api.articleControllerLike({
+    id: String(id),
+    dtoArticleReactionRequest: { reaction_type: reactionType },
+  });
 }
 
 /** 分享计数，channel 缺省按外链分享 */
@@ -55,12 +51,5 @@ export function shareArticle(
   id: string,
   channel: DtoArticleShareRequestChannelEnum = "link",
 ) {
-  return api.articleControllerShare(
-    String(id),
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-    { channel },
-  );
+  return api.articleControllerShare({ id: String(id), dtoArticleShareRequest: { channel } });
 }

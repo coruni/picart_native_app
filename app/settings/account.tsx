@@ -63,7 +63,9 @@ export default function AccountSettingsScreen() {
 
       try {
         await api.userControllerUpdateUserConfig({
-          watermark_enabled: nextValue,
+          dtoUpdateUserConfigRequest: {
+            watermark_enabled: nextValue,
+          },
         });
 
         // 回写 store，离开页面再进来时先显示新值

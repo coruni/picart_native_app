@@ -236,8 +236,11 @@ export default function ProfileScreen() {
         const uploadedUrl = await uploadAvatarImage(uri);
         if (!displayProfile?.id) return;
 
-        await api.userControllerUpdate(String(displayProfile.id), {
-          background: uploadedUrl,
+        await api.userControllerUpdate({
+          id: String(displayProfile.id),
+          dtoUpdateUserRequest: {
+            background: uploadedUrl,
+          },
         });
 
         setLocalBackground(uploadedUrl);

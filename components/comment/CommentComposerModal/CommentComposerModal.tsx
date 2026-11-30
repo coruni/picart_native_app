@@ -1009,14 +1009,16 @@ const CommentComposerModal = forwardRef<
     try {
       const nextContent = inputRef.current?.getContent() ?? content;
       await api.commentControllerCreate({
-        article_id: String(articleId),
-        parent_id: parentId != null ? String(parentId) : undefined,
-        content: serializeRichContentToHtml(nextContent, {
-          emojiGroups,
-        }).trim(),
-        images: attachments
-          .map((attachment) => attachment.url)
-          .filter((url): url is string => Boolean(url)),
+        dtoCreateCommentRequest: {
+          article_id: String(articleId),
+          parent_id: parentId != null ? String(parentId) : undefined,
+          content: serializeRichContentToHtml(nextContent, {
+            emojiGroups,
+          }).trim(),
+          images: attachments
+            .map((attachment) => attachment.url)
+            .filter((url): url is string => Boolean(url)),
+        },
       });
       resetComposerContent();
       setAttachments([]);

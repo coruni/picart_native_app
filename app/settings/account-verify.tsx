@@ -167,12 +167,14 @@ export default function AccountVerifyScreen() {
     setSubmitting(true);
     try {
       await api.userControllerApply({
-        type: resolveApplyType(verifyType),
-        organization_name: trimmedOrg || undefined,
-        real_name: trimmedRealName || undefined,
-        slogan: trimmedSlogan || undefined,
-        description: trimmedDescription,
-        materials,
+        dtoApplyCertificationRequest: {
+          type: resolveApplyType(verifyType),
+          organization_name: trimmedOrg || undefined,
+          real_name: trimmedRealName || undefined,
+          slogan: trimmedSlogan || undefined,
+          description: trimmedDescription,
+          materials,
+        },
       });
       setOrganizationName("");
       setRealName("");

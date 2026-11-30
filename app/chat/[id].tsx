@@ -803,11 +803,11 @@ export default function ChatScreen() {
         setLoadingMore(true);
       }
       try {
-        const res = await api.messageControllerGetPrivateConversation(
-          userId,
-          safeCursor,
-          CHAT_PAGE_SIZE,
-        );
+        const res = await api.messageControllerGetPrivateConversation({
+          userId: userId,
+          cursor: safeCursor,
+          limit: CHAT_PAGE_SIZE,
+        });
         if (mountedRef.current) {
           const data = res.data?.data?.data ?? [];
           const meta = res.data?.data?.meta;
@@ -861,10 +861,10 @@ export default function ChatScreen() {
                 });
               } else {
                 try {
-                  await api.messageControllerMarkPrivateConversationRead(
-                    userId,
-                    { action: "read" as const, message_ids: unreadIds },
-                  );
+                  await api.messageControllerMarkPrivateConversationRead({
+                    userId: userId,
+                    dtoBatchMessageRequest: { action: "read" as const, message_ids: unreadIds },
+                  });
                 } catch (markErr: any) {
                   console.warn("markPrivateMessagesRead failed:", {
                     status: markErr?.response?.status,

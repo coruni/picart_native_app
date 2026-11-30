@@ -217,12 +217,11 @@ async function refreshAccessToken(): Promise<string> {
       API_BASE_PATH,
       refreshAxios,
     );
-    const response = await refreshApi.userControllerRefreshToken(
-      deviceId,
-      { refresh_token: refreshToken },
-      undefined,
-      deviceId,
-    );
+    const response = await refreshApi.userControllerRefreshToken({
+      deviceId: deviceId,
+      dtoRefreshTokenRequest: { refresh_token: refreshToken },
+      deviceName: deviceId,
+    });
 
     const nextToken = response.data?.data?.token;
     if (!nextToken) {

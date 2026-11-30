@@ -114,7 +114,7 @@ function CommentItem({ data, articleId, articleAuthorId, onDeleted }: Props) {
     }));
 
     try {
-      await api.commentControllerLike(String(commentState.id));
+      await api.commentControllerLike({ id: String(commentState.id) });
     } catch {
       // 回滚
       setCommentState((prev) => ({
@@ -181,7 +181,7 @@ function CommentItem({ data, articleId, articleAuthorId, onDeleted }: Props) {
       });
 
       try {
-        await api.commentControllerLike(String(replyId));
+        await api.commentControllerLike({ id: String(replyId) });
       } catch {
         setCommentState((prev) => {
           if (!prev.replies?.length) {

@@ -162,10 +162,12 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
       report({
         onSubmit: async ({ category, reason }) => {
           await api.reportControllerCreate({
-            type: CreateReportDtoTypeEnum.Comment,
-            category,
-            reason,
-            reported_comment_id: commentId,
+            dtoCreateReportRequest: {
+              type: CreateReportDtoTypeEnum.Comment,
+              category,
+              reason,
+              reported_comment_id: commentId,
+            },
           });
         },
       });
@@ -181,7 +183,10 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
         confirmText: t("commentCard.blockConfirmBtn"),
         onConfirm: async () => {
           try {
-            await api.messageControllerBlockPrivateUser(String(authorId), {});
+            await api.messageControllerBlockPrivateUser({
+              userId: String(authorId),
+              dtoBlockUserRequest: {},
+            });
             onBlocked?.(authorId);
           } catch (error) {
             if (isAuthRedirectedError(error)) return;
@@ -201,7 +206,7 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
         confirmText: t("commentCard.delete"),
         onConfirm: async () => {
           try {
-            await api.commentControllerRemove(commentId);
+            await api.commentControllerRemove({ id: commentId });
             onDeleted?.(commentId);
           } catch (error) {
             if (isAuthRedirectedError(error)) return;

@@ -60,10 +60,10 @@ export default function FollowScreen() {
       }
 
       try {
-        const { data: res } = await api.articleControllerFindAll(
-          pageRef.current,
-          limit,
-        );
+        const { data: res } = await api.articleControllerFindAll({
+          page: pageRef.current,
+          limit: limit,
+        });
         const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {

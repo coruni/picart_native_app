@@ -96,11 +96,11 @@ export default function HistoryTab({
       }
 
       try {
-        const { data: res } = await api.articleControllerGetUserBrowseHistory(
-          pageRef.current,
-          limit,
-          orderRef.current,
-        );
+        const { data: res } = await api.articleControllerGetUserBrowseHistory({
+          page: pageRef.current,
+          limit: limit,
+          order: orderRef.current,
+        });
         const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {

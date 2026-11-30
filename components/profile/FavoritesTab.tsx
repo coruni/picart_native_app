@@ -62,10 +62,10 @@ export default function FavoritesTab({
       }
 
       try {
-        const { data: res } = await api.articleControllerGetFavoritedArticles(
-          pageRef.current,
-          limit,
-        );
+        const { data: res } = await api.articleControllerGetFavoritedArticles({
+          page: pageRef.current,
+          limit: limit,
+        });
         const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {

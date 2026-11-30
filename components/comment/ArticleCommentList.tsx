@@ -204,14 +204,12 @@ export default function ArticleCommentList({
       setError(null);
 
       try {
-        const { data: res } = await api.commentControllerFindAll(
-          articleId,
-          pageToLoad,
-          pageSize,
-          undefined,
-          // all 传 undefined 走后端默认序（置顶恒在最前）
-          sortByParam(currentSort),
-        );
+        const { data: res } = await api.commentControllerFindAll({
+          id: articleId,
+          page: pageToLoad,
+          limit: pageSize,
+          sortBy: sortByParam(currentSort),
+        });
         const newData = res.data?.list || [];
         const total = res.data?.meta?.total || 0;
         let nextCount = newData.length;

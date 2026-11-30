@@ -83,9 +83,9 @@ function TopicListItem({
 
     try {
       if (nextFollowed) {
-        await api.tagControllerFollow(String(topic.id));
+        await api.tagControllerFollow({ id: String(topic.id) });
       } else {
-        await api.tagControllerUnfollow(String(topic.id));
+        await api.tagControllerUnfollow({ id: String(topic.id) });
       }
       // 成功后再通知列表，失败时行还在，回滚可见
       onFollowChange?.({

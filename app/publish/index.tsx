@@ -490,7 +490,7 @@ export default function PublishScreen() {
 
     (async () => {
       try {
-        const { data: res } = await api.articleControllerFindOne(editId);
+        const { data: res } = await api.articleControllerFindOne({ id: editId });
         if (cancelled) return;
         const article = res.data;
         if (!article) {
@@ -681,9 +681,9 @@ export default function PublishScreen() {
       };
 
       if (editId) {
-        await api.articleControllerUpdate(editId, payload);
+        await api.articleControllerUpdate({ id: editId, dtoUpdateArticleRequest: payload });
       } else {
-        await api.articleControllerCreate(payload);
+        await api.articleControllerCreate({ dtoCreateArticleRequest: payload });
       }
 
       // 发布成功直接退回列表，新帖就在眼前，不用再弹提示

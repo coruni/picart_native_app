@@ -280,10 +280,10 @@ export default function ActivityScreen() {
 
     try {
       const { data: responseData } =
-        await api.decorationControllerFindAllActivities(
-          pageRef.current,
-          PAGE_LIMIT,
-        );
+        await api.decorationControllerFindAllActivities({
+          page: pageRef.current,
+          limit: PAGE_LIMIT,
+        });
       const newData = responseData.data?.list ?? [];
 
       setData((current) => {

@@ -174,15 +174,12 @@ const TopicArticleList = React.memo(function TopicArticleList({
       }
       loadingRef.current = true;
       try {
-        const { data: res } = await api.articleControllerFindAll(
-          pageRef.current,
-          PAGE_SIZE,
-          undefined,
-          undefined,
-          tagId,
-          undefined,
-          sortMode,
-        );
+        const { data: res } = await api.articleControllerFindAll({
+          page: pageRef.current,
+          limit: PAGE_SIZE,
+          tagId: tagId,
+          sort: sortMode,
+        });
         const list = res.data?.list ?? [];
         if (list.length > 0) {
           setArticles((prev) => {
@@ -346,7 +343,7 @@ export default function TopicScreen() {
     let active = true;
     void (async () => {
       try {
-        const { data: res } = await api.tagControllerFindOne(String(id));
+        const { data: res } = await api.tagControllerFindOne({ id: String(id) });
         if (!active) return;
         if (res?.data) setTag(res.data as TagDetail);
       } catch {
@@ -468,8 +465,8 @@ export default function TopicScreen() {
     );
     setFollowLoading(true);
     try {
-      if (next) await api.tagControllerFollow(String(id));
-      else await api.tagControllerUnfollow(String(id));
+      if (next) await api.tagControllerFollow({ id: String(id) });
+      else await api.tagControllerUnfollow({ id: String(id) });
     } catch (e) {
       if (isAuthRedirectedError(e)) return;
       setTag((cur) =>

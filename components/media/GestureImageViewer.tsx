@@ -830,9 +830,9 @@ function ViewerModal({
 
     try {
       if (nextFollowed) {
-        await api.userControllerFollow(String(article.author.id));
+        await api.userControllerFollow({ id: String(article.author.id) });
       } else {
-        await api.userControllerUnfollow(String(article.author.id));
+        await api.userControllerUnfollow({ id: String(article.author.id) });
       }
 
       setArticleAuthorFollowState({
@@ -891,7 +891,7 @@ function ViewerModal({
           DtoArticleReactionRequestReactionTypeEnum.Like,
         );
       } else {
-        await api.articleControllerDislikeArticle(String(article.id));
+        await api.articleControllerDislikeArticle({ id: String(article.id) });
       }
     } catch (error) {
       setArticleInteraction((current) => ({
@@ -949,9 +949,9 @@ function ViewerModal({
 
     try {
       if (nextFavorited) {
-        await api.articleControllerFavoriteArticle(String(article.id));
+        await api.articleControllerFavoriteArticle({ id: String(article.id) });
       } else {
-        await api.articleControllerUnfavoriteArticle(String(article.id));
+        await api.articleControllerUnfavoriteArticle({ id: String(article.id) });
       }
     } catch (error) {
       setArticleInteraction((current) => ({

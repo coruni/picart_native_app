@@ -140,7 +140,9 @@ export default function NotificationSettingsScreen() {
       setSavingKey(key);
 
       try {
-        await api.userControllerUpdateNotificationSettings(toApiPatch(next));
+        await api.userControllerUpdateNotificationSettings({
+          dtoUpdateNotificationRequest: toApiPatch(next),
+        });
         persistToStore(next);
       } catch {
         setConfig((prev) => ({ ...prev, [key]: previousValue }));

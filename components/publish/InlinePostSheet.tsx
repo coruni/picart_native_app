@@ -107,11 +107,11 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
 
       setLoading(true);
       try {
-        const { data: res } = await api.articleControllerFindByAuthor(
-          String(userId),
-          1,
-          PAGE_SIZE,
-        );
+        const { data: res } = await api.articleControllerFindByAuthor({
+          id: String(userId),
+          page: 1,
+          limit: PAGE_SIZE,
+        });
         setPosts(res.data?.list ?? []);
         setLoaded(true);
       } catch (error) {

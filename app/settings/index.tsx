@@ -121,7 +121,7 @@ export default function SettingsScreenPage() {
       onConfirm: async () => {
         try {
           const deviceId = await getDeviceId();
-          await api.userControllerLogout(deviceId);
+          await api.userControllerLogout({ authorization: deviceId });
         } catch {
           // 服务端登出失败不阻塞本地退出
         }

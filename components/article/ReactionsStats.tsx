@@ -221,7 +221,7 @@ function ReactionsStats({ article, onArticleInteractionChange }: Props) {
 
       try {
         if (wasReacted) {
-          await api.articleControllerDislikeArticle(String(article.id));
+          await api.articleControllerDislikeArticle({ id: String(article.id) });
         } else {
           await reactArticle(
             String(article.id),

@@ -347,7 +347,7 @@ export default function ArticleScreen() {
 
       // 未命中缓存：仅触发数据请求，overlay 由 renderReady 控制
       try {
-        const { data } = await api.articleControllerFindOne(articleId);
+        const { data } = await api.articleControllerFindOne({ id: articleId });
         if (activeArticleIdRef.current !== articleId) return;
         if (data.data) {
           applyIncomingArticle(data.data as ArticleData);
@@ -530,9 +530,9 @@ export default function ArticleScreen() {
 
     try {
       if (nextFollowed) {
-        await api.userControllerFollow(String(articleAuthor.id));
+        await api.userControllerFollow({ id: String(articleAuthor.id) });
       } else {
-        await api.userControllerUnfollow(String(articleAuthor.id));
+        await api.userControllerUnfollow({ id: String(articleAuthor.id) });
       }
     } catch (error) {
       updateAuthorFollowState(!nextFollowed);

@@ -40,7 +40,10 @@ export default function ShippingAddressScreen() {
 
     setSubmittingAddress(true);
     try {
-      await api.userControllerUpdate(String(user.id), { address: trimmed });
+      await api.userControllerUpdate({
+        id: String(user.id),
+        dtoUpdateUserRequest: { address: trimmed },
+      });
       const s = useAuthStore.getState();
       if (s.token && s.refreshToken && s.user) {
         s.setAuth(s.token, s.refreshToken, { ...s.user, address: trimmed });

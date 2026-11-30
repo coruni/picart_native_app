@@ -59,10 +59,10 @@ export default function HomeScreen() {
     }
 
     try {
-      const { data: responseData } = await api.articleControllerFindAll(
-        pageRef.current,
-        limit,
-      );
+      const { data: responseData } = await api.articleControllerFindAll({
+        page: pageRef.current,
+        limit: limit,
+      });
       const newData = responseData.data?.list ?? [];
       if (newData.length > 0) {
         setData((prev) => {

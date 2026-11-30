@@ -60,7 +60,7 @@ const PAGE_SIZE = 20;
 /** app 启动时预加载首页 feed */
 export function prefetchHomeFeed(): Promise<void> {
   return prefetch(HOME_KEY, async () => {
-    const { data: res } = await api.articleControllerFindAll(1, PAGE_SIZE);
+    const { data: res } = await api.articleControllerFindAll({ page: 1, limit: PAGE_SIZE });
     return res.data?.list ?? [];
   });
 }
@@ -68,12 +68,11 @@ export function prefetchHomeFeed(): Promise<void> {
 /** 预加载某个圈子分类的第一页文章 */
 export function prefetchCircleFeed(categoryId: string): Promise<void> {
   return prefetch(`circle:${categoryId}`, async () => {
-    const { data: res } = await api.articleControllerFindAll(
-      1,
-      PAGE_SIZE,
-      undefined,
-      categoryId,
-    );
+    const { data: res } = await api.articleControllerFindAll({
+      page: 1,
+      limit: PAGE_SIZE,
+      categoryId: categoryId,
+    });
     return res.data?.list ?? [];
   });
 }

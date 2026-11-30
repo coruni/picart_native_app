@@ -72,11 +72,11 @@ export default function CommentsTab({
       }
 
       try {
-        const { data: res } = await api.commentControllerGetUserComments(
-          String(userId),
-          pageRef.current,
-          limit,
-        );
+        const { data: res } = await api.commentControllerGetUserComments({
+          userId: String(userId),
+          page: pageRef.current,
+          limit: limit,
+        });
         const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {
@@ -153,7 +153,7 @@ export default function CommentsTab({
     );
 
     try {
-      await api.commentControllerLike(commentId);
+      await api.commentControllerLike({ id: commentId });
     } catch {
       setData((prev) =>
         prev.map((item) =>

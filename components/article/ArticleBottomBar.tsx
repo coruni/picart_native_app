@@ -154,7 +154,7 @@ function ArticleBottomBar({
 
       try {
         if (result.userReaction === null) {
-          await api.articleControllerDislikeArticle(String(article.id));
+          await api.articleControllerDislikeArticle({ id: String(article.id) });
         } else {
           await reactArticle(
             String(article.id),
@@ -207,9 +207,9 @@ function ArticleBottomBar({
     setIsFavorited(next);
     try {
       if (next) {
-        await api.articleControllerFavoriteArticle(String(article.id));
+        await api.articleControllerFavoriteArticle({ id: String(article.id) });
       } else {
-        await api.articleControllerUnfavoriteArticle(String(article.id));
+        await api.articleControllerUnfavoriteArticle({ id: String(article.id) });
       }
     } catch {
       // 收藏失败（含登录过期）回滚，避免留下错误的本地收藏状态

@@ -88,8 +88,10 @@ export default function AccountEmailScreen() {
     setSubmitting(true);
     try {
       await api.userControllerUpdateContact({
-        email: trimmed,
-        verification_code: code.trim(),
+        dtoUpdateContactRequest: {
+          email: trimmed,
+          verification_code: code.trim(),
+        },
       });
       const s = useAuthStore.getState();
       if (s.token && s.refreshToken && s.user) {

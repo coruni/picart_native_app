@@ -182,7 +182,14 @@
 
 ## openapi 生成客户端
 
-- 后端 spec 没写 `requestBody` 的接口，生成方法**没有 body 参数**，第一个是 `Authorization`。
-  body 只能塞最后一个 `options`：`api.xxx(undefined, undefined, undefined, undefined, { data: body })`。
-  用 `as` 强转成「第一个参数是 body」会让 axios 发出 `Authorization: [object Object]` 并且请求体为空。
-- 改接口调用前先看 `api/generated/api.ts` 里的真实参数表，别只看类型名。
+- `npm run openapi` 用 `typescript-axios`，开了 **`useSingleRequestParameter=true`**：
+  所有生成方法是 `method(requestParameters, options?)`，单个**扁平字段**对象入参
+  （`{ id, page, limit, dtoXxxRequest }`），不是 web hey-api 的 `{path, query, body}`。
+  字段名以 `api/generated/api.ts` 里的 `DefaultApiXxxRequest` 为准，别只看类型名。
+- `options` 是**第二参数**，不是对象里的字段。全参数可选的方法生成 `requestParameters = {}`，
+  所以 `api.xxx()` 零参调用合法；有必填字段的方法漏写对象会编译报错。
+- 设备号 / token 等 header 由 `api/client.ts` 的 `buildDefaultHeaders` 统一注入，调用点不用
+  也不应该自己传 `deviceId` / `authorization`（refresh 那处例外，见交接单）。
+- **别再写 `options.data` 塞 body**：第五版 spec 补齐 requestBody 后，body 就是对象里的
+  `dtoXxxRequest` 字段，旧写法会触发 `assertParamExists` 或类型错误。
+- 生成器换参数风格时，新旧位置参数顺序是一致的，可以按序号机械映射；但要先比对确认。

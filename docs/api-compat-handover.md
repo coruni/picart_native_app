@@ -2,6 +2,7 @@
 
 > 对应仓库根目录 `openapi.json`。第五版后端补齐了最后 7 个 `requestBody`、统一了 `page`/`limit` 类型、给排序加了枚举、删掉了重复的 `device-id` header。
 > **`scripts/patch-openapi.mjs` 已删除**，`npm run openapi` 现在直接用后端原始 `openapi.json` 生成；`npx tsc --noEmit` 0 错误。
+> **2026-11-30 追加**：生成参数开了 `useSingleRequestParameter=true`，所有生成方法改成**单个对象入参**（见第零节）。
 > 本文分三块：**① 本轮补齐了什么**、**② 还缺什么（要后端补）**、**③ spec 自身的结构问题**。
 
 ---
@@ -17,6 +18,42 @@
 | 4 个接口新增必填 body：`整会话已读` / `单条已读` / `拉黑用户` / `申请注销` | 分别传 `{action:"read", message_ids: unreadIds}`、`{}`、`{}`、`{}`（DTO 字段全可选） |
 | `/user/register` 只留 `Device-Id`（可选），小写 `device-id` 删掉 | 生成前补丁脚本整个删掉，`package.json` 的 `openapi` 改回直接读 `openapi.json` |
 | `GET /article/hot-search` 补了 `limit` | `app/search/index.tsx` 去掉本地 `slice`，直接传 `HOT_LIMIT` |
+| **前端生成器开启 `useSingleRequestParameter=true`** | 93 处调用点 / 46 个文件从扁平位置参数改成单对象入参，详见下节 |
+
+### 单对象入参（与后端 spec 无关，纯前端生成器风格）
+
+`package.json` 的 `openapi` 命令加了 `--additional-properties=useSingleRequestParameter=true`，签名从
+`method(a, b, c, options?)` 变成 `method(requestParameters, options?)`：
+
+```ts
+// 之前
+api.searchControllerSearchArticles(keyword, categoryId, sort, page, PAGE_SIZE);
+// 现在
+api.searchControllerSearchArticles({
+  keyword,
+  categoryId,
+  sortBy: sort,
+  page,
+  limit: PAGE_SIZE,
+});
+```
+
+要点：
+
+- 对象字段是**扁平的**（`id` / `page` / `limit` / `dtoXxxRequest` 平铺），不是 web 侧 hey-api 的
+  `{ path, query, body }` 分组；字段名以 `DefaultApiXxxRequest` 接口为准。
+- `options` 从「最后一个位置参数」变成**第二参数**，本次没有调用点传 options，所以没有第二参数。
+- 字段顺序与旧位置参数顺序完全一致（322 个方法逐个比对过），所以改造是按序号机械映射的，
+  中间那些 `undefined` 占位直接消失。
+- 全部参数都可选的方法生成 `requestParameters = {}`，因此 `api.categoryControllerFindAll()`
+  这种零参调用仍然合法，不用补 `{}`。
+- 有必填字段的方法不写对象会直接编译报错，`assertParamExists` 的运行时兜底也还在。
+- `api/client.ts` 的 axios 默认 header / token / refresh / 401 重定向逻辑一行没动；refresh 那一处
+  调用保留了原来的 `deviceName: deviceId`（旧写法第 4 个位置参数就是它，会带 `Device-Name` header），
+  不是这次新加的。
+
+`api/compat.ts` 的 7 个薄封装同步改成对象入参。**保留理由变了**：以前是为了藏掉中间四个
+header 占位参数，现在纯粹是集中放默认值（点赞的 `reaction_type`、分享的 `channel`）和收敛调用点。
 
 ---
 
@@ -44,7 +81,7 @@
 - `void 参数` 占位清零：`sortByParam(...)`、`messageControllerMarkAllAsRead(type)` 都真的传了；热词接口仍没有 `limit`，改成本地 `slice(0, HOT_LIMIT)`（见二.2）。
 - `/user/register` 的 header 问题第五版已由后端修好（见第零节），生成前补丁脚本删除，`openapi.json` 不再需要任何前端加工。
 - 装饰页映射层只填本体字段的写法改掉了，`is_owned` 是 `*bool`，所以按「有值就用、没值当没有归属语境」处理。
-- `api/compat.ts` 保留 7 个函数，但**不再是 spec 补丁**：`sendVerificationCode`、`changePassword`、`resetPassword`、`sendSmsCode`、`smsLogin` 只是把 body 直接传给生成方法；`reactArticle`（点赞表情）、`shareArticle`（分享计数）保留是因为生成方法中间夹着四个 header 占位参数，封装掉默认值比散在 5 个 UI 组件里更好维护。
+- `api/compat.ts` 保留 7 个函数，但**不再是 spec 补丁**：`sendVerificationCode`、`changePassword`、`resetPassword`、`sendSmsCode`、`smsLogin` 只是把 body 包成 `{ dtoXxxRequest: body }` 传给生成方法；`reactArticle`（点赞表情）、`shareArticle`（分享计数）保留是为了集中放默认参数，不用散在 5 个 UI 组件里。
 - API 字段相关的 `as unknown as` 断言全部去掉；剩下的 2 处是 socket payload / 上传 Blob 的运行时桥接，与 spec 无关。
 
 **浏览历史不需要额外主键**：一条记录对应一篇文章，看多次记在 `view_count` 里，所以 `article_id` 就是唯一键，单条删除 `DELETE /article/browse/{article_id}` / 批量删除 `POST /article/browse/batch-delete` 都按它来。前端已按这个模型去重。历史页目前只有「清空」，没有做单条删除 UI。
@@ -120,7 +157,7 @@
 | 位置 | 现在还留着什么 | 收尾动作 |
 | --- | --- | --- |
 | ~~`types/compat.ts`~~ | **已删除**，六个占位类型全部由生成的 `Dto*` 接替 | — |
-| `api/compat.ts` | 7 个「带默认入参的薄封装」，已按新签名直接传 body，不再是 spec 补丁 | 保持即可；生成方法中间的四个 header 占位参数不用散到 UI 里 |
+| `api/compat.ts` | 7 个「带默认入参的薄封装」，已改成单对象入参，不再是 spec 补丁 | 保持即可；放默认值用，header 占位参数已不存在 |
 | ~~`scripts/patch-openapi.mjs`~~ | **已删除**，`openapi.json` 不再需要前端加工 | — |
 | ~~`app/search/index.tsx`~~ | 本地截热词已删除，第五版直接传 `limit` | — |
 | `app/settings/decoration.tsx` | DTO → 卡片模型的映射（已填 `is_owned` / `is_using` / 门槛） | 保持即可，`*bool` 的「没值 = 没有归属语境」语义已按注释处理 |
