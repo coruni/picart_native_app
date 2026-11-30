@@ -181,7 +181,7 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
         confirmText: t("commentCard.blockConfirmBtn"),
         onConfirm: async () => {
           try {
-            await api.messageControllerBlockPrivateUser(authorId);
+            await api.messageControllerBlockPrivateUser(String(authorId), {});
             onBlocked?.(authorId);
           } catch (error) {
             if (isAuthRedirectedError(error)) return;

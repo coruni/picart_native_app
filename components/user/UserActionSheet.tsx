@@ -76,7 +76,7 @@ const UserActionSheet = forwardRef<UserActionSheetRef, Props>(
         confirmText: t("article.blockConfirmBtn"),
         onConfirm: async () => {
           try {
-            await api.messageControllerBlockPrivateUser(idStr);
+            await api.messageControllerBlockPrivateUser(idStr, {});
           } catch (error) {
             if (isAuthRedirectedError(error)) return;
             // 失败用 toast，不用系统 Alert

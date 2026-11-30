@@ -248,8 +248,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new QQApi(configuration);
 
-let page: string; //页码 (optional) (default to undefined)
-let limit: string; //每页条数 (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let status: string; //状态：PENDING/APPROVED/REJECTED/CANCELLED (optional) (default to undefined)
 let keyword: string; //关键字：open_id/昵称/内容/邀请码 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
@@ -273,8 +273,8 @@ const { status, data } = await apiInstance.qqbotControllerListApplications(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **page** | [**string**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **status** | [**string**] | 状态：PENDING/APPROVED/REJECTED/CANCELLED | (optional) defaults to undefined|
 | **keyword** | [**string**] | 关键字：open_id/昵称/内容/邀请码 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
@@ -327,8 +327,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new QQApi(configuration);
 
-let page: string; //页码 (optional) (default to undefined)
-let limit: string; //每页条数 (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -348,8 +348,8 @@ const { status, data } = await apiInstance.qqbotControllerListConversations(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **page** | [**string**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -401,8 +401,8 @@ const configuration = new Configuration();
 const apiInstance = new QQApi(configuration);
 
 let openid: string; //用户 openid（机器人维度唯一） (default to undefined)
-let page: string; //页码 (optional) (default to undefined)
-let limit: string; //每页条数 (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -424,8 +424,8 @@ const { status, data } = await apiInstance.qqbotControllerListMessages(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **openid** | [**string**] | 用户 openid（机器人维度唯一） | defaults to undefined|
-| **page** | [**string**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -476,8 +476,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new QQApi(configuration);
 
-let page: string; //页码 (optional) (default to undefined)
-let limit: string; //每页条数 (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let status: string; //状态：PENDING/SENDING/DEFERRED/SENT/FAILED (optional) (default to undefined)
 let kind: string; //类型：INVITE_CODE/REJECT/CHAT/AUTO_REPLY (optional) (default to undefined)
 let openId: string; //按收件人过滤 (optional) (default to undefined)
@@ -503,8 +503,8 @@ const { status, data } = await apiInstance.qqbotControllerListOutbox(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **page** | [**string**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **status** | [**string**] | 状态：PENDING/SENDING/DEFERRED/SENT/FAILED | (optional) defaults to undefined|
 | **kind** | [**string**] | 类型：INVITE_CODE/REJECT/CHAT/AUTO_REPLY | (optional) defaults to undefined|
 | **openId** | [**string**] | 按收件人过滤 | (optional) defaults to undefined|

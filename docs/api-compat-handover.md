@@ -1,8 +1,22 @@
-# 前端对接交接单（openapi 第四版）
+# 前端对接交接单（openapi 第五版）
 
-> 对应仓库根目录 `openapi.json`。本轮之后 `types/compat.ts` **整个删掉了**，前端只剩 `api/compat.ts` 一处补丁，`npx tsc --noEmit` 0 错误。
-> 生成客户端走 `npm run openapi`，它会先跑 `scripts/patch-openapi.mjs` 修掉 spec 里的必填 header（见第三节 1），再调生成器。
+> 对应仓库根目录 `openapi.json`。第五版后端补齐了最后 7 个 `requestBody`、统一了 `page`/`limit` 类型、给排序加了枚举、删掉了重复的 `device-id` header。
+> **`scripts/patch-openapi.mjs` 已删除**，`npm run openapi` 现在直接用后端原始 `openapi.json` 生成；`npx tsc --noEmit` 0 错误。
 > 本文分三块：**① 本轮补齐了什么**、**② 还缺什么（要后端补）**、**③ spec 自身的结构问题**。
+
+---
+
+## 零、第五版这次改了什么（2026-11-30）
+
+| 变更 | 前端处理 |
+| --- | --- |
+| 7 个接口补上 `requestBody`（短信登录 / 发码 / 邮箱验证码 / 改密 / 重置密码 / 点赞 / 分享） | `api/compat.ts` 从「把 body 塞进 `options.data`」改成生成方法的正常 body 参数；生成方法第一个参数变成必填 body，旧写法会触发 `assertParamExists` 直接报错 |
+| `page` / `limit` 统一成 `integer` | 搜索标签 / 用户、评论回复、用户评论、标签列表、私聊分页全部去掉 `String(...)` |
+| `GET /search/tags` 参数顺序变了：新增 `name` / `sortBy` / `sortOrder`，`page` / `limit` 挪到第 5、6 位 | `app/search/index.tsx`、`components/publish/TopicPickerSheet.tsx` 按新位置补 `undefined` 占位 |
+| 排序字段补了 enum | `GET /comment/article/{id}` 的 `latest` / `hot` / `oldest` **后端确认认这三个值**（上一版是我方猜的）；`sortByParam` 返回类型换成生成的 `CommentControllerFindAllSortByEnum` |
+| 4 个接口新增必填 body：`整会话已读` / `单条已读` / `拉黑用户` / `申请注销` | 分别传 `{action:"read", message_ids: unreadIds}`、`{}`、`{}`、`{}`（DTO 字段全可选） |
+| `/user/register` 只留 `Device-Id`（可选），小写 `device-id` 删掉 | 生成前补丁脚本整个删掉，`package.json` 的 `openapi` 改回直接读 `openapi.json` |
+| `GET /article/hot-search` 补了 `limit` | `app/search/index.tsx` 去掉本地 `slice`，直接传 `HOT_LIMIT` |
 
 ---
 
@@ -28,9 +42,9 @@
 
 - **`types/compat.ts` 已删除**：`UserProfileView` / `UserView` / `CommentView` / `ActivityView` / `RegisterResultView` 等占位类型全部换成生成的 `DtoUserProfileDto`、`DtoUserDto`、`DtoCommentDto`、`DtoDecorationActivityDto`、`DtoLoginResultDto`，13 个引用文件改完。
 - `void 参数` 占位清零：`sortByParam(...)`、`messageControllerMarkAllAsRead(type)` 都真的传了；热词接口仍没有 `limit`，改成本地 `slice(0, HOT_LIMIT)`（见二.2）。
-- `/user/register` 的小写 `device-id` header 由 `scripts/patch-openapi.mjs` 在生成前自动改成可选，body 回到第一个参数，注册调用从 `register(deviceId, body)` 收回 `register(body)`，`getDeviceId()` 不再需要在页面里调（client 的默认 header 已经带了）。`openapi.json` 保持后端原样，见第三节 1。
+- `/user/register` 的 header 问题第五版已由后端修好（见第零节），生成前补丁脚本删除，`openapi.json` 不再需要任何前端加工。
 - 装饰页映射层只填本体字段的写法改掉了，`is_owned` 是 `*bool`，所以按「有值就用、没值当没有归属语境」处理。
-- `api/compat.ts` 现在 7 个函数：`sendVerificationCode`、`changePassword`、`resetPassword`、`sendSmsCode`、`smsLogin`，以及两个带路径参数、只能把 body 塞进 `options` 的 `reactArticle`（点赞表情）、`shareArticle`（分享计数）。
+- `api/compat.ts` 保留 7 个函数，但**不再是 spec 补丁**：`sendVerificationCode`、`changePassword`、`resetPassword`、`sendSmsCode`、`smsLogin` 只是把 body 直接传给生成方法；`reactArticle`（点赞表情）、`shareArticle`（分享计数）保留是因为生成方法中间夹着四个 header 占位参数，封装掉默认值比散在 5 个 UI 组件里更好维护。
 - API 字段相关的 `as unknown as` 断言全部去掉；剩下的 2 处是 socket payload / 上传 Blob 的运行时桥接，与 spec 无关。
 
 **浏览历史不需要额外主键**：一条记录对应一篇文章，看多次记在 `view_count` 里，所以 `article_id` 就是唯一键，单条删除 `DELETE /article/browse/{article_id}` / 批量删除 `POST /article/browse/batch-delete` 都按它来。前端已按这个模型去重。历史页目前只有「清空」，没有做单条删除 UI。
@@ -39,21 +53,14 @@
 
 ## 二、还缺什么（按影响排序）
 
-### 1. 7 个接口没有 requestBody（还在，影响最大）
+### 1. ~~7 个接口没有 requestBody~~（第五版已补齐）
 
-`POST /auth/sms/login`、`POST /auth/sms/send` 的 DTO 已经在 components 里（`dto.SmsLoginRequest{phone, code}`、`dto.SmsCodeRequest{phone, scene}`），但 spec 没声明 `requestBody`，生成器把 body 吞成了第一个 header 参数。
+7 个接口的 `requestBody` 全都有了，生成方法的第一个参数就是 body。旧版 `options.data` 写法会触发 `assertParamExists` 报错，前端已全部改掉（见第零节）。
+发码 / 短信登录入口：`app/auth/index.tsx` 的「短信登录」已写好，但用 `SMS_LOGIN_ENABLED = false` 关着，后端开通后翻成 `true` 即可。
 
-- 前端位置：`api/compat.ts` 的 `smsLogin` / `sendSmsCode` 手动补 body。
-- 同样缺 body 的还有 `userControllerSendVerificationCode`（`DtoEmailCodeRequest`）、`userControllerChangePassword`（`DtoChangePasswordRequest`）、`userControllerResetPassword`（`DtoResetPasswordRequest`）。
-- 带路径参数、没法顶掉第一个参数的两个：`POST /article/{id}/like`（`dto.ArticleReactionRequest{reaction_type}`）、`POST /article/{id}/share`（`dto.ArticleShareRequest{channel}`）。这两个的 body 目前在 `reactArticle` / `shareArticle` 里塞进生成方法的最后一个 `options` 参数，生成器会把它展开进 axios 配置，实际请求能带上；但 spec 一旦补上 `requestBody`，这两个调用会变成「把 body 当 options 传」，要立刻改回直接传 body。
-- 发码 / 短信登录入口：`app/auth/index.tsx` 的「短信登录」已写好，但用 `SMS_LOGIN_ENABLED = false` 关着，后端开通后翻成 `true` 即可。
+### 2. ~~热词接口没有 `limit`~~（第五版已补）
 
-### 2. 热词接口没有 `limit`
-
-`GET /article/hot-search` 只返回全量热词，没有 `limit`。
-
-- 前端位置：`app/search/index.tsx`，现在 `slice(0, HOT_LIMIT)` 本地截前 5 条。
-- 需要：加 `limit`（`integer`）。热词表变大后，一次拉全量纯属浪费流量。
+`GET /article/hot-search` 现在有 `limit`，`app/search/index.tsx` 已去掉本地 `slice(0, HOT_LIMIT)`，直接传 `HOT_LIMIT`。
 
 ### 3. `/config/public` 仍是分组结构
 
@@ -65,12 +72,9 @@
 
 > 25 个重复 `operationId` 已修好（`operationId` 334 个、零重复），`package.json` 的 `--skip-validate-spec` 已经去掉，客户端现在按正常校验生成。
 
-### 1. `/user/register` 的小写 `device-id` header 仍是必填（前端已自动兜住）
+### 1. ~~`/user/register` 的小写 `device-id` header 必填~~（第五版已修）
 
-`POST /user/register` 同时声明了 `device-id`（小写）和 `Device-Id` 两条 header，小写那条是**必填**，于是 body 被挤到第二个参数：`register(deviceId, body, …)`。
-
-- 前端做法：加了个 `scripts/patch-openapi.mjs`，在生成前把它改成可选再喂给生成器（产物是 git 忽略的 `.openapi.patched.json`），`openapi.json` 本身不改。这样后端每次重新导出都不用前端手工修一遍。设备号由 `api/client.ts` 的 `buildDefaultHeaders` 统一带，实际请求里 `device-id` + `Device-Id` 都还在。
-- 还是建议后端注解里标成可选，或直接删掉小写那条、只留 `Device-Id`——两条同名不同大小写的 header 本身就是多余的。
+后端已删掉小写那条，只留 `Device-Id`（可选）。前端 `scripts/patch-openapi.mjs` 和 `.openapi.patched.json` 一并删除，`npm run openapi` 直接读原始 `openapi.json`。设备号仍由 `api/client.ts` 的 `buildDefaultHeaders` 统一带。
 
 ### 2. 列表包装字段名不统一
 
@@ -80,23 +84,18 @@
 
 前端只能按接口分别取值。建议统一成 `list`。
 
-### 3. `page` / `limit` 的类型不统一
+### 3. ~~`page` / `limit` 类型不统一~~（第五版已统一）
 
-| 接口 | 类型 |
-| --- | --- |
-| `/article`、`/message`、`/user`、`/comment/article/{id}` | `integer` |
-| `/comment/user/{user_id}`、`/tag`、`/search/tags`、`/search/users` | `string` |
+全部接口都是 `integer`，前端已去掉所有 `String(page)` / `String(limit)`。
 
-前端一律 `String()` 传，能用但别扭。建议统一 `integer`。
+### 4. 排序枚举补了一部分，还剩两个没确认
 
-### 4. `sort` / `sort_by` 的合法取值没有枚举
+- **已确认**：`GET /comment/article/{id}` 的 `sort_by` 现在有 enum：`latest` / `hot` / `oldest`，和前端此前猜的三个值完全一致；`GET /search/tags`、`GET /tag` 的 `sort_by` 也补了 `sort` / `hot` / `latest` / `articleCount` / `followCount`。
+- `GET /article` 的 `sort`：仍只写 `example(latest)`，前端传 `latest` / `popular`（话题页、圈子页）。**`popular` 后端认不认请确认**，不认的话是静默回退默认排序。
+- `GET /search` 的 `sort_by`：仍只写 `example(relevance)`，前端传 `relevance` / `latest` / `views` / `likes`。
+- `GET /collection` 的 `sort` 同理。
 
-- `GET /article` 的 `sort`：只写了 `example(latest)`，前端传的是 `latest` / `popular`（话题页、圈子页）。
-- `GET /search` 的 `sort_by`：只写了 `example(relevance)`，前端传的是 `relevance` / `latest` / `views` / `likes`。
-- `GET /comment/article/{id}` 的 `sort_by`：这次新加的，`description` 只写「排序方式（置顶恒在最前）」，**一个候选值都没写**。前端按上一版交接单的建议传 `hot` / `oldest` / `latest`（「全部」不传），但这三个词是我方猜的，后端实现认不认没法确认。
-- `GET /collection`、`GET /tag` 的 `sort` / `sort_by` 同理。
-
-**这些值是否都认，请给个 enum。** 如果 `popular` 实际叫 `hot`，前端改一行就行 —— 但现在没法确认，万一后端静默回退到默认排序，用户只会觉得「排序坏了」。评论排序尤其明显：切了跟没切一样。
+评论排序这条已经闭环，剩下的几个给 enum 就行。
 
 ### 5. socket 事件仍然没有定义
 
@@ -121,9 +120,9 @@
 | 位置 | 现在还留着什么 | 收尾动作 |
 | --- | --- | --- |
 | ~~`types/compat.ts`~~ | **已删除**，六个占位类型全部由生成的 `Dto*` 接替 | — |
-| `api/compat.ts` | 5 个手动补 body：`sendVerificationCode`、`changePassword`、`resetPassword`、`sendSmsCode`、`smsLogin` | spec 补 `requestBody` 后整个文件删掉 |
-| `scripts/patch-openapi.mjs` | 生成前把 `/user/register` 的 `device-id` 改成可选，产物 `.openapi.patched.json` 已 git 忽略 | 后端把该 header 标成可选（或删掉）后可整个删掉 |
-| `app/search/index.tsx` | `slice(0, HOT_LIMIT)` 本地截热词 | `GET /article/hot-search` 加 `limit` 后改成传参 |
+| `api/compat.ts` | 7 个「带默认入参的薄封装」，已按新签名直接传 body，不再是 spec 补丁 | 保持即可；生成方法中间的四个 header 占位参数不用散到 UI 里 |
+| ~~`scripts/patch-openapi.mjs`~~ | **已删除**，`openapi.json` 不再需要前端加工 | — |
+| ~~`app/search/index.tsx`~~ | 本地截热词已删除，第五版直接传 `limit` | — |
 | `app/settings/decoration.tsx` | DTO → 卡片模型的映射（已填 `is_owned` / `is_using` / 门槛） | 保持即可，`*bool` 的「没值 = 没有归属语境」语义已按注释处理 |
 
 `void 参数` 占位已经清零，不再需要单独追踪。
@@ -132,11 +131,13 @@
 
 ## 五、建议补齐顺序
 
-1. **5 个 `requestBody`**（短信登录 / 发码 / 改密 / 重置密码 / 邮箱验证码，现在全压在 `api/compat.ts` 里）
-2. **`sort` / `sort_by` 的 enum**（尤其是评论排序，取值纯属我方猜的）
-3. **socket 事件定义**（聊天页全靠推断的字段名，camelCase 一改就白屏式失效）
-4. **`/user/register` 的小写 `device-id` header**（前端已有脚本兜住，纯清理）
-5. **`/config/public` 扁平化、热词 `limit`**（都不急，但都是一行的事）
+> 第五版已做掉：7 个 `requestBody`、评论 / 标签排序 enum、`page`/`limit` 类型、`device-id` header。下面是剩下的。
+
+1. **socket 事件定义**（聊天页全靠推断的字段名，camelCase 一改就白屏式失效）
+2. **`GET /article` 的 `sort` 取值**（前端传 `popular`，后端认不认没确认）
+3. **列表包装字段统一成 `list`**（会话 / 私聊历史还是 `data`）
+4. ~~`GET /article/hot-search` 的 `limit`~~（第五版已补）
+5. **`GET /config/public` 扁平化、登录类响应抽具名 response**（都不急）
 
 ---
 

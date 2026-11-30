@@ -806,7 +806,7 @@ export default function ChatScreen() {
         const res = await api.messageControllerGetPrivateConversation(
           userId,
           safeCursor,
-          String(CHAT_PAGE_SIZE),
+          CHAT_PAGE_SIZE,
         );
         if (mountedRef.current) {
           const data = res.data?.data?.data ?? [];
@@ -861,7 +861,10 @@ export default function ChatScreen() {
                 });
               } else {
                 try {
-                  await api.messageControllerMarkPrivateConversationRead(userId);
+                  await api.messageControllerMarkPrivateConversationRead(
+                    userId,
+                    { action: "read" as const, message_ids: unreadIds },
+                  );
                 } catch (markErr: any) {
                   console.warn("markPrivateMessagesRead failed:", {
                     status: markErr?.response?.status,

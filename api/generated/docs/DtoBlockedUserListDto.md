@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **data** | [**Array&lt;DtoBlockedUserDto&gt;**](DtoBlockedUserDto.md) |  | [optional] [default to undefined]
+**list** | [**Array&lt;DtoBlockedUserDto&gt;**](DtoBlockedUserDto.md) |  | [optional] [default to undefined]
 
 ## Example
 
@@ -14,6 +15,7 @@ import { DtoBlockedUserListDto } from './api';
 
 const instance: DtoBlockedUserListDto = {
     data,
+    list,
 };
 ```
 

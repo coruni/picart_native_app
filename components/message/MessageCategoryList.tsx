@@ -128,7 +128,7 @@ export default function MessageCategoryList({
           prev.map((it) => (it.id === item.id ? { ...it, isRead: true } : it)),
         );
         void api
-          .messageControllerMarkAsRead(String(item.id))
+          .messageControllerMarkAsRead(String(item.id), {})
           .catch(() => undefined);
       }
 

@@ -264,7 +264,7 @@ All URIs are relative to *http://localhost*
 |[**uploadControllerGetUploadConfig**](#uploadcontrollergetuploadconfig) | **GET** /upload/config | 上传限制配置|
 |[**uploadControllerProcessUncompressedImages**](#uploadcontrollerprocessuncompressedimages) | **POST** /upload/migration/process | 执行本地→S3 迁移|
 |[**uploadControllerRemove**](#uploadcontrollerremove) | **DELETE** /upload/{id} | 删除上传记录|
-|[**uploadControllerUploadAvatar**](#uploadcontrolleruploadavatar) | **POST** /upload/avatar | 上传头像（走图片审核）|
+|[**uploadControllerUploadAvatar**](#uploadcontrolleruploadavatar) | **POST** /upload/avatar | 上传头像（走图片审核，固定 scene&#x3D;avatar，不加水印）|
 |[**uploadControllerUploadFile**](#uploadcontrolleruploadfile) | **POST** /upload/file | 上传文件|
 |[**userCertificationControllerFindMine**](#usercertificationcontrollerfindmine) | **GET** /user/certification/me | 我的认证记录|
 |[**userControllerApply**](#usercontrollerapply) | **POST** /user/certification/apply | 提交认证申请|
@@ -884,7 +884,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **articleControllerBatchDeleteBrowseHistory**
-> ArticleControllerBatchDeleteBrowseHistory200Response articleControllerBatchDeleteBrowseHistory()
+> ArticleControllerBatchDeleteBrowseHistory200Response articleControllerBatchDeleteBrowseHistory(dtoBatchDeleteBrowseRequest)
 
 
 
@@ -893,18 +893,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoBatchDeleteBrowseRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoBatchDeleteBrowseRequest: DtoBatchDeleteBrowseRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.articleControllerBatchDeleteBrowseHistory(
+    dtoBatchDeleteBrowseRequest,
     authorization,
     deviceId,
     deviceName,
@@ -916,6 +919,7 @@ const { status, data } = await apiInstance.articleControllerBatchDeleteBrowseHis
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoBatchDeleteBrowseRequest** | **DtoBatchDeleteBrowseRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -932,7 +936,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -1160,7 +1164,7 @@ No authorization required
 # **articleControllerCreate**
 > ArticleControllerCreate200Response articleControllerCreate(dtoCreateArticleRequest)
 
-提交文章（图片/混合/视频），入内容审核流程
+
 
 ### Example
 
@@ -1244,7 +1248,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let articleId: string; //articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let articleId: string; //articleId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -1263,7 +1267,7 @@ const { status, data } = await apiInstance.articleControllerDeleteBrowseHistory(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **articleId** | [**string**] | articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **articleId** | [**string**] | articleId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -1308,7 +1312,8 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoArticleDislikeRequest
 } from './api';
 
 const configuration = new Configuration();
@@ -1319,13 +1324,15 @@ let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
+let dtoArticleDislikeRequest: DtoArticleDislikeRequest; // (optional)
 
 const { status, data } = await apiInstance.articleControllerDislikeArticle(
     id,
     authorization,
     deviceId,
     deviceName,
-    deviceType
+    deviceType,
+    dtoArticleDislikeRequest
 );
 ```
 
@@ -1333,6 +1340,7 @@ const { status, data } = await apiInstance.articleControllerDislikeArticle(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoArticleDislikeRequest** | **DtoArticleDislikeRequest**|  | |
 | **id** | [**string**] | id | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -1350,7 +1358,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -1441,7 +1449,7 @@ No authorization required
 # **articleControllerFindAll**
 > ArticleControllerFindAll200Response articleControllerFindAll()
 
-分页浏览文章，支持标题/分类/标签/类型/状态筛选；携带 token 时返回当前用户互动状态
+
 
 ### Example
 
@@ -1460,7 +1468,7 @@ let title: string; //标题关键字 (optional) (default to undefined)
 let categoryId: string; //分类 ID (optional) (default to undefined)
 let tagId: string; //标签 ID (optional) (default to undefined)
 let type: string; //image/mixed/video，默认 all (optional) (default to undefined)
-let sort: string; //排序方式（缺省按 type 的默认排序）example(latest) (optional) (default to undefined)
+let sort: 'latest' | 'popular'; //排序方式（缺省按 type 的默认排序） (optional) (default to undefined)
 let status: string; //状态筛选，逗号分隔 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
@@ -1493,7 +1501,7 @@ const { status, data } = await apiInstance.articleControllerFindAll(
 | **categoryId** | [**string**] | 分类 ID | (optional) defaults to undefined|
 | **tagId** | [**string**] | 标签 ID | (optional) defaults to undefined|
 | **type** | [**string**] | image/mixed/video，默认 all | (optional) defaults to undefined|
-| **sort** | [**string**] | 排序方式（缺省按 type 的默认排序）example(latest) | (optional) defaults to undefined|
+| **sort** | [**&#39;latest&#39; | &#39;popular&#39;**]**Array<&#39;latest&#39; &#124; &#39;popular&#39;>** | 排序方式（缺省按 type 的默认排序） | (optional) defaults to undefined|
 | **status** | [**string**] | 状态筛选，逗号分隔 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -1545,7 +1553,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let id: string; // (default to undefined)
+let id: string; //路径参数（handler 缺 @Param 注解，由转换器补齐） (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
@@ -1568,7 +1576,7 @@ const { status, data } = await apiInstance.articleControllerFindByAuthor(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **id** | [**string**] |  | defaults to undefined|
+| **id** | [**string**] | 路径参数（handler 缺 @Param 注解，由转换器补齐） | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
@@ -1761,7 +1769,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let articleId: string; //articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let articleId: string; //articleId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -1780,7 +1788,7 @@ const { status, data } = await apiInstance.articleControllerGetBrowseHistory(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **articleId** | [**string**] | articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **articleId** | [**string**] | articleId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -2116,6 +2124,7 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let userId: string; //查看指定用户的收藏（缺省看自己） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -2124,6 +2133,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.articleControllerGetFavoritedArticles(
     page,
     limit,
+    userId,
     authorization,
     deviceId,
     deviceName,
@@ -2137,6 +2147,7 @@ const { status, data } = await apiInstance.articleControllerGetFavoritedArticles
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **userId** | [**string**] | 查看指定用户的收藏（缺省看自己） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -2187,12 +2198,16 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let limit: number; //返回条数，默认 10，上限 50 (optional) (default to undefined)
+let keyword: string; //在聚合结果内按关键词过滤（子串、不区分大小写；只过滤，不扩大统计面） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.articleControllerGetHotSearches(
+    limit,
+    keyword,
     authorization,
     deviceId,
     deviceName,
@@ -2204,6 +2219,8 @@ const { status, data } = await apiInstance.articleControllerGetHotSearches(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **limit** | [**number**] | 返回条数，默认 10，上限 50 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 在聚合结果内按关键词过滤（子串、不区分大小写；只过滤，不扩大统计面） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -2534,12 +2551,14 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let limit: number; //返回条数，默认 10 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.articleControllerGetRecentBrowsedArticles(
+    limit,
     authorization,
     deviceId,
     deviceName,
@@ -2551,6 +2570,7 @@ const { status, data } = await apiInstance.articleControllerGetRecentBrowsedArti
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **limit** | [**number**] | 返回条数，默认 10 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -2603,7 +2623,7 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
-let order: string; //排序方向（默认 newest）example(newest) (optional) (default to undefined)
+let order: 'newest' | 'oldest'; //排序方向（默认 newest） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -2626,7 +2646,7 @@ const { status, data } = await apiInstance.articleControllerGetUserBrowseHistory
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
-| **order** | [**string**] | 排序方向（默认 newest）example(newest) | (optional) defaults to undefined|
+| **order** | [**&#39;newest&#39; | &#39;oldest&#39;**]**Array<&#39;newest&#39; &#124; &#39;oldest&#39;>** | 排序方向（默认 newest） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -2671,7 +2691,8 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoArticleReactionRequest
 } from './api';
 
 const configuration = new Configuration();
@@ -2682,13 +2703,15 @@ let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
+let dtoArticleReactionRequest: DtoArticleReactionRequest; // (optional)
 
 const { status, data } = await apiInstance.articleControllerLike(
     id,
     authorization,
     deviceId,
     deviceName,
-    deviceType
+    deviceType,
+    dtoArticleReactionRequest
 );
 ```
 
@@ -2696,6 +2719,7 @@ const { status, data } = await apiInstance.articleControllerLike(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoArticleReactionRequest** | **DtoArticleReactionRequest**|  | |
 | **id** | [**string**] | id | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -2713,7 +2737,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -2819,9 +2843,9 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
-let keyword: string; //搜索关键字 example(风景) (optional) (default to undefined)
-let categoryId: string; //分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002) (optional) (default to undefined)
-let sortBy: string; //排序方式（默认 relevance）example(relevance) (optional) (default to undefined)
+let keyword: string; //搜索关键字 (optional) (default to undefined)
+let categoryId: string; //分类 ID (optional) (default to undefined)
+let sortBy: 'relevance' | 'latest' | 'views' | 'likes'; //排序方式（默认 relevance） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -2846,9 +2870,9 @@ const { status, data } = await apiInstance.articleControllerSearch(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
-| **keyword** | [**string**] | 搜索关键字 example(风景) | (optional) defaults to undefined|
-| **categoryId** | [**string**] | 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002) | (optional) defaults to undefined|
-| **sortBy** | [**string**] | 排序方式（默认 relevance）example(relevance) | (optional) defaults to undefined|
+| **keyword** | [**string**] | 搜索关键字 | (optional) defaults to undefined|
+| **categoryId** | [**string**] | 分类 ID | (optional) defaults to undefined|
+| **sortBy** | [**&#39;relevance&#39; | &#39;latest&#39; | &#39;views&#39; | &#39;likes&#39;**]**Array<&#39;relevance&#39; &#124; &#39;latest&#39; &#124; &#39;views&#39; &#124; &#39;likes&#39;>** | 排序方式（默认 relevance） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -3041,7 +3065,8 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoArticleShareRequest
 } from './api';
 
 const configuration = new Configuration();
@@ -3052,13 +3077,15 @@ let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
+let dtoArticleShareRequest: DtoArticleShareRequest; // (optional)
 
 const { status, data } = await apiInstance.articleControllerShare(
     id,
     authorization,
     deviceId,
     deviceName,
-    deviceType
+    deviceType,
+    dtoArticleShareRequest
 );
 ```
 
@@ -3066,6 +3093,7 @@ const { status, data } = await apiInstance.articleControllerShare(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoArticleShareRequest** | **DtoArticleShareRequest**|  | |
 | **id** | [**string**] | id | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -3083,7 +3111,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -3387,7 +3415,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **authControllerSendSmsCode**
-> AuthControllerSendSmsCode200Response authControllerSendSmsCode()
+> AuthControllerSendSmsCode200Response authControllerSendSmsCode(dtoSmsCodeRequest)
 
 
 
@@ -3396,18 +3424,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSmsCodeRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoSmsCodeRequest: DtoSmsCodeRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.authControllerSendSmsCode(
+    dtoSmsCodeRequest,
     authorization,
     deviceId,
     deviceName,
@@ -3419,6 +3450,7 @@ const { status, data } = await apiInstance.authControllerSendSmsCode(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSmsCodeRequest** | **DtoSmsCodeRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -3435,7 +3467,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -3454,7 +3486,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **authControllerSmsLogin**
-> QqOAuthControllerWebCallback200Response authControllerSmsLogin()
+> QqOAuthControllerWebCallback200Response authControllerSmsLogin(dtoSmsLoginRequest)
 
 
 
@@ -3463,18 +3495,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSmsLoginRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoSmsLoginRequest: DtoSmsLoginRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.authControllerSmsLogin(
+    dtoSmsLoginRequest,
     authorization,
     deviceId,
     deviceName,
@@ -3486,6 +3521,7 @@ const { status, data } = await apiInstance.authControllerSmsLogin(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSmsLoginRequest** | **DtoSmsLoginRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -3502,7 +3538,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -4307,8 +4343,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let id: string; //合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
-let articleId: string; //文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let id: string; //合集 ID (default to undefined)
+let articleId: string; //文章 ID (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -4328,8 +4364,8 @@ const { status, data } = await apiInstance.collectionControllerAddArticle(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **id** | [**string**] | 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
-| **articleId** | [**string**] | 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **id** | [**string**] | 合集 ID | defaults to undefined|
+| **articleId** | [**string**] | 文章 ID | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -4380,7 +4416,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let articleId: string; //articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let articleId: string; //articleId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -4399,7 +4435,7 @@ const { status, data } = await apiInstance.collectionControllerArticleCollection
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **articleId** | [**string**] | articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **articleId** | [**string**] | articleId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -4450,7 +4486,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let articleId: string; //articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let articleId: string; //articleId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -4469,7 +4505,7 @@ const { status, data } = await apiInstance.collectionControllerCheckArticle(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **articleId** | [**string**] | articleId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **articleId** | [**string**] | articleId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -4593,10 +4629,11 @@ const apiInstance = new DefaultApi(configuration);
 
 let userId: string; //按作者过滤 (optional) (default to undefined)
 let keyword: string; //按名称搜索 (optional) (default to undefined)
-let sortBy: string; //排序字段 (optional) (default to undefined)
-let sortOrder: string; //排序方向 ASC / DESC（默认 DESC） (optional) (default to undefined)
-let page: string; //页码 (optional) (default to undefined)
-let limit: string; //每页条数 (optional) (default to undefined)
+let sort: 'sort' | 'latest' | 'itemCount' | 'views'; //排序字段（与 sort_by 同义，交接单里客户端传的是 sort） (optional) (default to undefined)
+let sortBy: 'sort' | 'latest' | 'itemCount' | 'views'; //排序字段（优先于 sort）：sort=人工排序位(默认)、latest=最新、itemCount=文章数、views=浏览数 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向，大小写不敏感，默认 desc (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -4605,6 +4642,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.collectionControllerFindAll(
     userId,
     keyword,
+    sort,
     sortBy,
     sortOrder,
     page,
@@ -4622,10 +4660,11 @@ const { status, data } = await apiInstance.collectionControllerFindAll(
 |------------- | ------------- | ------------- | -------------|
 | **userId** | [**string**] | 按作者过滤 | (optional) defaults to undefined|
 | **keyword** | [**string**] | 按名称搜索 | (optional) defaults to undefined|
-| **sortBy** | [**string**] | 排序字段 | (optional) defaults to undefined|
-| **sortOrder** | [**string**] | 排序方向 ASC / DESC（默认 DESC） | (optional) defaults to undefined|
-| **page** | [**string**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 | (optional) defaults to undefined|
+| **sort** | [**&#39;sort&#39; | &#39;latest&#39; | &#39;itemCount&#39; | &#39;views&#39;**]**Array<&#39;sort&#39; &#124; &#39;latest&#39; &#124; &#39;itemCount&#39; &#124; &#39;views&#39;>** | 排序字段（与 sort_by 同义，交接单里客户端传的是 sort） | (optional) defaults to undefined|
+| **sortBy** | [**&#39;sort&#39; | &#39;latest&#39; | &#39;itemCount&#39; | &#39;views&#39;**]**Array<&#39;sort&#39; &#124; &#39;latest&#39; &#124; &#39;itemCount&#39; &#124; &#39;views&#39;>** | 排序字段（优先于 sort）：sort&#x3D;人工排序位(默认)、latest&#x3D;最新、itemCount&#x3D;文章数、views&#x3D;浏览数 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向，大小写不敏感，默认 desc | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -4892,8 +4931,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let id: string; //合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
-let articleId: string; //文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let id: string; //合集 ID (default to undefined)
+let articleId: string; //文章 ID (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -4913,8 +4952,8 @@ const { status, data } = await apiInstance.collectionControllerRemoveArticle(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **id** | [**string**] | 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
-| **articleId** | [**string**] | 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **id** | [**string**] | 合集 ID | defaults to undefined|
+| **articleId** | [**string**] | 文章 ID | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -5100,7 +5139,7 @@ No authorization required
 # **commentControllerCreate**
 > CommentControllerCreate200Response commentControllerCreate(dtoCreateCommentRequest)
 
-对文章发表评论，入 text-audit 队列异步审核
+
 
 ### Example
 
@@ -5187,8 +5226,8 @@ const apiInstance = new DefaultApi(configuration);
 let id: string; //文章 ID (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
-let onlyAuthor: string; //只看帖主（文章作者）的评论 example(false) (optional) (default to undefined)
-let sortBy: string; //排序方式（置顶恒在最前，仅影响非置顶部分） (optional) (default to undefined)
+let onlyAuthor: boolean; //只看帖主（文章作者）的评论 (optional) (default to undefined)
+let sortBy: 'latest' | 'hot' | 'oldest'; //排序方式（置顶恒在最前，仅影响非置顶部分） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -5214,8 +5253,8 @@ const { status, data } = await apiInstance.commentControllerFindAll(
 | **id** | [**string**] | 文章 ID | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
-| **onlyAuthor** | [**string**] | 只看帖主（文章作者）的评论 example(false) | (optional) defaults to undefined|
-| **sortBy** | [**string**] | 排序方式（置顶恒在最前，仅影响非置顶部分） | (optional) defaults to undefined|
+| **onlyAuthor** | [**boolean**] | 只看帖主（文章作者）的评论 | (optional) defaults to undefined|
+| **sortBy** | [**&#39;latest&#39; | &#39;hot&#39; | &#39;oldest&#39;**]**Array<&#39;latest&#39; &#124; &#39;hot&#39; &#124; &#39;oldest&#39;>** | 排序方式（置顶恒在最前，仅影响非置顶部分） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -5268,8 +5307,8 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
-let onlyAuthor: string; //只看帖主（文章作者）的评论 example(false) (optional) (default to undefined)
-let sortBy: string; //排序方式（置顶恒在最前） (optional) (default to undefined)
+let onlyAuthor: boolean; //只看帖主（文章作者）的评论 (optional) (default to undefined)
+let sortBy: 'latest' | 'hot' | 'oldest'; //排序方式（置顶恒在最前） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -5293,8 +5332,8 @@ const { status, data } = await apiInstance.commentControllerFindAllComments(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
-| **onlyAuthor** | [**string**] | 只看帖主（文章作者）的评论 example(false) | (optional) defaults to undefined|
-| **sortBy** | [**string**] | 排序方式（置顶恒在最前） | (optional) defaults to undefined|
+| **onlyAuthor** | [**boolean**] | 只看帖主（文章作者）的评论 | (optional) defaults to undefined|
+| **sortBy** | [**&#39;latest&#39; | &#39;hot&#39; | &#39;oldest&#39;**]**Array<&#39;latest&#39; &#124; &#39;hot&#39; &#124; &#39;oldest&#39;>** | 排序方式（置顶恒在最前） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -5346,8 +5385,8 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let id: string; //id (default to undefined)
-let page: string; //回复页码 example(1) (optional) (default to undefined)
-let limit: string; //回复每页条数 example(10) (optional) (default to undefined)
+let page: number; //回复页码 (optional) (default to undefined)
+let limit: number; //回复每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -5369,8 +5408,8 @@ const { status, data } = await apiInstance.commentControllerFindOne(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **id** | [**string**] | id | defaults to undefined|
-| **page** | [**string**] | 回复页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**string**] | 回复每页条数 example(10) | (optional) defaults to undefined|
+| **page** | [**number**] | 回复页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 回复每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -5491,9 +5530,9 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; // (default to undefined)
-let page: string; //页码 example(1) (optional) (default to undefined)
-let limit: string; //每页条数 example(10) (optional) (default to undefined)
+let userId: string; //路径参数（handler 缺 @Param 注解，由转换器补齐） (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -5514,9 +5553,9 @@ const { status, data } = await apiInstance.commentControllerGetUserComments(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] |  | defaults to undefined|
-| **page** | [**string**] | 页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 example(10) | (optional) defaults to undefined|
+| **userId** | [**string**] | 路径参数（handler 缺 @Param 注解，由转换器补齐） | defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -5840,7 +5879,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **configControllerBatchCreateSensitiveWords**
-> ConfigControllerBatchCreateSensitiveWords200Response configControllerBatchCreateSensitiveWords()
+> ConfigControllerBatchCreateSensitiveWords200Response configControllerBatchCreateSensitiveWords(dtoSensitiveWordBatchRequest)
 
 
 
@@ -5849,18 +5888,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSensitiveWordBatchRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.configControllerBatchCreateSensitiveWords(
+    dtoSensitiveWordBatchRequest,
     authorization,
     deviceId,
     deviceName,
@@ -5872,6 +5914,7 @@ const { status, data } = await apiInstance.configControllerBatchCreateSensitiveW
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSensitiveWordBatchRequest** | **DtoSensitiveWordBatchRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -5888,7 +5931,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -5907,7 +5950,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **configControllerBatchRemoveSensitiveWords**
-> ConfigControllerBatchCreateSensitiveWords200Response configControllerBatchRemoveSensitiveWords()
+> ConfigControllerBatchCreateSensitiveWords200Response configControllerBatchRemoveSensitiveWords(dtoSensitiveWordBatchRequest)
 
 
 
@@ -5916,18 +5959,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSensitiveWordBatchRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.configControllerBatchRemoveSensitiveWords(
+    dtoSensitiveWordBatchRequest,
     authorization,
     deviceId,
     deviceName,
@@ -5939,6 +5985,7 @@ const { status, data } = await apiInstance.configControllerBatchRemoveSensitiveW
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSensitiveWordBatchRequest** | **DtoSensitiveWordBatchRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -5955,7 +6002,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -6112,7 +6159,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **configControllerCreateSensitiveWord**
-> ConfigControllerCreateSensitiveWord200Response configControllerCreateSensitiveWord()
+> ConfigControllerCreateSensitiveWord200Response configControllerCreateSensitiveWord(dtoSensitiveWordRequest)
 
 
 
@@ -6121,18 +6168,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSensitiveWordRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoSensitiveWordRequest: DtoSensitiveWordRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.configControllerCreateSensitiveWord(
+    dtoSensitiveWordRequest,
     authorization,
     deviceId,
     deviceName,
@@ -6144,6 +6194,7 @@ const { status, data } = await apiInstance.configControllerCreateSensitiveWord(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSensitiveWordRequest** | **DtoSensitiveWordRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -6160,7 +6211,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -6727,7 +6778,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **configControllerRemoveSensitiveWord**
-> ConfigControllerCreateSensitiveWord200Response configControllerRemoveSensitiveWord()
+> ConfigControllerCreateSensitiveWord200Response configControllerRemoveSensitiveWord(dtoSensitiveWordRequest)
 
 
 
@@ -6736,18 +6787,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSensitiveWordRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoSensitiveWordRequest: DtoSensitiveWordRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.configControllerRemoveSensitiveWord(
+    dtoSensitiveWordRequest,
     authorization,
     deviceId,
     deviceName,
@@ -6759,6 +6813,7 @@ const { status, data } = await apiInstance.configControllerRemoveSensitiveWord(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSensitiveWordRequest** | **DtoSensitiveWordRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -6775,7 +6830,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -6868,7 +6923,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **configControllerUpdateAll**
-> ConfigControllerUpdateAll200Response configControllerUpdateAll()
+> ConfigControllerUpdateAll200Response configControllerUpdateAll(dtoConfigRequest)
 
 
 
@@ -6883,12 +6938,14 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoConfigRequest: Array<DtoConfigRequest>; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.configControllerUpdateAll(
+    dtoConfigRequest,
     authorization,
     deviceId,
     deviceName,
@@ -6900,6 +6957,7 @@ const { status, data } = await apiInstance.configControllerUpdateAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoConfigRequest** | **Array<DtoConfigRequest>**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -6916,7 +6974,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -7446,7 +7504,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let activityId: string; //activityId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let activityId: string; //activityId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -7465,7 +7523,7 @@ const { status, data } = await apiInstance.decorationControllerClaimActivityRewa
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **activityId** | [**string**] | activityId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **activityId** | [**string**] | activityId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -7639,7 +7697,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **decorationControllerCreateActivity**
-> DecorationControllerCreateActivity200Response decorationControllerCreateActivity()
+> DecorationControllerCreateActivity200Response decorationControllerCreateActivity(dtoDecorationActivityInputRequest)
 
 
 
@@ -7648,18 +7706,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoDecorationActivityInputRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoDecorationActivityInputRequest: DtoDecorationActivityInputRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.decorationControllerCreateActivity(
+    dtoDecorationActivityInputRequest,
     authorization,
     deviceId,
     deviceName,
@@ -7671,6 +7732,7 @@ const { status, data } = await apiInstance.decorationControllerCreateActivity(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoDecorationActivityInputRequest** | **DtoDecorationActivityInputRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -7687,7 +7749,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -8269,7 +8331,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -8288,7 +8350,7 @@ const { status, data } = await apiInstance.decorationControllerGetUserDecoration
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -8324,7 +8386,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **decorationControllerGift**
-> DecorationControllerClaimActivityReward200Response decorationControllerGift()
+> DecorationControllerClaimActivityReward200Response decorationControllerGift(dtoGiftDecorationRequest)
 
 
 
@@ -8333,18 +8395,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoGiftDecorationRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoGiftDecorationRequest: DtoGiftDecorationRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.decorationControllerGift(
+    dtoGiftDecorationRequest,
     authorization,
     deviceId,
     deviceName,
@@ -8356,6 +8421,7 @@ const { status, data } = await apiInstance.decorationControllerGift(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoGiftDecorationRequest** | **DtoGiftDecorationRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -8372,7 +8438,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -8617,7 +8683,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let decorationId: string; //decorationId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let decorationId: string; //decorationId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -8636,7 +8702,7 @@ const { status, data } = await apiInstance.decorationControllerUnuseDecoration(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **decorationId** | [**string**] | decorationId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **decorationId** | [**string**] | decorationId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -8835,7 +8901,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let decorationId: string; //装饰品 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let decorationId: string; //装饰品 ID (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -8854,7 +8920,7 @@ const { status, data } = await apiInstance.decorationControllerUseDecoration(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **decorationId** | [**string**] | 装饰品 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **decorationId** | [**string**] | 装饰品 ID | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -9735,12 +9801,14 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let file: File; //表情图片（png/jpeg/gif/webp/svg，≤5MB） (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.emojiControllerUpload(
+    file,
     authorization,
     deviceId,
     deviceName,
@@ -9752,6 +9820,7 @@ const { status, data } = await apiInstance.emojiControllerUpload(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **file** | [**File**] | 表情图片（png/jpeg/gif/webp/svg，≤5MB） | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -9768,7 +9837,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: multipart/form-data
  - **Accept**: application/json
 
 
@@ -10154,8 +10223,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let id: string; //id example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
-let emojiId: string; //emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let id: string; //id (default to undefined)
+let emojiId: string; //emojiId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -10175,8 +10244,8 @@ const { status, data } = await apiInstance.emojiPackControllerRemoveEmoji(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **id** | [**string**] | id example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
-| **emojiId** | [**string**] | emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **id** | [**string**] | id | defaults to undefined|
+| **emojiId** | [**string**] | emojiId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10302,8 +10371,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let id: string; //id example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
-let emojiId: string; //emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let id: string; //id (default to undefined)
+let emojiId: string; //emojiId (default to undefined)
 let dtoEmojiPackUpdateEmojiRequest: DtoEmojiPackUpdateEmojiRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
@@ -10326,8 +10395,8 @@ const { status, data } = await apiInstance.emojiPackControllerUpdateEmojiSort(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **dtoEmojiPackUpdateEmojiRequest** | **DtoEmojiPackUpdateEmojiRequest**|  | |
-| **id** | [**string**] | id example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
-| **emojiId** | [**string**] | emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **id** | [**string**] | id | defaults to undefined|
+| **emojiId** | [**string**] | emojiId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10363,7 +10432,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **inviteControllerCreateInvite**
-> InviteControllerCreateInvite200Response inviteControllerCreateInvite()
+> InviteControllerCreateInvite200Response inviteControllerCreateInvite(dtoCreateInviteRequest)
 
 
 
@@ -10372,18 +10441,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoCreateInviteRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoCreateInviteRequest: DtoCreateInviteRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.inviteControllerCreateInvite(
+    dtoCreateInviteRequest,
     authorization,
     deviceId,
     deviceName,
@@ -10395,6 +10467,7 @@ const { status, data } = await apiInstance.inviteControllerCreateInvite(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoCreateInviteRequest** | **DtoCreateInviteRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10411,7 +10484,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -10772,7 +10845,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **messageControllerBatchOperation**
-> MessageControllerCreate200Response messageControllerBatchOperation()
+> MessageControllerCreate200Response messageControllerBatchOperation(dtoBatchMessageRequest)
 
 
 
@@ -10781,18 +10854,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoBatchMessageRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoBatchMessageRequest: DtoBatchMessageRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.messageControllerBatchOperation(
+    dtoBatchMessageRequest,
     authorization,
     deviceId,
     deviceName,
@@ -10804,6 +10880,7 @@ const { status, data } = await apiInstance.messageControllerBatchOperation(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoBatchMessageRequest** | **DtoBatchMessageRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10820,7 +10897,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -10839,7 +10916,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **messageControllerBlockPrivateUser**
-> MessageControllerBlockPrivateUser200Response messageControllerBlockPrivateUser()
+> MessageControllerBlockPrivateUser200Response messageControllerBlockPrivateUser(dtoBlockUserRequest)
 
 
 
@@ -10848,13 +10925,15 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoBlockUserRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
+let dtoBlockUserRequest: DtoBlockUserRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -10862,6 +10941,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.messageControllerBlockPrivateUser(
     userId,
+    dtoBlockUserRequest,
     authorization,
     deviceId,
     deviceName,
@@ -10873,7 +10953,8 @@ const { status, data } = await apiInstance.messageControllerBlockPrivateUser(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **dtoBlockUserRequest** | **DtoBlockUserRequest**|  | |
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10890,7 +10971,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -10911,7 +10992,7 @@ No authorization required
 # **messageControllerCreate**
 > MessageControllerCreate200Response messageControllerCreate(dtoCreateMessageRequest)
 
-创建全员/部分/个人通知；管理员（message:manage）可指定接收范围
+
 
 ### Example
 
@@ -10997,9 +11078,9 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
-let type: string; //消息类型，缺省=全部 (optional) (default to undefined)
-let isRead: string; //是否已读，缺省=不筛选 example(false) (optional) (default to undefined)
-let isBroadcast: string; //是否全员广播，缺省=不筛选 example(false) (optional) (default to undefined)
+let type: 'private' | 'system' | 'notification'; //消息类型，缺省=全部 (optional) (default to undefined)
+let isRead: boolean; //是否已读，缺省=不筛选 (optional) (default to undefined)
+let isBroadcast: boolean; //是否全员广播，缺省=不筛选 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -11024,9 +11105,9 @@ const { status, data } = await apiInstance.messageControllerFindAll(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
-| **type** | [**string**] | 消息类型，缺省&#x3D;全部 | (optional) defaults to undefined|
-| **isRead** | [**string**] | 是否已读，缺省&#x3D;不筛选 example(false) | (optional) defaults to undefined|
-| **isBroadcast** | [**string**] | 是否全员广播，缺省&#x3D;不筛选 example(false) | (optional) defaults to undefined|
+| **type** | [**&#39;private&#39; | &#39;system&#39; | &#39;notification&#39;**]**Array<&#39;private&#39; &#124; &#39;system&#39; &#124; &#39;notification&#39;>** | 消息类型，缺省&#x3D;全部 | (optional) defaults to undefined|
+| **isRead** | [**boolean**] | 是否已读，缺省&#x3D;不筛选 | (optional) defaults to undefined|
+| **isBroadcast** | [**boolean**] | 是否全员广播，缺省&#x3D;不筛选 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -11214,9 +11295,9 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
-let cursor: string; //游标（上一页最后一条的 cursor） example(eyJpZCI6IjlmMWQyZTM0In0) (optional) (default to undefined)
-let limit: string; //每页条数，默认 20 example(20) (optional) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
+let cursor: string; //游标（上一页最后一条的 cursor） (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -11237,9 +11318,9 @@ const { status, data } = await apiInstance.messageControllerGetPrivateConversati
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
-| **cursor** | [**string**] | 游标（上一页最后一条的 cursor） example(eyJpZCI6IjlmMWQyZTM0In0) | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数，默认 20 example(20) | (optional) defaults to undefined|
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
+| **cursor** | [**string**] | 游标（上一页最后一条的 cursor） | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -11431,7 +11512,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let type: string; //只标记该类型的消息，缺省=全部类型 (optional) (default to undefined)
+let type: 'private' | 'system' | 'notification'; //只标记该类型的消息，缺省=全部类型 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -11453,7 +11534,7 @@ const { status, data } = await apiInstance.messageControllerMarkAllAsRead(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **dtoMarkAllReadRequest** | **DtoMarkAllReadRequest**|  | |
-| **type** | [**string**] | 只标记该类型的消息，缺省&#x3D;全部类型 | (optional) defaults to undefined|
+| **type** | [**&#39;private&#39; | &#39;system&#39; | &#39;notification&#39;**]**Array<&#39;private&#39; &#124; &#39;system&#39; &#124; &#39;notification&#39;>** | 只标记该类型的消息，缺省&#x3D;全部类型 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -11463,6 +11544,80 @@ const { status, data } = await apiInstance.messageControllerMarkAllAsRead(
 ### Return type
 
 **MessageControllerCreate200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+|**400** | Bad Request |  -  |
+|**401** | Unauthorized (10002) |  -  |
+|**403** | Permission denied (10003) |  -  |
+|**404** | Resource not found (10004) |  -  |
+|**409** | Resource conflict (10005) |  -  |
+|**429** | Too many requests, please try again later (10006) |  -  |
+|**500** | Internal server error (10007) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **messageControllerMarkAsRead**
+> AuthControllerSendSmsCode200Response messageControllerMarkAsRead(dtoMarkAllReadRequest)
+
+
+
+### Example
+
+```typescript
+import {
+    DefaultApi,
+    Configuration,
+    DtoMarkAllReadRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new DefaultApi(configuration);
+
+let id: string; //id (default to undefined)
+let dtoMarkAllReadRequest: DtoMarkAllReadRequest; //
+let authorization: string; // (optional) (default to 'Bearer {{token}}')
+let deviceId: string; // (optional) (default to '{{deviceId}}')
+let deviceName: string; // (optional) (default to '{{deviceName}}')
+let deviceType: string; // (optional) (default to '{{deviceType}}')
+
+const { status, data } = await apiInstance.messageControllerMarkAsRead(
+    id,
+    dtoMarkAllReadRequest,
+    authorization,
+    deviceId,
+    deviceName,
+    deviceType
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **dtoMarkAllReadRequest** | **DtoMarkAllReadRequest**|  | |
+| **id** | [**string**] | id | defaults to undefined|
+| **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
+| **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
+| **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
+| **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
+
+
+### Return type
+
+**AuthControllerSendSmsCode200Response**
 
 ### Authorization
 
@@ -11488,78 +11643,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **messageControllerMarkAsRead**
-> AuthControllerSendSmsCode200Response messageControllerMarkAsRead()
-
-
-
-### Example
-
-```typescript
-import {
-    DefaultApi,
-    Configuration
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new DefaultApi(configuration);
-
-let id: string; //id (default to undefined)
-let authorization: string; // (optional) (default to 'Bearer {{token}}')
-let deviceId: string; // (optional) (default to '{{deviceId}}')
-let deviceName: string; // (optional) (default to '{{deviceName}}')
-let deviceType: string; // (optional) (default to '{{deviceType}}')
-
-const { status, data } = await apiInstance.messageControllerMarkAsRead(
-    id,
-    authorization,
-    deviceId,
-    deviceName,
-    deviceType
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **id** | [**string**] | id | defaults to undefined|
-| **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
-| **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
-| **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
-| **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
-
-
-### Return type
-
-**AuthControllerSendSmsCode200Response**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-|**400** | Invalid request (10001) |  -  |
-|**401** | Unauthorized (10002) |  -  |
-|**403** | Permission denied (10003) |  -  |
-|**404** | Resource not found (10004) |  -  |
-|**409** | Resource conflict (10005) |  -  |
-|**429** | Too many requests, please try again later (10006) |  -  |
-|**500** | Internal server error (10007) |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
 # **messageControllerMarkPrivateConversationRead**
-> MessageControllerMarkPrivateConversationRead200Response messageControllerMarkPrivateConversationRead()
+> MessageControllerMarkPrivateConversationRead200Response messageControllerMarkPrivateConversationRead(dtoBatchMessageRequest)
 
 
 
@@ -11568,13 +11653,15 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoBatchMessageRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
+let dtoBatchMessageRequest: DtoBatchMessageRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -11582,6 +11669,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.messageControllerMarkPrivateConversationRead(
     userId,
+    dtoBatchMessageRequest,
     authorization,
     deviceId,
     deviceName,
@@ -11593,7 +11681,8 @@ const { status, data } = await apiInstance.messageControllerMarkPrivateConversat
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **dtoBatchMessageRequest** | **DtoBatchMessageRequest**|  | |
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -11610,7 +11699,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -11629,7 +11718,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **messageControllerMarkPrivateMessagesRead**
-> MessageControllerMarkPrivateMessagesRead200Response messageControllerMarkPrivateMessagesRead()
+> MessageControllerMarkPrivateMessagesRead200Response messageControllerMarkPrivateMessagesRead(dtoBatchMessageRequest)
 
 
 
@@ -11638,18 +11727,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoBatchMessageRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoBatchMessageRequest: DtoBatchMessageRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.messageControllerMarkPrivateMessagesRead(
+    dtoBatchMessageRequest,
     authorization,
     deviceId,
     deviceName,
@@ -11661,6 +11753,7 @@ const { status, data } = await apiInstance.messageControllerMarkPrivateMessagesR
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoBatchMessageRequest** | **DtoBatchMessageRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -11677,7 +11770,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -11696,7 +11789,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **messageControllerRecallPrivateMessage**
-> MessageControllerRecallPrivateMessage200Response messageControllerRecallPrivateMessage()
+> MessageControllerRecallPrivateMessage200Response messageControllerRecallPrivateMessage(dtoRecallPrivateRequest)
 
 
 
@@ -11705,13 +11798,15 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoRecallPrivateRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let id: string; //id (default to undefined)
+let dtoRecallPrivateRequest: DtoRecallPrivateRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -11719,6 +11814,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.messageControllerRecallPrivateMessage(
     id,
+    dtoRecallPrivateRequest,
     authorization,
     deviceId,
     deviceName,
@@ -11730,6 +11826,7 @@ const { status, data } = await apiInstance.messageControllerRecallPrivateMessage
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoRecallPrivateRequest** | **DtoRecallPrivateRequest**|  | |
 | **id** | [**string**] | id | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -11747,7 +11844,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -11853,12 +11950,12 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
-let type: string; //消息类型 (optional) (default to undefined)
-let isRead: string; //是否已读 (optional) (default to undefined)
-let isBroadcast: string; //是否全员广播 (optional) (default to undefined)
-let keyword: string; //关键词（匹配正文/标题） example(活动) (optional) (default to undefined)
-let senderId: string; //发送者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) (optional) (default to undefined)
-let receiverId: string; //接收者用户 ID example(1a2b3c4d-5678-4abc-9def-0123456789ab) (optional) (default to undefined)
+let type: 'private' | 'system' | 'notification'; //消息类型 (optional) (default to undefined)
+let isRead: boolean; //是否已读 (optional) (default to undefined)
+let isBroadcast: boolean; //是否全员广播 (optional) (default to undefined)
+let keyword: string; //关键词（匹配正文/标题） (optional) (default to undefined)
+let senderId: string; //发送者用户 ID (optional) (default to undefined)
+let receiverId: string; //接收者用户 ID (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -11886,12 +11983,12 @@ const { status, data } = await apiInstance.messageControllerSearch(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
-| **type** | [**string**] | 消息类型 | (optional) defaults to undefined|
-| **isRead** | [**string**] | 是否已读 | (optional) defaults to undefined|
-| **isBroadcast** | [**string**] | 是否全员广播 | (optional) defaults to undefined|
-| **keyword** | [**string**] | 关键词（匹配正文/标题） example(活动) | (optional) defaults to undefined|
-| **senderId** | [**string**] | 发送者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) | (optional) defaults to undefined|
-| **receiverId** | [**string**] | 接收者用户 ID example(1a2b3c4d-5678-4abc-9def-0123456789ab) | (optional) defaults to undefined|
+| **type** | [**&#39;private&#39; | &#39;system&#39; | &#39;notification&#39;**]**Array<&#39;private&#39; &#124; &#39;system&#39; &#124; &#39;notification&#39;>** | 消息类型 | (optional) defaults to undefined|
+| **isRead** | [**boolean**] | 是否已读 | (optional) defaults to undefined|
+| **isBroadcast** | [**boolean**] | 是否全员广播 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键词（匹配正文/标题） | (optional) defaults to undefined|
+| **senderId** | [**string**] | 发送者用户 ID | (optional) defaults to undefined|
+| **receiverId** | [**string**] | 接收者用户 ID | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -11943,7 +12040,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //接收者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let userId: string; //接收者用户 ID (default to undefined)
 let dtoSendPrivateRequest: DtoSendPrivateRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
@@ -11965,7 +12062,7 @@ const { status, data } = await apiInstance.messageControllerSendPrivateMessage(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **dtoSendPrivateRequest** | **DtoSendPrivateRequest**|  | |
-| **userId** | [**string**] | 接收者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **userId** | [**string**] | 接收者用户 ID | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -12016,7 +12113,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -12035,7 +12132,7 @@ const { status, data } = await apiInstance.messageControllerUnblockPrivateUser(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -12356,7 +12453,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **orderControllerCancelOrder**
-> OrderControllerFindByOrderNo200Response orderControllerCancelOrder()
+> OrderControllerFindByOrderNo200Response orderControllerCancelOrder(dtoOrderRefundRequest)
 
 
 
@@ -12365,13 +12462,15 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoOrderRefundRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let id: string; //id (default to undefined)
+let dtoOrderRefundRequest: DtoOrderRefundRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -12379,6 +12478,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.orderControllerCancelOrder(
     id,
+    dtoOrderRefundRequest,
     authorization,
     deviceId,
     deviceName,
@@ -12390,6 +12490,7 @@ const { status, data } = await apiInstance.orderControllerCancelOrder(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoOrderRefundRequest** | **DtoOrderRefundRequest**|  | |
 | **id** | [**string**] | id | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -12407,7 +12508,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -12583,7 +12684,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let orderNo: string; //orderNo example(PA20261127000001) (default to undefined)
+let orderNo: string; //orderNo (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -12602,7 +12703,7 @@ const { status, data } = await apiInstance.orderControllerFindByOrderNo(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **orderNo** | [**string**] | orderNo example(PA20261127000001) | defaults to undefined|
+| **orderNo** | [**string**] | orderNo | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -13011,7 +13112,7 @@ No authorization required
 # **orderControllerRequestRefund**
 > OrderControllerFindByOrderNo200Response orderControllerRequestRefund()
 
-余额支付原路退余额；第三方支付提交原路退款申请（均落 payment 记录）
+
 
 ### Example
 
@@ -13085,7 +13186,7 @@ No authorization required
 # **paymentControllerAlipayNotify**
 > string paymentControllerAlipayNotify()
 
-验签通过并完成订单状态机后返回文本 \"success\"，否则返回 \"failure: 原因\"
+
 
 ### Example
 
@@ -13152,7 +13253,7 @@ No authorization required
 # **paymentControllerCreatePayment**
 > PaymentControllerCreatePayment200Response paymentControllerCreatePayment(dtoCreatePaymentRequest)
 
-按渠道（alipay/wechat/epay/balance）生成支付参数；渠道开关与密钥来自系统配置表
+
 
 ### Example
 
@@ -13223,7 +13324,7 @@ No authorization required
 # **paymentControllerEpayNotify**
 > string paymentControllerEpayNotify()
 
-MD5 排序验签（排除 sign/sign_type）后返回文本 \"success\"，否则 \"fail: 原因\"
+
 
 ### Example
 
@@ -13374,7 +13475,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let orderId: string; //orderId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let orderId: string; //orderId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -13393,7 +13494,7 @@ const { status, data } = await apiInstance.paymentControllerFindPaymentByOrderId
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **orderId** | [**string**] | orderId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **orderId** | [**string**] | orderId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -13574,7 +13675,7 @@ No authorization required
 # **paymentControllerWechatNotify**
 > { [key: string]: string; } paymentControllerWechatNotify()
 
-验签 + 解密后按微信 v3 规范返回 {\"code\":\"SUCCESS\"}；失败返 500 + {\"code\":\"FAIL\"}
+
 
 ### Example
 
@@ -14568,7 +14669,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let activityId: string; //activityId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let activityId: string; //activityId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -14587,7 +14688,7 @@ const { status, data } = await apiInstance.pointsControllerGetMyTaskProgress(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **activityId** | [**string**] | activityId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **activityId** | [**string**] | activityId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -14845,7 +14946,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -14864,7 +14965,7 @@ const { status, data } = await apiInstance.pointsControllerGetUserBalance(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -14915,9 +15016,9 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
-let page: string; //页码 example(1) (optional) (default to undefined)
-let limit: string; //每页条数 example(10) (optional) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -14938,9 +15039,9 @@ const { status, data } = await apiInstance.pointsControllerGetUserTransactions(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
-| **page** | [**string**] | 页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 example(10) | (optional) defaults to undefined|
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -16038,7 +16139,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **roleControllerCopyRole**
-> RoleControllerCreate200Response roleControllerCopyRole()
+> RoleControllerCreate200Response roleControllerCopyRole(dtoCopyRoleRequest)
 
 
 
@@ -16047,13 +16148,15 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoCopyRoleRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let id: string; //源角色 ID (default to undefined)
+let dtoCopyRoleRequest: DtoCopyRoleRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -16061,6 +16164,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.roleControllerCopyRole(
     id,
+    dtoCopyRoleRequest,
     authorization,
     deviceId,
     deviceName,
@@ -16072,6 +16176,7 @@ const { status, data } = await apiInstance.roleControllerCopyRole(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoCopyRoleRequest** | **DtoCopyRoleRequest**|  | |
 | **id** | [**string**] | 源角色 ID | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -16089,7 +16194,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -16333,8 +16438,8 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
-let name: string; //角色名过滤 example(管理员) (optional) (default to undefined)
-let isActive: string; //是否启用过滤（不传=不过滤） example(true) (optional) (default to undefined)
+let name: string; //角色名过滤 (optional) (default to undefined)
+let isActive: boolean; //是否启用过滤（不传=不过滤） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -16358,8 +16463,8 @@ const { status, data } = await apiInstance.roleControllerFindWithPagination(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
-| **name** | [**string**] | 角色名过滤 example(管理员) | (optional) defaults to undefined|
-| **isActive** | [**string**] | 是否启用过滤（不传&#x3D;不过滤） example(true) | (optional) defaults to undefined|
+| **name** | [**string**] | 角色名过滤 | (optional) defaults to undefined|
+| **isActive** | [**boolean**] | 是否启用过滤（不传&#x3D;不过滤） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -16832,12 +16937,20 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let days: number; //统计近 N 天（默认 7，上限 90） (optional) (default to undefined)
+let limit: number; //返回条数（默认 10，上限 50） (optional) (default to undefined)
+let minResults: number; //只统计命中结果数 ≥ N 的关键词（默认 1） (optional) (default to undefined)
+let scene: 'article' | 'global'; //检索场景（空 = 全场景） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.searchControllerGetHotKeywords(
+    days,
+    limit,
+    minResults,
+    scene,
     authorization,
     deviceId,
     deviceName,
@@ -16849,6 +16962,10 @@ const { status, data } = await apiInstance.searchControllerGetHotKeywords(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **days** | [**number**] | 统计近 N 天（默认 7，上限 90） | (optional) defaults to undefined|
+| **limit** | [**number**] | 返回条数（默认 10，上限 50） | (optional) defaults to undefined|
+| **minResults** | [**number**] | 只统计命中结果数 ≥ N 的关键词（默认 1） | (optional) defaults to undefined|
+| **scene** | [**&#39;article&#39; | &#39;global&#39;**]**Array<&#39;article&#39; &#124; &#39;global&#39;>** | 检索场景（空 &#x3D; 全场景） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -16967,8 +17084,8 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let keyword: string; //关键字 (optional) (default to undefined)
-let categoryId: string; //分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002) (optional) (default to undefined)
-let sortBy: string; //排序方式（默认 relevance）example(relevance) (optional) (default to undefined)
+let categoryId: string; //分类 ID (optional) (default to undefined)
+let sortBy: 'relevance' | 'latest' | 'views' | 'likes'; //排序方式（默认 relevance） (optional) (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
@@ -16994,8 +17111,8 @@ const { status, data } = await apiInstance.searchControllerSearchArticles(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **keyword** | [**string**] | 关键字 | (optional) defaults to undefined|
-| **categoryId** | [**string**] | 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002) | (optional) defaults to undefined|
-| **sortBy** | [**string**] | 排序方式（默认 relevance）example(relevance) | (optional) defaults to undefined|
+| **categoryId** | [**string**] | 分类 ID | (optional) defaults to undefined|
+| **sortBy** | [**&#39;relevance&#39; | &#39;latest&#39; | &#39;views&#39; | &#39;likes&#39;**]**Array<&#39;relevance&#39; &#124; &#39;latest&#39; &#124; &#39;views&#39; &#124; &#39;likes&#39;>** | 排序方式（默认 relevance） | (optional) defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
@@ -17048,9 +17165,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let keyword: string; //标签名关键字 example(风景) (optional) (default to undefined)
-let page: string; //页码 example(1) (optional) (default to undefined)
-let limit: string; //每页条数 example(10) (optional) (default to undefined)
+let keyword: string; //标签名关键字 (optional) (default to undefined)
+let name: string; //标签名关键字（旧名，keyword 为空时兜底） (optional) (default to undefined)
+let sortBy: 'sort' | 'hot' | 'latest' | 'articleCount' | 'followCount'; //排序字段（与 /tag 同口径） (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向，大小写不敏感，默认 desc (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17058,6 +17178,9 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.searchControllerSearchTags(
     keyword,
+    name,
+    sortBy,
+    sortOrder,
     page,
     limit,
     authorization,
@@ -17071,9 +17194,12 @@ const { status, data } = await apiInstance.searchControllerSearchTags(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **keyword** | [**string**] | 标签名关键字 example(风景) | (optional) defaults to undefined|
-| **page** | [**string**] | 页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 example(10) | (optional) defaults to undefined|
+| **keyword** | [**string**] | 标签名关键字 | (optional) defaults to undefined|
+| **name** | [**string**] | 标签名关键字（旧名，keyword 为空时兜底） | (optional) defaults to undefined|
+| **sortBy** | [**&#39;sort&#39; | &#39;hot&#39; | &#39;latest&#39; | &#39;articleCount&#39; | &#39;followCount&#39;**]**Array<&#39;sort&#39; &#124; &#39;hot&#39; &#124; &#39;latest&#39; &#124; &#39;articleCount&#39; &#124; &#39;followCount&#39;>** | 排序字段（与 /tag 同口径） | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向，大小写不敏感，默认 desc | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17125,8 +17251,8 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let keyword: string; //用户名/昵称关键字 example(alice) (optional) (default to undefined)
-let page: string; //页码 example(1) (optional) (default to undefined)
-let limit: string; //每页条数 example(10) (optional) (default to undefined)
+let page: number; //页码 example(1) (optional) (default to undefined)
+let limit: number; //每页条数 example(10) (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17148,8 +17274,8 @@ const { status, data } = await apiInstance.searchControllerSearchUsers(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **keyword** | [**string**] | 用户名/昵称关键字 example(alice) | (optional) defaults to undefined|
-| **page** | [**string**] | 页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 example(10) | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 example(1) | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 example(10) | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17194,7 +17320,8 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSearchSyncRequest
 } from './api';
 
 const configuration = new Configuration();
@@ -17204,12 +17331,14 @@ let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
+let dtoSearchSyncRequest: DtoSearchSyncRequest; // (optional)
 
 const { status, data } = await apiInstance.searchControllerSyncArticles(
     authorization,
     deviceId,
     deviceName,
-    deviceType
+    deviceType,
+    dtoSearchSyncRequest
 );
 ```
 
@@ -17217,6 +17346,7 @@ const { status, data } = await apiInstance.searchControllerSyncArticles(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSearchSyncRequest** | **DtoSearchSyncRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17233,7 +17363,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -17478,12 +17608,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let page: string; //页码 example(1) (optional) (default to undefined)
-let limit: string; //每页条数 example(10) (optional) (default to undefined)
-let keyword: string; //标签名关键字（推荐）example(风景) (optional) (default to undefined)
-let name: string; //标签名关键字（旧名，keyword 为空时兜底）example(风景) (optional) (default to undefined)
-let sortBy: string; //排序字段 example(article_count) (optional) (default to undefined)
-let sortOrder: string; //排序方向（默认 DESC）example(DESC) (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
+let keyword: string; //标签名关键字（推荐） (optional) (default to undefined)
+let name: string; //标签名关键字（旧名，keyword 为空时兜底） (optional) (default to undefined)
+let sortBy: 'sort' | 'hot' | 'latest' | 'articleCount' | 'followCount'; //排序字段：sort=人工排序位(默认)、hot=文章数最多(等价 articleCount)、latest=最新、articleCount/followCount=计数字段 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向，大小写不敏感，默认 desc (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17507,12 +17637,12 @@ const { status, data } = await apiInstance.tagControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **page** | [**string**] | 页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 example(10) | (optional) defaults to undefined|
-| **keyword** | [**string**] | 标签名关键字（推荐）example(风景) | (optional) defaults to undefined|
-| **name** | [**string**] | 标签名关键字（旧名，keyword 为空时兜底）example(风景) | (optional) defaults to undefined|
-| **sortBy** | [**string**] | 排序字段 example(article_count) | (optional) defaults to undefined|
-| **sortOrder** | [**string**] | 排序方向（默认 DESC）example(DESC) | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 标签名关键字（推荐） | (optional) defaults to undefined|
+| **name** | [**string**] | 标签名关键字（旧名，keyword 为空时兜底） | (optional) defaults to undefined|
+| **sortBy** | [**&#39;sort&#39; | &#39;hot&#39; | &#39;latest&#39; | &#39;articleCount&#39; | &#39;followCount&#39;**]**Array<&#39;sort&#39; &#124; &#39;hot&#39; &#124; &#39;latest&#39; &#124; &#39;articleCount&#39; &#124; &#39;followCount&#39;>** | 排序字段：sort&#x3D;人工排序位(默认)、hot&#x3D;文章数最多(等价 articleCount)、latest&#x3D;最新、articleCount/followCount&#x3D;计数字段 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向，大小写不敏感，默认 desc | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17703,11 +17833,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let page: string; //页码 example(1) (optional) (default to undefined)
-let limit: string; //每页条数 example(10) (optional) (default to undefined)
-let userId: string; //目标用户 ID（缺省看自己）example(64b59ed4-1a2b-4c3d-8e9f-0123456789ab) (optional) (default to undefined)
-let keyword: string; //标签名关键字（推荐）example(风景) (optional) (default to undefined)
-let name: string; //标签名关键字（旧名，keyword 为空时兜底）example(风景) (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
+let userId: string; //目标用户 ID（缺省看自己） (optional) (default to undefined)
+let keyword: string; //标签名关键字（推荐） (optional) (default to undefined)
+let name: string; //标签名关键字（旧名，keyword 为空时兜底） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17730,11 +17860,11 @@ const { status, data } = await apiInstance.tagControllerGetFollowedTags(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **page** | [**string**] | 页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**string**] | 每页条数 example(10) | (optional) defaults to undefined|
-| **userId** | [**string**] | 目标用户 ID（缺省看自己）example(64b59ed4-1a2b-4c3d-8e9f-0123456789ab) | (optional) defaults to undefined|
-| **keyword** | [**string**] | 标签名关键字（推荐）example(风景) | (optional) defaults to undefined|
-| **name** | [**string**] | 标签名关键字（旧名，keyword 为空时兜底）example(风景) | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **userId** | [**string**] | 目标用户 ID（缺省看自己） | (optional) defaults to undefined|
+| **keyword** | [**string**] | 标签名关键字（推荐） | (optional) defaults to undefined|
+| **name** | [**string**] | 标签名关键字（旧名，keyword 为空时兜底） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -18204,7 +18334,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let limit: number; //单批处理条数，默认 100 (optional) (default to undefined)
+let limit: number; //本批上限（默认 100） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -18223,7 +18353,7 @@ const { status, data } = await apiInstance.uploadControllerFillMissingMetadata(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **limit** | [**number**] | 单批处理条数，默认 100 | (optional) defaults to undefined|
+| **limit** | [**number**] | 本批上限（默认 100） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -18616,7 +18746,8 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoMigrationProcessRequest
 } from './api';
 
 const configuration = new Configuration();
@@ -18626,12 +18757,14 @@ let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
+let dtoMigrationProcessRequest: DtoMigrationProcessRequest; // (optional)
 
 const { status, data } = await apiInstance.uploadControllerProcessUncompressedImages(
     authorization,
     deviceId,
     deviceName,
-    deviceType
+    deviceType,
+    dtoMigrationProcessRequest
 );
 ```
 
@@ -18639,6 +18772,7 @@ const { status, data } = await apiInstance.uploadControllerProcessUncompressedIm
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoMigrationProcessRequest** | **DtoMigrationProcessRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -18655,7 +18789,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -18759,12 +18893,14 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let file: File; //头像文件本体 (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.uploadControllerUploadAvatar(
+    file,
     authorization,
     deviceId,
     deviceName,
@@ -18776,6 +18912,7 @@ const { status, data } = await apiInstance.uploadControllerUploadAvatar(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **file** | [**File**] | 头像文件本体 | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -18792,7 +18929,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: multipart/form-data
  - **Accept**: application/json
 
 
@@ -18826,16 +18963,20 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let file: File; //文件本体 (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
+let scene: string; //场景：article/avatar/comment (optional) (default to undefined)
 
 const { status, data } = await apiInstance.uploadControllerUploadFile(
+    file,
     authorization,
     deviceId,
     deviceName,
-    deviceType
+    deviceType,
+    scene
 );
 ```
 
@@ -18843,10 +18984,12 @@ const { status, data } = await apiInstance.uploadControllerUploadFile(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **file** | [**File**] | 文件本体 | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
 | **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
+| **scene** | [**string**]**Array<&#39;avatar&#39; &#124; &#39;comment&#39; &#124; &#39;article&#39;>** | 场景：article/avatar/comment | (optional) defaults to undefined|
 
 
 ### Return type
@@ -18859,7 +19002,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: multipart/form-data
  - **Accept**: application/json
 
 
@@ -19157,7 +19300,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerCalculateCommission**
-> UserControllerCalculateCommission200Response userControllerCalculateCommission()
+> UserControllerCalculateCommission200Response userControllerCalculateCommission(dtoCalculateCommissionRequest)
 
 
 
@@ -19166,18 +19309,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoCalculateCommissionRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoCalculateCommissionRequest: DtoCalculateCommissionRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerCalculateCommission(
+    dtoCalculateCommissionRequest,
     authorization,
     deviceId,
     deviceName,
@@ -19189,6 +19335,7 @@ const { status, data } = await apiInstance.userControllerCalculateCommission(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoCalculateCommissionRequest** | **DtoCalculateCommissionRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -19205,7 +19352,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -19291,7 +19438,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerChangePassword**
-> AuthControllerSendSmsCode200Response userControllerChangePassword()
+> AuthControllerSendSmsCode200Response userControllerChangePassword(dtoChangePasswordRequest)
 
 
 
@@ -19300,18 +19447,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoChangePasswordRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoChangePasswordRequest: DtoChangePasswordRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerChangePassword(
+    dtoChangePasswordRequest,
     authorization,
     deviceId,
     deviceName,
@@ -19323,6 +19473,7 @@ const { status, data } = await apiInstance.userControllerChangePassword(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoChangePasswordRequest** | **DtoChangePasswordRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -19339,7 +19490,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -19501,7 +19652,7 @@ No authorization required
 # **userControllerFindAll**
 > UserControllerFindAll200Response userControllerFindAll()
 
-分页查询用户，支持 keyword（或 username）模糊搜索
+
 
 ### Example
 
@@ -19943,7 +20094,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let id: string; // (default to undefined)
+let id: string; //路径参数（handler 缺 @Param 注解，由转换器补齐） (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
@@ -19966,7 +20117,7 @@ const { status, data } = await apiInstance.userControllerGetFollowers(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **id** | [**string**] |  | defaults to undefined|
+| **id** | [**string**] | 路径参数（handler 缺 @Param 注解，由转换器补齐） | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
@@ -20089,7 +20240,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let id: string; // (default to undefined)
+let id: string; //路径参数（handler 缺 @Param 注解，由转换器补齐） (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
@@ -20112,7 +20263,7 @@ const { status, data } = await apiInstance.userControllerGetFollowings(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **id** | [**string**] |  | defaults to undefined|
+| **id** | [**string**] | 路径参数（handler 缺 @Param 注解，由转换器补齐） | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
@@ -20235,7 +20386,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let userId: string; //userId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -20254,7 +20405,7 @@ const { status, data } = await apiInstance.userControllerGetIdentityByUserId(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **userId** | [**string**] | userId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21039,7 +21190,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerGithubOAuthCallback**
-> QqOAuthControllerWebCallback200Response userControllerGithubOAuthCallback()
+> QqOAuthControllerWebCallback200Response userControllerGithubOAuthCallback(dtoGithubCallbackRequest)
 
 
 
@@ -21048,18 +21199,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoGithubCallbackRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoGithubCallbackRequest: DtoGithubCallbackRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerGithubOAuthCallback(
+    dtoGithubCallbackRequest,
     authorization,
     deviceId,
     deviceName,
@@ -21071,6 +21225,7 @@ const { status, data } = await apiInstance.userControllerGithubOAuthCallback(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoGithubCallbackRequest** | **DtoGithubCallbackRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21087,7 +21242,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -21176,7 +21331,7 @@ No authorization required
 # **userControllerLogin**
 > QqOAuthControllerWebCallback200Response userControllerLogin(dtoLoginRequest)
 
-账号（用户名或邮箱）+ 密码登录；Device-Id 头用于多端会话管理
+
 
 ### Example
 
@@ -21247,7 +21402,7 @@ No authorization required
 # **userControllerLogout**
 > AuthControllerSendSmsCode200Response userControllerLogout()
 
-删除当前设备会话并把当前 token 加入黑名单
+
 
 ### Example
 
@@ -21314,7 +21469,7 @@ No authorization required
 # **userControllerRefreshToken**
 > UserControllerRefreshToken200Response userControllerRefreshToken(dtoRefreshTokenRequest)
 
-用 refreshToken 换取新的 access token；需 Device-Id 头（服务端据此校验设备会话）
+
 
 ### Example
 
@@ -21385,7 +21540,7 @@ No authorization required
 # **userControllerRegisterUser**
 > QqOAuthControllerWebCallback200Response userControllerRegisterUser(dtoRegisterRequest)
 
-用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
+
 
 ### Example
 
@@ -21524,7 +21679,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerRequestAccountDeletion**
-> UserControllerRequestAccountDeletion200Response userControllerRequestAccountDeletion()
+> UserControllerRequestAccountDeletion200Response userControllerRequestAccountDeletion(dtoRequestDeletionRequest)
 
 
 
@@ -21533,18 +21688,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoRequestDeletionRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoRequestDeletionRequest: DtoRequestDeletionRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerRequestAccountDeletion(
+    dtoRequestDeletionRequest,
     authorization,
     deviceId,
     deviceName,
@@ -21556,6 +21714,7 @@ const { status, data } = await apiInstance.userControllerRequestAccountDeletion(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoRequestDeletionRequest** | **DtoRequestDeletionRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21572,7 +21731,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -21591,7 +21750,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerResetPassword**
-> AuthControllerSendSmsCode200Response userControllerResetPassword()
+> AuthControllerSendSmsCode200Response userControllerResetPassword(dtoResetPasswordRequest)
 
 
 
@@ -21600,18 +21759,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoResetPasswordRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoResetPasswordRequest: DtoResetPasswordRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerResetPassword(
+    dtoResetPasswordRequest,
     authorization,
     deviceId,
     deviceName,
@@ -21623,6 +21785,7 @@ const { status, data } = await apiInstance.userControllerResetPassword(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoResetPasswordRequest** | **DtoResetPasswordRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21639,7 +21802,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -21658,7 +21821,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerRevoke**
-> UserControllerGetMyCertification200Response userControllerRevoke()
+> UserControllerGetMyCertification200Response userControllerRevoke(dtoRevokeCertificationRequest)
 
 
 
@@ -21667,13 +21830,15 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoRevokeCertificationRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let id: string; //申请 ID (default to undefined)
+let dtoRevokeCertificationRequest: DtoRevokeCertificationRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -21681,6 +21846,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerRevoke(
     id,
+    dtoRevokeCertificationRequest,
     authorization,
     deviceId,
     deviceName,
@@ -21692,6 +21858,7 @@ const { status, data } = await apiInstance.userControllerRevoke(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoRevokeCertificationRequest** | **DtoRevokeCertificationRequest**|  | |
 | **id** | [**string**] | 申请 ID | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -21709,7 +21876,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -21728,7 +21895,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerSendVerificationCode**
-> AuthControllerSendSmsCode200Response userControllerSendVerificationCode()
+> AuthControllerSendSmsCode200Response userControllerSendVerificationCode(dtoEmailCodeRequest)
 
 
 
@@ -21737,18 +21904,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoEmailCodeRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoEmailCodeRequest: DtoEmailCodeRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerSendVerificationCode(
+    dtoEmailCodeRequest,
     authorization,
     deviceId,
     deviceName,
@@ -21760,6 +21930,7 @@ const { status, data } = await apiInstance.userControllerSendVerificationCode(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoEmailCodeRequest** | **DtoEmailCodeRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21776,7 +21947,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -21795,7 +21966,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerSetUserCommissionConfig**
-> AuthControllerSendSmsCode200Response userControllerSetUserCommissionConfig()
+> AuthControllerSendSmsCode200Response userControllerSetUserCommissionConfig(dtoSetCommissionRequest)
 
 
 
@@ -21804,18 +21975,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoSetCommissionRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoSetCommissionRequest: DtoSetCommissionRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerSetUserCommissionConfig(
+    dtoSetCommissionRequest,
     authorization,
     deviceId,
     deviceName,
@@ -21827,6 +22001,7 @@ const { status, data } = await apiInstance.userControllerSetUserCommissionConfig
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoSetCommissionRequest** | **DtoSetCommissionRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21843,7 +22018,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -22288,7 +22463,7 @@ No authorization required
 # **userControllerUpdateProfile**
 > UserControllerCreate200Response userControllerUpdateProfile(dtoUpdateProfileRequest)
 
-昵称/头像/背景/简介等字段，请求体见 service.UpdateProfileInput
+
 
 ### Example
 
@@ -22428,7 +22603,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerWithdrawWallet**
-> UserControllerWithdrawWallet200Response userControllerWithdrawWallet()
+> UserControllerWithdrawWallet200Response userControllerWithdrawWallet(dtoWithdrawRequest)
 
 
 
@@ -22437,18 +22612,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoWithdrawRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoWithdrawRequest: DtoWithdrawRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerWithdrawWallet(
+    dtoWithdrawRequest,
     authorization,
     deviceId,
     deviceName,
@@ -22460,6 +22638,7 @@ const { status, data } = await apiInstance.userControllerWithdrawWallet(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoWithdrawRequest** | **DtoWithdrawRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -22476,7 +22655,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -22495,7 +22674,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userProfileControllerBindPhone**
-> UserProfileControllerBindPhone200Response userProfileControllerBindPhone()
+> UserProfileControllerBindPhone200Response userProfileControllerBindPhone(dtoBindPhoneRequest)
 
 
 
@@ -22504,18 +22683,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoBindPhoneRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoBindPhoneRequest: DtoBindPhoneRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userProfileControllerBindPhone(
+    dtoBindPhoneRequest,
     authorization,
     deviceId,
     deviceName,
@@ -22527,6 +22709,7 @@ const { status, data } = await apiInstance.userProfileControllerBindPhone(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoBindPhoneRequest** | **DtoBindPhoneRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -22543,7 +22726,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -22577,7 +22760,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let productId: string; //productId example(9f1d2e34-5678-4abc-9def-0123456789ab) (default to undefined)
+let productId: string; //productId (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -22596,7 +22779,7 @@ const { status, data } = await apiInstance.userProfileControllerFindFavoriteDeta
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **productId** | [**string**] | productId example(9f1d2e34-5678-4abc-9def-0123456789ab) | defaults to undefined|
+| **productId** | [**string**] | productId | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -22705,7 +22888,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userProfileControllerSendBindPhoneCode**
-> AuthControllerSendSmsCode200Response userProfileControllerSendBindPhoneCode()
+> AuthControllerSendSmsCode200Response userProfileControllerSendBindPhoneCode(dtoBindPhoneCodeRequest)
 
 
 
@@ -22714,18 +22897,21 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DtoBindPhoneCodeRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let dtoBindPhoneCodeRequest: DtoBindPhoneCodeRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userProfileControllerSendBindPhoneCode(
+    dtoBindPhoneCodeRequest,
     authorization,
     deviceId,
     deviceName,
@@ -22737,6 +22923,7 @@ const { status, data } = await apiInstance.userProfileControllerSendBindPhoneCod
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **dtoBindPhoneCodeRequest** | **DtoBindPhoneCodeRequest**|  | |
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -22753,7 +22940,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 

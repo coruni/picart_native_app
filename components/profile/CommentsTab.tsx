@@ -74,8 +74,8 @@ export default function CommentsTab({
       try {
         const { data: res } = await api.commentControllerGetUserComments(
           String(userId),
-          String(pageRef.current),
-          String(limit),
+          pageRef.current,
+          limit,
         );
         const newData = res.data?.list ?? [];
         if (newData.length > 0) {

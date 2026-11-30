@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **data** | [**Array&lt;DtoConversationDto&gt;**](DtoConversationDto.md) |  | [optional] [default to undefined]
+**list** | [**Array&lt;DtoConversationDto&gt;**](DtoConversationDto.md) |  | [optional] [default to undefined]
 **meta** | [**DtoCursorMetaDto**](DtoCursorMetaDto.md) |  | [optional] [default to undefined]
 
 ## Example
@@ -15,6 +16,7 @@ import { DtoConversationListDto } from './api';
 
 const instance: DtoConversationListDto = {
     data,
+    list,
     meta,
 };
 ```

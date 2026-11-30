@@ -74,7 +74,7 @@ export default function AccountDeletionScreen() {
       onConfirm: async () => {
         setSubmitting(true);
         try {
-          await api.userControllerRequestAccountDeletion();
+          await api.userControllerRequestAccountDeletion({});
           await reload();
         } catch (error) {
           toast.show(

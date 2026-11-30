@@ -199,8 +199,11 @@ function TopicResults({ keyword }: { keyword: string }) {
       try {
         const { data: res } = await api.searchControllerSearchTags(
           keyword,
-          String(pageRef.current),
-          String(PAGE_SIZE),
+          undefined,
+          undefined,
+          undefined,
+          pageRef.current,
+          PAGE_SIZE,
         );
         const list = res.data?.list ?? [];
         setItems((prev) => {
@@ -300,8 +303,8 @@ function UserResults({ keyword }: { keyword: string }) {
       try {
         const { data: res } = await api.searchControllerSearchUsers(
           keyword,
-          String(pageRef.current),
-          String(PAGE_SIZE),
+          pageRef.current,
+          PAGE_SIZE,
         );
         const list = res.data?.list ?? [];
         setItems((prev) => {
@@ -458,19 +461,17 @@ export default function SearchScreen() {
     void getSearchHistory().then(setHistory);
 
     api
-      .articleControllerGetHotSearches()
+      .articleControllerGetHotSearches(HOT_LIMIT)
       .then((res) => {
-        // 热词接口还没 limit 参数，一次给全量，这里只取前几个
         const words = (res.data?.data ?? [])
           .map((k) => k.keyword)
-          .filter((word): word is string => !!word)
-          .slice(0, HOT_LIMIT);
+          .filter((word): word is string => !!word);
         setHotWords(words);
       })
       .catch(() => {});
 
     api
-      .tagControllerFindAll("1", String(RECOMMEND_LIMIT))
+      .tagControllerFindAll(1, RECOMMEND_LIMIT)
       .then((res) => {
         setRecommendTopics(res.data?.data?.list ?? []);
       })

@@ -1,5 +1,8 @@
 import { api } from "@/api";
-import type { DtoCommentDto } from "@/api/generated";
+import type {
+  CommentControllerFindAllSortByEnum,
+  DtoCommentDto,
+} from "@/api/generated";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
@@ -32,7 +35,9 @@ const SORT_OPTIONS: { key: CommentSortKey; labelKey: string }[] = [
   { key: "latest", labelKey: "commentList.sortOptions.latest" },
 ];
 
-function sortByParam(key: CommentSortKey): string | undefined {
+function sortByParam(
+  key: CommentSortKey,
+): CommentControllerFindAllSortByEnum | undefined {
   return key === "all" ? undefined : key;
 }
 

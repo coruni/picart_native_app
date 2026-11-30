@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **data** | **any** |  | [optional] [default to undefined]
 **message** | **string** |  | [optional] [default to undefined]
+**message_args** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **status_code** | **number** |  | [optional] [default to undefined]
 **timestamp** | **number** |  | [optional] [default to undefined]
 **trace_id** | **string** |  | [optional] [default to undefined]
@@ -19,6 +20,7 @@ import { InternalHandlerResponseBody } from './api';
 const instance: InternalHandlerResponseBody = {
     data,
     message,
+    message_args,
     status_code,
     timestamp,
     trace_id,

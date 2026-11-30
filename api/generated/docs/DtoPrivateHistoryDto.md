@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **data** | [**Array&lt;DtoPrivateMessageDto&gt;**](DtoPrivateMessageDto.md) |  | [optional] [default to undefined]
+**list** | [**Array&lt;DtoPrivateMessageDto&gt;**](DtoPrivateMessageDto.md) |  | [optional] [default to undefined]
 **meta** | [**DtoCursorMetaDto**](DtoCursorMetaDto.md) |  | [optional] [default to undefined]
 
 ## Example
@@ -15,6 +16,7 @@ import { DtoPrivateHistoryDto } from './api';
 
 const instance: DtoPrivateHistoryDto = {
     data,
+    list,
     meta,
 };
 ```

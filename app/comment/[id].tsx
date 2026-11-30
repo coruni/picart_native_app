@@ -68,8 +68,8 @@ async function fetchReplyPage(commentId: string, pageNum: number) {
   const request = (async () => {
     const { data: res } = await api.commentControllerFindOne(
       commentId,
-      String(pageNum),
-      String(REPLY_PAGE_SIZE),
+      pageNum,
+      REPLY_PAGE_SIZE,
     );
     const newData = extractReplies(res.data) ?? [];
 

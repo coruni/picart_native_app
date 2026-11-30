@@ -26,6 +26,7 @@ import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerM
 export interface AchievementControllerClaimAllRewards200Response {
     'data'?: DtoAchievementClaimAllResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -33,6 +34,7 @@ export interface AchievementControllerClaimAllRewards200Response {
 export interface AchievementControllerClaimReward200Response {
     'data'?: DtoAchievementClaimResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -40,6 +42,7 @@ export interface AchievementControllerClaimReward200Response {
 export interface AchievementControllerCreate200Response {
     'data'?: DtoAchievementDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -47,6 +50,7 @@ export interface AchievementControllerCreate200Response {
 export interface AchievementControllerFindAll200Response {
     'data'?: AchievementControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -58,6 +62,7 @@ export interface AchievementControllerFindAll200ResponseAllOfData {
 export interface AchievementControllerGetUserStats200Response {
     'data'?: DtoAchievementStatsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -65,6 +70,7 @@ export interface AchievementControllerGetUserStats200Response {
 export interface AchievementControllerRemove200Response {
     'data'?: DtoDeleteResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -176,6 +182,7 @@ export type ApplyCertificationDtoTypeEnum = typeof ApplyCertificationDtoTypeEnum
 export interface ArticleControllerBatchDeleteBrowseHistory200Response {
     'data'?: DtoBatchDeleteResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -183,6 +190,7 @@ export interface ArticleControllerBatchDeleteBrowseHistory200Response {
 export interface ArticleControllerCheckFavoriteStatus200Response {
     'data'?: DtoFavoriteStatusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -190,6 +198,7 @@ export interface ArticleControllerCheckFavoriteStatus200Response {
 export interface ArticleControllerClearBrowseHistory200Response {
     'data'?: DtoClearedResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -197,6 +206,7 @@ export interface ArticleControllerClearBrowseHistory200Response {
 export interface ArticleControllerCreate200Response {
     'data'?: DtoArticleDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -204,6 +214,7 @@ export interface ArticleControllerCreate200Response {
 export interface ArticleControllerFavoriteArticle200Response {
     'data'?: DtoFavoriteResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -211,6 +222,7 @@ export interface ArticleControllerFavoriteArticle200Response {
 export interface ArticleControllerFindAll200Response {
     'data'?: ArticleControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -222,6 +234,7 @@ export interface ArticleControllerFindAll200ResponseAllOfData {
 export interface ArticleControllerGetBrowseHistory200Response {
     'data'?: DtoBrowseHistoryDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -229,6 +242,7 @@ export interface ArticleControllerGetBrowseHistory200Response {
 export interface ArticleControllerGetBrowseStats200Response {
     'data'?: DtoBrowseStatsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -236,6 +250,7 @@ export interface ArticleControllerGetBrowseStats200Response {
 export interface ArticleControllerGetDislikeStatus200Response {
     'data'?: DtoDislikeResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -243,6 +258,7 @@ export interface ArticleControllerGetDislikeStatus200Response {
 export interface ArticleControllerGetHotSearches200Response {
     'data'?: Array<DtoHotSearchItemDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -250,6 +266,7 @@ export interface ArticleControllerGetHotSearches200Response {
 export interface ArticleControllerGetLikeCount200Response {
     'data'?: DtoCountDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -257,6 +274,7 @@ export interface ArticleControllerGetLikeCount200Response {
 export interface ArticleControllerGetLikeStatus200Response {
     'data'?: DtoArticleLikeStatusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -264,6 +282,7 @@ export interface ArticleControllerGetLikeStatus200Response {
 export interface ArticleControllerGetPublishedArticleIds200Response {
     'data'?: Array<string>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -271,6 +290,7 @@ export interface ArticleControllerGetPublishedArticleIds200Response {
 export interface ArticleControllerGetRecentBrowsedArticles200Response {
     'data'?: Array<DtoArticleDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -278,6 +298,7 @@ export interface ArticleControllerGetRecentBrowsedArticles200Response {
 export interface ArticleControllerGetUserBrowseHistory200Response {
     'data'?: ArticleControllerGetUserBrowseHistory200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -289,6 +310,7 @@ export interface ArticleControllerGetUserBrowseHistory200ResponseAllOfData {
 export interface ArticleControllerLike200Response {
     'data'?: DtoArticleLikeResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -296,6 +318,7 @@ export interface ArticleControllerLike200Response {
 export interface ArticleControllerSetFeatured200Response {
     'data'?: DtoSetFeaturedResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -303,6 +326,7 @@ export interface ArticleControllerSetFeatured200Response {
 export interface ArticleControllerSetProfilePin200Response {
     'data'?: DtoProfilePinResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -310,6 +334,7 @@ export interface ArticleControllerSetProfilePin200Response {
 export interface ArticleControllerShare200Response {
     'data'?: DtoShareResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -317,6 +342,7 @@ export interface ArticleControllerShare200Response {
 export interface ArticleControllerUpdateBrowseProgress200Response {
     'data'?: DtoBrowseProgressDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -367,6 +393,7 @@ export type AuditCertificationDtoStatusEnum = typeof AuditCertificationDtoStatus
 export interface AuthControllerSendSmsCode200Response {
     'data'?: DtoSuccessDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -374,6 +401,7 @@ export interface AuthControllerSendSmsCode200Response {
 export interface BannerControllerCreate200Response {
     'data'?: DtoBannerDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -381,6 +409,7 @@ export interface BannerControllerCreate200Response {
 export interface BannerControllerFindAll200Response {
     'data'?: BannerControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -433,6 +462,7 @@ export type CalculateCommissionDtoTypeEnum = typeof CalculateCommissionDtoTypeEn
 export interface CategoryControllerCreate200Response {
     'data'?: DtoCategoryDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -440,6 +470,7 @@ export interface CategoryControllerCreate200Response {
 export interface CategoryControllerFindAll200Response {
     'data'?: CategoryControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -466,6 +497,7 @@ export interface ChangePasswordDto {
 export interface CollectionControllerAddArticle200Response {
     'data'?: DtoCollectionArticleAddResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -473,6 +505,7 @@ export interface CollectionControllerAddArticle200Response {
 export interface CollectionControllerArticleCollectionInfo200Response {
     'data'?: DtoArticleCollectionInfoDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -480,6 +513,7 @@ export interface CollectionControllerArticleCollectionInfo200Response {
 export interface CollectionControllerCheckArticle200Response {
     'data'?: DtoCollectionCheckDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -487,6 +521,7 @@ export interface CollectionControllerCheckArticle200Response {
 export interface CollectionControllerCreate200Response {
     'data'?: DtoCollectionDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -494,6 +529,7 @@ export interface CollectionControllerCreate200Response {
 export interface CollectionControllerFindAll200Response {
     'data'?: CollectionControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -505,6 +541,7 @@ export interface CollectionControllerFindAll200ResponseAllOfData {
 export interface CollectionControllerFindItems200Response {
     'data'?: CollectionControllerFindItems200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -516,6 +553,7 @@ export interface CollectionControllerFindItems200ResponseAllOfData {
 export interface CollectionControllerFindOne200Response {
     'data'?: DtoCollectionDetailDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -523,6 +561,7 @@ export interface CollectionControllerFindOne200Response {
 export interface CollectionControllerRemoveArticle200Response {
     'data'?: DtoCollectionArticleRemoveResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -530,6 +569,7 @@ export interface CollectionControllerRemoveArticle200Response {
 export interface CollectionControllerReorderItems200Response {
     'data'?: DtoCollectionReorderResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -537,6 +577,7 @@ export interface CollectionControllerReorderItems200Response {
 export interface CommentControllerCreate200Response {
     'data'?: DtoCommentDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -544,6 +585,7 @@ export interface CommentControllerCreate200Response {
 export interface CommentControllerFindAllComments200Response {
     'data'?: CommentControllerFindAllComments200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -555,6 +597,7 @@ export interface CommentControllerFindAllComments200ResponseAllOfData {
 export interface CommentControllerLike200Response {
     'data'?: DtoCommentLikeResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -562,6 +605,7 @@ export interface CommentControllerLike200Response {
 export interface CommentControllerSetPin200Response {
     'data'?: DtoCommentPinResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -569,6 +613,7 @@ export interface CommentControllerSetPin200Response {
 export interface ConfigControllerBatchCreateSensitiveWords200Response {
     'data'?: DtoSensitiveWordBatchResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -576,6 +621,7 @@ export interface ConfigControllerBatchCreateSensitiveWords200Response {
 export interface ConfigControllerClearSensitiveWordsCache200Response {
     'data'?: DtoSensitiveWordCacheClearDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -583,6 +629,7 @@ export interface ConfigControllerClearSensitiveWordsCache200Response {
 export interface ConfigControllerCreate200Response {
     'data'?: DtoConfigDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -590,6 +637,7 @@ export interface ConfigControllerCreate200Response {
 export interface ConfigControllerCreateSensitiveWord200Response {
     'data'?: DtoSensitiveWordActionDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -597,6 +645,7 @@ export interface ConfigControllerCreateSensitiveWord200Response {
 export interface ConfigControllerFindAll200Response {
     'data'?: Array<DtoConfigDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -604,6 +653,7 @@ export interface ConfigControllerFindAll200Response {
 export interface ConfigControllerFindAllSensitiveWords200Response {
     'data'?: DtoSensitiveWordListDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -611,6 +661,7 @@ export interface ConfigControllerFindAllSensitiveWords200Response {
 export interface ConfigControllerGetAdvertisementConfig200Response {
     'data'?: DtoAdvertisementConfigDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -618,6 +669,7 @@ export interface ConfigControllerGetAdvertisementConfig200Response {
 export interface ConfigControllerGetPublicConfigs200Response {
     'data'?: { [key: string]: { [key: string]: any; }; };
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -625,6 +677,7 @@ export interface ConfigControllerGetPublicConfigs200Response {
 export interface ConfigControllerRemove200Response {
     'data'?: DtoDeletedFlagDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -632,6 +685,7 @@ export interface ConfigControllerRemove200Response {
 export interface ConfigControllerUpdateAll200Response {
     'data'?: DtoConfigUpdateResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -639,6 +693,7 @@ export interface ConfigControllerUpdateAll200Response {
 export interface ContentAuditControllerAuditImage200Response {
     'data'?: DtoAuditResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -646,6 +701,7 @@ export interface ContentAuditControllerAuditImage200Response {
 export interface ContentAuditControllerGetConfig200Response {
     'data'?: DtoAuditConfigDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -653,6 +709,7 @@ export interface ContentAuditControllerGetConfig200Response {
 export interface ContentAuditControllerGetPendingArticles200Response {
     'data'?: ContentAuditControllerGetPendingArticles200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -664,6 +721,7 @@ export interface ContentAuditControllerGetPendingArticles200ResponseAllOfData {
 export interface ContentAuditControllerReloadConfig200Response {
     'data'?: DtoAuditConfigReloadDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -671,6 +729,7 @@ export interface ContentAuditControllerReloadConfig200Response {
 export interface ContentAuditControllerReviewArticle200Response {
     'data'?: DtoAuditReviewResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1569,6 +1628,7 @@ export interface DecorationCOMMENTBUBBLE {
 export interface DecorationControllerClaimActivityReward200Response {
     'data'?: DtoUserDecorationDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1576,6 +1636,7 @@ export interface DecorationControllerClaimActivityReward200Response {
 export interface DecorationControllerCleanExpired200Response {
     'data'?: DtoCleanExpiredResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1583,6 +1644,7 @@ export interface DecorationControllerCleanExpired200Response {
 export interface DecorationControllerCreate200Response {
     'data'?: DtoDecorationDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1590,6 +1652,7 @@ export interface DecorationControllerCreate200Response {
 export interface DecorationControllerCreateActivity200Response {
     'data'?: DtoDecorationActivityDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1597,6 +1660,7 @@ export interface DecorationControllerCreateActivity200Response {
 export interface DecorationControllerFindAll200Response {
     'data'?: DecorationControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1608,6 +1672,7 @@ export interface DecorationControllerFindAll200ResponseAllOfData {
 export interface DecorationControllerFindAllActivities200Response {
     'data'?: DecorationControllerFindAllActivities200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1619,6 +1684,7 @@ export interface DecorationControllerFindAllActivities200ResponseAllOfData {
 export interface DecorationControllerGetCurrentDecorations200Response {
     'data'?: DtoCurrentDecorationsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1626,6 +1692,7 @@ export interface DecorationControllerGetCurrentDecorations200Response {
 export interface DecorationControllerGetMyAchievementBadges200Response {
     'data'?: DecorationControllerGetMyAchievementBadges200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1637,6 +1704,7 @@ export interface DecorationControllerGetMyAchievementBadges200ResponseAllOfData 
 export interface DecorationControllerGetMyActivityProgress200Response {
     'data'?: Array<DtoUserActivityProgressDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -1644,6 +1712,7 @@ export interface DecorationControllerGetMyActivityProgress200Response {
 export interface DecorationControllerRemoveActivity200Response {
     'data'?: DtoDeletedDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -2124,6 +2193,7 @@ export interface DtoBlockedUserDto {
 }
 export interface DtoBlockedUserListDto {
     'data'?: Array<DtoBlockedUserDto>;
+    'list'?: Array<DtoBlockedUserDto>;
 }
 export interface DtoBrowseHistoryDto {
     'article'?: DtoArticleDto;
@@ -2453,6 +2523,7 @@ export interface DtoConversationDto {
 }
 export interface DtoConversationListDto {
     'data'?: Array<DtoConversationDto>;
+    'list'?: Array<DtoConversationDto>;
     'meta'?: DtoCursorMetaDto;
 }
 export interface DtoCopyRoleRequest {
@@ -3675,6 +3746,7 @@ export interface DtoPresignResultDto {
 }
 export interface DtoPrivateHistoryDto {
     'data'?: Array<DtoPrivateMessageDto>;
+    'list'?: Array<DtoPrivateMessageDto>;
     'meta'?: DtoCursorMetaDto;
 }
 export interface DtoPrivateMessageDto {
@@ -4015,6 +4087,7 @@ export interface DtoResetPasswordRequest {
 export interface DtoResponseBody {
     'data'?: any;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -4022,6 +4095,7 @@ export interface DtoResponseBody {
 export interface DtoResponsePageBody {
     'data'?: DtoPageBody;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5018,6 +5092,7 @@ export interface DtoWithdrawResultDto {
 export interface EmojiControllerAddToFavorites200Response {
     'data'?: DtoEmojiFavoriteDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5025,6 +5100,7 @@ export interface EmojiControllerAddToFavorites200Response {
 export interface EmojiControllerCreate200Response {
     'data'?: DtoEmojiDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5032,6 +5108,7 @@ export interface EmojiControllerCreate200Response {
 export interface EmojiControllerFindAll200Response {
     'data'?: EmojiControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5043,6 +5120,7 @@ export interface EmojiControllerFindAll200ResponseAllOfData {
 export interface EmojiControllerGetPopular200Response {
     'data'?: Array<DtoEmojiDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5050,6 +5128,7 @@ export interface EmojiControllerGetPopular200Response {
 export interface EmojiControllerIncrementUseCount200Response {
     'data'?: DtoEmojiUseDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5057,6 +5136,7 @@ export interface EmojiControllerIncrementUseCount200Response {
 export interface EmojiPackControllerAddEmoji200Response {
     'data'?: DtoEmojiPackItemDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5064,6 +5144,7 @@ export interface EmojiPackControllerAddEmoji200Response {
 export interface EmojiPackControllerCreate200Response {
     'data'?: DtoEmojiPackDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5071,6 +5152,7 @@ export interface EmojiPackControllerCreate200Response {
 export interface EmojiPackControllerFindAll200Response {
     'data'?: EmojiPackControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5082,6 +5164,7 @@ export interface EmojiPackControllerFindAll200ResponseAllOfData {
 export interface EmojiPackControllerFindOne200Response {
     'data'?: DtoEmojiPackDetailDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5089,6 +5172,7 @@ export interface EmojiPackControllerFindOne200Response {
 export interface EmojiPackControllerRemoveEmoji200Response {
     'data'?: DtoEmojiPackRemoveEmojiDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5204,6 +5288,7 @@ export interface InternalHandlerResetPasswordRequest {
 export interface InternalHandlerResponseBody {
     'data'?: any;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5267,6 +5352,7 @@ export interface InternalHandlerWechatAppLoginRequest {
 export interface InviteControllerCreateInvite200Response {
     'data'?: DtoInviteDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5274,6 +5360,7 @@ export interface InviteControllerCreateInvite200Response {
 export interface InviteControllerGetMyInviteEarnings200Response {
     'data'?: DtoInviteStatsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5281,6 +5368,7 @@ export interface InviteControllerGetMyInviteEarnings200Response {
 export interface InviteControllerGetMyInvites200Response {
     'data'?: InviteControllerGetMyInvites200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5324,6 +5412,7 @@ export type MarkAllReadDtoTypeEnum = typeof MarkAllReadDtoTypeEnum[keyof typeof 
 export interface MessageControllerBlockPrivateUser200Response {
     'data'?: DtoBlockResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5331,6 +5420,7 @@ export interface MessageControllerBlockPrivateUser200Response {
 export interface MessageControllerCreate200Response {
     'data'?: DtoMessageCreateResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5338,6 +5428,7 @@ export interface MessageControllerCreate200Response {
 export interface MessageControllerFindAll200Response {
     'data'?: MessageControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5349,6 +5440,7 @@ export interface MessageControllerFindAll200ResponseAllOfData {
 export interface MessageControllerFindOne200Response {
     'data'?: DtoMessageDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5356,6 +5448,7 @@ export interface MessageControllerFindOne200Response {
 export interface MessageControllerGetBlockedUsers200Response {
     'data'?: DtoBlockedUserListDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5363,6 +5456,7 @@ export interface MessageControllerGetBlockedUsers200Response {
 export interface MessageControllerGetPrivateConversation200Response {
     'data'?: DtoPrivateHistoryDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5370,6 +5464,7 @@ export interface MessageControllerGetPrivateConversation200Response {
 export interface MessageControllerGetPrivateConversations200Response {
     'data'?: DtoConversationListDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5377,6 +5472,7 @@ export interface MessageControllerGetPrivateConversations200Response {
 export interface MessageControllerGetUnreadCount200Response {
     'data'?: DtoUnreadCountDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5384,6 +5480,7 @@ export interface MessageControllerGetUnreadCount200Response {
 export interface MessageControllerMarkPrivateConversationRead200Response {
     'data'?: DtoReadResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5391,6 +5488,7 @@ export interface MessageControllerMarkPrivateConversationRead200Response {
 export interface MessageControllerMarkPrivateMessagesRead200Response {
     'data'?: DtoMarkMessagesReadResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5398,6 +5496,7 @@ export interface MessageControllerMarkPrivateMessagesRead200Response {
 export interface MessageControllerRecallPrivateMessage200Response {
     'data'?: DtoPrivateMessageDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5519,6 +5618,7 @@ export interface ModelReportUpdateInput {
 export interface OAuthBindingControllerListBindings200Response {
     'data'?: DtoOAuthBindingListDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5526,6 +5626,7 @@ export interface OAuthBindingControllerListBindings200Response {
 export interface OrderControllerFindByOrderNo200Response {
     'data'?: DtoOrderDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5533,6 +5634,7 @@ export interface OrderControllerFindByOrderNo200Response {
 export interface OrderControllerGetAllOrders200Response {
     'data'?: OrderControllerGetAllOrders200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5544,6 +5646,7 @@ export interface OrderControllerGetAllOrders200ResponseAllOfData {
 export interface OrderControllerGetPendingOrders200Response {
     'data'?: Array<DtoOrderDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5551,6 +5654,7 @@ export interface OrderControllerGetPendingOrders200Response {
 export interface OrderControllerGetWalletBalance200Response {
     'data'?: DtoOrderWalletDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5558,6 +5662,7 @@ export interface OrderControllerGetWalletBalance200Response {
 export interface PaymentControllerCreatePayment200Response {
     'data'?: DtoCreatePaymentResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5565,6 +5670,7 @@ export interface PaymentControllerCreatePayment200Response {
 export interface PaymentControllerEpaySignature200Response {
     'data'?: DtoEpaySignatureResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5572,6 +5678,7 @@ export interface PaymentControllerEpaySignature200Response {
 export interface PaymentControllerFindPaymentByOrderId200Response {
     'data'?: DtoPaymentDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5579,6 +5686,7 @@ export interface PaymentControllerFindPaymentByOrderId200Response {
 export interface PaymentControllerFindUserPayments200Response {
     'data'?: PaymentControllerFindUserPayments200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5590,6 +5698,7 @@ export interface PaymentControllerFindUserPayments200ResponseAllOfData {
 export interface PermissionControllerCreate200Response {
     'data'?: DtoPermissionDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5597,6 +5706,7 @@ export interface PermissionControllerCreate200Response {
 export interface PermissionControllerFindAll200Response {
     'data'?: Array<DtoPermissionDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5604,6 +5714,7 @@ export interface PermissionControllerFindAll200Response {
 export interface PermissionControllerGetTree200Response {
     'data'?: Array<DtoPermissionGroupDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5611,6 +5722,7 @@ export interface PermissionControllerGetTree200Response {
 export interface PointsControllerClaimTaskReward200Response {
     'data'?: DtoClaimPointsResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5618,6 +5730,7 @@ export interface PointsControllerClaimTaskReward200Response {
 export interface PointsControllerCreateActivity200Response {
     'data'?: DtoPointsActivityDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5625,6 +5738,7 @@ export interface PointsControllerCreateActivity200Response {
 export interface PointsControllerFindAllActivities200Response {
     'data'?: Array<DtoPointsActivityDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5632,6 +5746,7 @@ export interface PointsControllerFindAllActivities200Response {
 export interface PointsControllerGetBalance200Response {
     'data'?: DtoPointsBalanceDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5639,6 +5754,7 @@ export interface PointsControllerGetBalance200Response {
 export interface PointsControllerGetMyTaskProgress200Response {
     'data'?: DtoPointsTaskDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5646,6 +5762,7 @@ export interface PointsControllerGetMyTaskProgress200Response {
 export interface PointsControllerGetMyTasks200Response {
     'data'?: Array<DtoPointsTaskDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5653,6 +5770,7 @@ export interface PointsControllerGetMyTasks200Response {
 export interface PointsControllerGetStatistics200Response {
     'data'?: DtoPointsStatisticsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5660,6 +5778,7 @@ export interface PointsControllerGetStatistics200Response {
 export interface PointsControllerGetTransactions200Response {
     'data'?: PointsControllerGetTransactions200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5671,6 +5790,7 @@ export interface PointsControllerGetTransactions200ResponseAllOfData {
 export interface PointsControllerRemoveActivity200Response {
     'data'?: DtoPointsActivityDeleteResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5678,6 +5798,7 @@ export interface PointsControllerRemoveActivity200Response {
 export interface PointsControllerSpendPoints200Response {
     'data'?: DtoPointsChangeResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5691,6 +5812,7 @@ export interface PurchaseDecorationDto {
 export interface QqOAuthControllerWebCallback200Response {
     'data'?: DtoLoginResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5720,6 +5842,7 @@ export interface QqOAuthControllerWebRedirect200Response {
 export interface QqbotControllerApproveApplication200Response {
     'data'?: DtoQqbotApproveResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5727,6 +5850,7 @@ export interface QqbotControllerApproveApplication200Response {
 export interface QqbotControllerBatchApprove200Response {
     'data'?: DtoQqbotBatchResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5734,6 +5858,7 @@ export interface QqbotControllerBatchApprove200Response {
 export interface QqbotControllerGetApplication200Response {
     'data'?: DtoQqbotApplicationDetailDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5741,6 +5866,7 @@ export interface QqbotControllerGetApplication200Response {
 export interface QqbotControllerListApplications200Response {
     'data'?: QqbotControllerListApplications200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5752,6 +5878,7 @@ export interface QqbotControllerListApplications200ResponseAllOfData {
 export interface QqbotControllerListConversations200Response {
     'data'?: QqbotControllerListConversations200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5763,6 +5890,7 @@ export interface QqbotControllerListConversations200ResponseAllOfData {
 export interface QqbotControllerListMessages200Response {
     'data'?: QqbotControllerListMessages200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5774,6 +5902,7 @@ export interface QqbotControllerListMessages200ResponseAllOfData {
 export interface QqbotControllerListOutbox200Response {
     'data'?: QqbotControllerListOutbox200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5785,6 +5914,7 @@ export interface QqbotControllerListOutbox200ResponseAllOfData {
 export interface QqbotControllerSendMessage200Response {
     'data'?: DtoQqbotOutboxDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5792,6 +5922,7 @@ export interface QqbotControllerSendMessage200Response {
 export interface QqbotControllerStatus200Response {
     'data'?: DtoQqbotStatusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5815,6 +5946,7 @@ export interface RecordBrowseHistoryDto {
 export interface ReportControllerCreate200Response {
     'data'?: DtoReportDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5822,6 +5954,7 @@ export interface ReportControllerCreate200Response {
 export interface ReportControllerFindAll200Response {
     'data'?: ReportControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5833,6 +5966,7 @@ export interface ReportControllerFindAll200ResponseAllOfData {
 export interface ReportControllerGetStatistics200Response {
     'data'?: DtoReportStatisticsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5845,6 +5979,7 @@ export interface ResponseBody {
 export interface RoleControllerAssignPermissions200Response {
     'data'?: DtoRolePermissionsAssignedDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5852,6 +5987,7 @@ export interface RoleControllerAssignPermissions200Response {
 export interface RoleControllerBindMenus200Response {
     'data'?: DtoRoleMenusAssignedDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5859,6 +5995,7 @@ export interface RoleControllerBindMenus200Response {
 export interface RoleControllerCreate200Response {
     'data'?: DtoRoleDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5866,6 +6003,7 @@ export interface RoleControllerCreate200Response {
 export interface RoleControllerFindAll200Response {
     'data'?: Array<DtoRoleDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5873,6 +6011,7 @@ export interface RoleControllerFindAll200Response {
 export interface RoleControllerFindOne200Response {
     'data'?: DtoRoleDetailDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5880,6 +6019,7 @@ export interface RoleControllerFindOne200Response {
 export interface RoleControllerFindWithPagination200Response {
     'data'?: RoleControllerFindWithPagination200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5891,6 +6031,7 @@ export interface RoleControllerFindWithPagination200ResponseAllOfData {
 export interface RoleControllerGetMenus200Response {
     'data'?: DtoRoleMenusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5898,6 +6039,7 @@ export interface RoleControllerGetMenus200Response {
 export interface RoleControllerToggleStatus200Response {
     'data'?: DtoRoleStatusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5905,6 +6047,7 @@ export interface RoleControllerToggleStatus200Response {
 export interface SearchControllerClearArticles200Response {
     'data'?: DtoSearchSyncResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5912,6 +6055,7 @@ export interface SearchControllerClearArticles200Response {
 export interface SearchControllerGetHotKeywords200Response {
     'data'?: DtoHotKeywordsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5919,6 +6063,7 @@ export interface SearchControllerGetHotKeywords200Response {
 export interface SearchControllerGetStatus200Response {
     'data'?: DtoSearchStatusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5926,6 +6071,7 @@ export interface SearchControllerGetStatus200Response {
 export interface SearchControllerSearchArticles200Response {
     'data'?: SearchControllerSearchArticles200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5937,6 +6083,7 @@ export interface SearchControllerSearchArticles200ResponseAllOfData {
 export interface SearchControllerSearchTags200Response {
     'data'?: SearchControllerSearchTags200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -5948,6 +6095,7 @@ export interface SearchControllerSearchTags200ResponseAllOfData {
 export interface SearchControllerSearchUsers200Response {
     'data'?: SearchControllerSearchUsers200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -6404,6 +6552,7 @@ export interface SpendPointsDto {
 export interface StatisticsControllerGetOverview200Response {
     'data'?: DtoStatisticsOverviewDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -6411,6 +6560,7 @@ export interface StatisticsControllerGetOverview200Response {
 export interface StatisticsControllerGetTrends200Response {
     'data'?: DtoStatisticsTrendsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -6418,6 +6568,7 @@ export interface StatisticsControllerGetTrends200Response {
 export interface TagControllerCreate200Response {
     'data'?: DtoTagDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -6425,6 +6576,7 @@ export interface TagControllerCreate200Response {
 export interface TagControllerFollow200Response {
     'data'?: DtoTagFollowDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7401,6 +7553,7 @@ export interface UpdateUserNoticeDto {
 export interface UploadControllerFillMissingMetadata200Response {
     'data'?: DtoMigrationFillResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7408,6 +7561,7 @@ export interface UploadControllerFillMissingMetadata200Response {
 export interface UploadControllerFindAll200Response {
     'data'?: UploadControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7419,6 +7573,7 @@ export interface UploadControllerFindAll200ResponseAllOfData {
 export interface UploadControllerGeneratePresignedUrl200Response {
     'data'?: DtoPresignResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7426,6 +7581,7 @@ export interface UploadControllerGeneratePresignedUrl200Response {
 export interface UploadControllerGetFileInfo200Response {
     'data'?: DtoUploadDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7433,6 +7589,7 @@ export interface UploadControllerGetFileInfo200Response {
 export interface UploadControllerGetMigrationStats200Response {
     'data'?: DtoMigrationStatsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7440,6 +7597,7 @@ export interface UploadControllerGetMigrationStats200Response {
 export interface UploadControllerGetUploadConfig200Response {
     'data'?: DtoUploadConfigDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7447,6 +7605,7 @@ export interface UploadControllerGetUploadConfig200Response {
 export interface UploadControllerProcessUncompressedImages200Response {
     'data'?: DtoMigrationProcessResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7454,6 +7613,7 @@ export interface UploadControllerProcessUncompressedImages200Response {
 export interface UploadControllerUploadAvatar200Response {
     'data'?: Array<DtoUploadDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7489,6 +7649,7 @@ export interface UseInviteDto {
 export interface UserCertificationControllerFindMine200Response {
     'data'?: Array<DtoCertificationDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7522,6 +7683,7 @@ export interface UserCommissionConfigDto {
 export interface UserControllerBatchCheckMembershipStatus200Response {
     'data'?: DtoBatchMembershipCheckDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7529,6 +7691,7 @@ export interface UserControllerBatchCheckMembershipStatus200Response {
 export interface UserControllerCalculateCommission200Response {
     'data'?: DtoCommissionResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7536,6 +7699,7 @@ export interface UserControllerCalculateCommission200Response {
 export interface UserControllerCheckMembershipStatus200Response {
     'data'?: DtoMembershipCheckDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7543,6 +7707,7 @@ export interface UserControllerCheckMembershipStatus200Response {
 export interface UserControllerCreate200Response {
     'data'?: DtoUserDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7550,6 +7715,7 @@ export interface UserControllerCreate200Response {
 export interface UserControllerFindAll200Response {
     'data'?: UserControllerFindAll200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7561,6 +7727,7 @@ export interface UserControllerFindAll200ResponseAllOfData {
 export interface UserControllerFindApplications200Response {
     'data'?: UserControllerFindApplications200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7572,6 +7739,7 @@ export interface UserControllerFindApplications200ResponseAllOfData {
 export interface UserControllerFollow200Response {
     'data'?: DtoFollowResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7579,6 +7747,7 @@ export interface UserControllerFollow200Response {
 export interface UserControllerGetDeletionStatus200Response {
     'data'?: DtoDeletionStatusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7586,6 +7755,7 @@ export interface UserControllerGetDeletionStatus200Response {
 export interface UserControllerGetFollowerCount200Response {
     'data'?: DtoFollowCountDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7593,6 +7763,7 @@ export interface UserControllerGetFollowerCount200Response {
 export interface UserControllerGetGithubOAuthUrl200Response {
     'data'?: DtoOAuthURLDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7600,6 +7771,7 @@ export interface UserControllerGetGithubOAuthUrl200Response {
 export interface UserControllerGetMenus200Response {
     'data'?: DtoMyMenusDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7607,6 +7779,7 @@ export interface UserControllerGetMenus200Response {
 export interface UserControllerGetMyCertification200Response {
     'data'?: DtoCertificationDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7614,6 +7787,7 @@ export interface UserControllerGetMyCertification200Response {
 export interface UserControllerGetMyIdentity200Response {
     'data'?: DtoIdentityDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7621,6 +7795,7 @@ export interface UserControllerGetMyIdentity200Response {
 export interface UserControllerGetProfile200Response {
     'data'?: DtoUserProfileDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7628,6 +7803,7 @@ export interface UserControllerGetProfile200Response {
 export interface UserControllerGetSignInRecords200Response {
     'data'?: Array<DtoSignInRecordDto>;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7635,6 +7811,7 @@ export interface UserControllerGetSignInRecords200Response {
 export interface UserControllerGetSignInStats200Response {
     'data'?: DtoSignInStatsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7642,6 +7819,7 @@ export interface UserControllerGetSignInStats200Response {
 export interface UserControllerGetUserCommissionConfig200Response {
     'data'?: DtoCommissionConfigDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7649,6 +7827,7 @@ export interface UserControllerGetUserCommissionConfig200Response {
 export interface UserControllerGetUserConfig200Response {
     'data'?: DtoUserConfigDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7656,6 +7835,7 @@ export interface UserControllerGetUserConfig200Response {
 export interface UserControllerGetWalletBalance200Response {
     'data'?: DtoWalletBalanceDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7663,6 +7843,7 @@ export interface UserControllerGetWalletBalance200Response {
 export interface UserControllerGetWalletStatistics200Response {
     'data'?: DtoWalletStatisticsDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7670,6 +7851,7 @@ export interface UserControllerGetWalletStatistics200Response {
 export interface UserControllerGetWalletTransactions200Response {
     'data'?: UserControllerGetWalletTransactions200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7681,6 +7863,7 @@ export interface UserControllerGetWalletTransactions200ResponseAllOfData {
 export interface UserControllerRefreshToken200Response {
     'data'?: DtoRefreshTokenResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7688,6 +7871,7 @@ export interface UserControllerRefreshToken200Response {
 export interface UserControllerRequestAccountDeletion200Response {
     'data'?: DtoDeletionRequestResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7695,6 +7879,7 @@ export interface UserControllerRequestAccountDeletion200Response {
 export interface UserControllerSignIn200Response {
     'data'?: DtoSignInResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7702,6 +7887,7 @@ export interface UserControllerSignIn200Response {
 export interface UserControllerWithdrawWallet200Response {
     'data'?: DtoWithdrawResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7709,6 +7895,7 @@ export interface UserControllerWithdrawWallet200Response {
 export interface UserProfileControllerBindPhone200Response {
     'data'?: DtoBindPhoneResultDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7716,6 +7903,7 @@ export interface UserProfileControllerBindPhone200Response {
 export interface UserProfileControllerFindFavoriteDetail200Response {
     'data'?: DtoFavoriteDetailDto;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -7723,6 +7911,7 @@ export interface UserProfileControllerFindFavoriteDetail200Response {
 export interface UserProfileControllerFindFavorites200Response {
     'data'?: UserProfileControllerFindFavorites200ResponseAllOfData;
     'message'?: string;
+    'message_args'?: Array<string>;
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
@@ -8160,6 +8349,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 批量删除浏览记录
+         * @param {DtoBatchDeleteBrowseRequest} dtoBatchDeleteBrowseRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -8167,7 +8357,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerBatchDeleteBrowseHistory: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerBatchDeleteBrowseHistory: async (dtoBatchDeleteBrowseRequest: DtoBatchDeleteBrowseRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoBatchDeleteBrowseRequest' is not null or undefined
+            assertParamExists('articleControllerBatchDeleteBrowseHistory', 'dtoBatchDeleteBrowseRequest', dtoBatchDeleteBrowseRequest)
             const localVarPath = `/article/browse/batch-delete`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -8180,6 +8372,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -8197,6 +8390,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoBatchDeleteBrowseRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -8350,7 +8544,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 提交文章（图片/混合/视频），入内容审核流程
+         * 
          * @summary 创建文章
          * @param {DtoCreateArticleRequest} dtoCreateArticleRequest 
          * @param {string} [authorization] 
@@ -8403,7 +8597,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 删除浏览记录
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -8458,10 +8652,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleDislikeRequest} [dtoArticleDislikeRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerDislikeArticle: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerDislikeArticle: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleDislikeRequest?: DtoArticleDislikeRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('articleControllerDislikeArticle', 'id', id)
             const localVarPath = `/article/{id}/dislike`
@@ -8477,6 +8672,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -8494,6 +8690,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoArticleDislikeRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -8551,7 +8748,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 分页浏览文章，支持标题/分类/标签/类型/状态筛选；携带 token 时返回当前用户互动状态
+         * 
          * @summary 文章列表
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
@@ -8559,7 +8756,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [categoryId] 分类 ID
          * @param {string} [tagId] 标签 ID
          * @param {string} [type] image/mixed/video，默认 all
-         * @param {string} [sort] 排序方式（缺省按 type 的默认排序）example(latest)
+         * @param {ArticleControllerFindAllSortEnum} [sort] 排序方式（缺省按 type 的默认排序）
          * @param {string} [status] 状态筛选，逗号分隔
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -8568,7 +8765,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerFindAll: async (page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: string, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerFindAll: async (page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: ArticleControllerFindAllSortEnum, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/article`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -8639,7 +8836,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 作者主页文章
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -8799,7 +8996,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 单条浏览记录
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -9059,6 +9256,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 我收藏的文章
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [userId] 查看指定用户的收藏（缺省看自己）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -9066,7 +9264,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetFavoritedArticles: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerGetFavoritedArticles: async (page?: number, limit?: number, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/article/favorited/list`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -9085,6 +9283,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -9113,6 +9315,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 热搜词
+         * @param {number} [limit] 返回条数，默认 10，上限 50
+         * @param {string} [keyword] 在聚合结果内按关键词过滤（子串、不区分大小写；只过滤，不扩大统计面）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -9120,7 +9324,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetHotSearches: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerGetHotSearches: async (limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/article/hot-search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -9132,6 +9336,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -9361,6 +9573,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 最近浏览
+         * @param {number} [limit] 返回条数，默认 10
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -9368,7 +9581,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetRecentBrowsedArticles: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerGetRecentBrowsedArticles: async (limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/article/browse/recent`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -9380,6 +9593,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -9409,7 +9626,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 浏览历史
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [order] 排序方向（默认 newest）example(newest)
+         * @param {ArticleControllerGetUserBrowseHistoryOrderEnum} [order] 排序方向（默认 newest）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -9417,7 +9634,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetUserBrowseHistory: async (page?: number, limit?: number, order?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerGetUserBrowseHistory: async (page?: number, limit?: number, order?: ArticleControllerGetUserBrowseHistoryOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/article/browse/history`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -9473,10 +9690,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleReactionRequest} [dtoArticleReactionRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerLike: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerLike: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleReactionRequest?: DtoArticleReactionRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('articleControllerLike', 'id', id)
             const localVarPath = `/article/{id}/like`
@@ -9492,6 +9710,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -9509,6 +9728,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoArticleReactionRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -9570,9 +9790,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 文章搜索（ES 优先，ES 不可用时回落 DB）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [keyword] 搜索关键字 example(风景)
-         * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-         * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+         * @param {string} [keyword] 搜索关键字
+         * @param {string} [categoryId] 分类 ID
+         * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式（默认 relevance）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -9580,7 +9800,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerSearch: async (page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerSearch: async (page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: ArticleControllerSearchSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/article/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -9754,10 +9974,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleShareRequest} [dtoArticleShareRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerShare: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerShare: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleShareRequest?: DtoArticleShareRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('articleControllerShare', 'id', id)
             const localVarPath = `/article/{id}/share`
@@ -9773,6 +9994,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -9790,6 +10012,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoArticleShareRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -10003,6 +10226,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 发送短信验证码
+         * @param {DtoSmsCodeRequest} dtoSmsCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10010,7 +10234,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authControllerSendSmsCode: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        authControllerSendSmsCode: async (dtoSmsCodeRequest: DtoSmsCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoSmsCodeRequest' is not null or undefined
+            assertParamExists('authControllerSendSmsCode', 'dtoSmsCodeRequest', dtoSmsCodeRequest)
             const localVarPath = `/auth/sms/send`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -10023,6 +10249,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -10040,6 +10267,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSmsCodeRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -10049,6 +10277,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 手机验证码登录
+         * @param {DtoSmsLoginRequest} dtoSmsLoginRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10056,7 +10285,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authControllerSmsLogin: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        authControllerSmsLogin: async (dtoSmsLoginRequest: DtoSmsLoginRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoSmsLoginRequest' is not null or undefined
+            assertParamExists('authControllerSmsLogin', 'dtoSmsLoginRequest', dtoSmsLoginRequest)
             const localVarPath = `/auth/sms/login`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -10069,6 +10300,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -10086,6 +10318,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSmsLoginRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -10645,8 +10878,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 添加文章到合集
-         * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id 合集 ID
+         * @param {string} articleId 文章 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10699,7 +10932,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 文章合集信息
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10749,7 +10982,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 文章所在合集检查
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10852,10 +11085,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 合集列表
          * @param {string} [userId] 按作者过滤
          * @param {string} [keyword] 按名称搜索
-         * @param {string} [sortBy] 排序字段
-         * @param {string} [sortOrder] 排序方向 ASC / DESC（默认 DESC）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {CollectionControllerFindAllSortEnum} [sort] 排序字段（与 sort_by 同义，交接单里客户端传的是 sort）
+         * @param {CollectionControllerFindAllSortByEnum} [sortBy] 排序字段（优先于 sort）：sort&#x3D;人工排序位(默认)、latest&#x3D;最新、itemCount&#x3D;文章数、views&#x3D;浏览数
+         * @param {CollectionControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10863,7 +11097,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        collectionControllerFindAll: async (userId?: string, keyword?: string, sortBy?: string, sortOrder?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        collectionControllerFindAll: async (userId?: string, keyword?: string, sort?: CollectionControllerFindAllSortEnum, sortBy?: CollectionControllerFindAllSortByEnum, sortOrder?: CollectionControllerFindAllSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/collection`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -10882,6 +11116,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (keyword !== undefined) {
                 localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (sort !== undefined) {
+                localVarQueryParameter['sort'] = sort;
             }
 
             if (sortBy !== undefined) {
@@ -11086,8 +11324,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 从合集移除文章
-         * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id 合集 ID
+         * @param {string} articleId 文章 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -11248,7 +11486,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 对文章发表评论，入 text-audit 队列异步审核
+         * 
          * @summary 创建评论
          * @param {DtoCreateCommentRequest} dtoCreateCommentRequest 
          * @param {string} [authorization] 
@@ -11304,8 +11542,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} id 文章 ID
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-         * @param {string} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
+         * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+         * @param {CommentControllerFindAllSortByEnum} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -11313,7 +11551,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerFindAll: async (id: string, page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        commentControllerFindAll: async (id: string, page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('commentControllerFindAll', 'id', id)
             const localVarPath = `/comment/article/{id}`
@@ -11373,8 +11611,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 全部评论（管理端）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-         * @param {string} [sortBy] 排序方式（置顶恒在最前）
+         * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+         * @param {CommentControllerFindAllCommentsSortByEnum} [sortBy] 排序方式（置顶恒在最前）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -11382,7 +11620,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerFindAllComments: async (page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        commentControllerFindAllComments: async (page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllCommentsSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/comment`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -11438,8 +11676,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 评论详情
          * @param {string} id id
-         * @param {string} [page] 回复页码 example(1)
-         * @param {string} [limit] 回复每页条数 example(10)
+         * @param {number} [page] 回复页码
+         * @param {number} [limit] 回复每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -11447,7 +11685,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerFindOne: async (id: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        commentControllerFindOne: async (id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('commentControllerFindOne', 'id', id)
             const localVarPath = `/comment/{id}`
@@ -11547,9 +11785,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 用户评论列表
-         * @param {string} userId 
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} userId 路径参数（handler 缺 @Param 注解，由转换器补齐）
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -11557,7 +11795,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerGetUserComments: async (userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        commentControllerGetUserComments: async (userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'userId' is not null or undefined
             assertParamExists('commentControllerGetUserComments', 'userId', userId)
             const localVarPath = `/comment/user/{user_id}`
@@ -11817,6 +12055,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 批量导入敏感词
+         * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -11824,7 +12063,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerBatchCreateSensitiveWords: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        configControllerBatchCreateSensitiveWords: async (dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoSensitiveWordBatchRequest' is not null or undefined
+            assertParamExists('configControllerBatchCreateSensitiveWords', 'dtoSensitiveWordBatchRequest', dtoSensitiveWordBatchRequest)
             const localVarPath = `/config/sensitive-words/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -11837,6 +12078,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -11854,6 +12096,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSensitiveWordBatchRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -11863,6 +12106,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 批量删除敏感词
+         * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -11870,7 +12114,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerBatchRemoveSensitiveWords: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        configControllerBatchRemoveSensitiveWords: async (dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoSensitiveWordBatchRequest' is not null or undefined
+            assertParamExists('configControllerBatchRemoveSensitiveWords', 'dtoSensitiveWordBatchRequest', dtoSensitiveWordBatchRequest)
             const localVarPath = `/config/sensitive-words/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -11883,6 +12129,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -11900,6 +12147,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSensitiveWordBatchRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -12006,6 +12254,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 新增敏感词
+         * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -12013,7 +12262,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerCreateSensitiveWord: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        configControllerCreateSensitiveWord: async (dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoSensitiveWordRequest' is not null or undefined
+            assertParamExists('configControllerCreateSensitiveWord', 'dtoSensitiveWordRequest', dtoSensitiveWordRequest)
             const localVarPath = `/config/sensitive-words`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -12026,6 +12277,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -12043,6 +12295,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSensitiveWordRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -12436,6 +12689,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 删除敏感词
+         * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -12443,7 +12697,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerRemoveSensitiveWord: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        configControllerRemoveSensitiveWord: async (dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoSensitiveWordRequest' is not null or undefined
+            assertParamExists('configControllerRemoveSensitiveWord', 'dtoSensitiveWordRequest', dtoSensitiveWordRequest)
             const localVarPath = `/config/sensitive-words`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -12456,6 +12712,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -12473,6 +12730,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSensitiveWordRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -12537,6 +12795,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 批量更新配置
+         * @param {Array<DtoConfigRequest>} dtoConfigRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -12544,7 +12803,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerUpdateAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        configControllerUpdateAll: async (dtoConfigRequest: Array<DtoConfigRequest>, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoConfigRequest' is not null or undefined
+            assertParamExists('configControllerUpdateAll', 'dtoConfigRequest', dtoConfigRequest)
             const localVarPath = `/config`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -12557,6 +12818,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -12574,6 +12836,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoConfigRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -12943,7 +13206,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 领取活动奖励
-         * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} activityId activityId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13090,6 +13353,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 创建装饰品限时活动
+         * @param {DtoDecorationActivityInputRequest} dtoDecorationActivityInputRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13097,7 +13361,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerCreateActivity: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        decorationControllerCreateActivity: async (dtoDecorationActivityInputRequest: DtoDecorationActivityInputRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoDecorationActivityInputRequest' is not null or undefined
+            assertParamExists('decorationControllerCreateActivity', 'dtoDecorationActivityInputRequest', dtoDecorationActivityInputRequest)
             const localVarPath = `/decoration/activity`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -13110,6 +13376,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -13127,6 +13394,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoDecorationActivityInputRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -13522,7 +13790,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 指定用户装饰品
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13572,6 +13840,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 赠送装饰品
+         * @param {DtoGiftDecorationRequest} dtoGiftDecorationRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13579,7 +13848,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerGift: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        decorationControllerGift: async (dtoGiftDecorationRequest: DtoGiftDecorationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoGiftDecorationRequest' is not null or undefined
+            assertParamExists('decorationControllerGift', 'dtoGiftDecorationRequest', dtoGiftDecorationRequest)
             const localVarPath = `/decoration/gift`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -13592,6 +13863,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -13609,6 +13881,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoGiftDecorationRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -13769,7 +14042,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 卸下装饰品
-         * @param {string} decorationId decorationId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} decorationId decorationId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13929,7 +14202,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 佩戴装饰品
-         * @param {string} decorationId 装饰品 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} decorationId 装饰品 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -14565,6 +14838,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 上传表情（走图片审核队列）
+         * @param {File} file 表情图片（png/jpeg/gif/webp/svg，≤5MB）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -14572,7 +14846,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emojiControllerUpload: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        emojiControllerUpload: async (file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'file' is not null or undefined
+            assertParamExists('emojiControllerUpload', 'file', file)
             const localVarPath = `/emoji/upload`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -14584,7 +14860,13 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+            const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+
+            if (file !== undefined) { 
+                localVarFormParams.append('file', file as any);
+            }
+            localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -14602,6 +14884,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = localVarFormParams;
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -14863,8 +15146,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 从表情包移除表情
-         * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id id
+         * @param {string} emojiId emojiId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -14972,8 +15255,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 更新包内表情
-         * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id id
+         * @param {string} emojiId emojiId
          * @param {DtoEmojiPackUpdateEmojiRequest} dtoEmojiPackUpdateEmojiRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -15031,6 +15314,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 生成邀请码
+         * @param {DtoCreateInviteRequest} dtoCreateInviteRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15038,7 +15322,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        inviteControllerCreateInvite: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        inviteControllerCreateInvite: async (dtoCreateInviteRequest: DtoCreateInviteRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoCreateInviteRequest' is not null or undefined
+            assertParamExists('inviteControllerCreateInvite', 'dtoCreateInviteRequest', dtoCreateInviteRequest)
             const localVarPath = `/invite`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15051,6 +15337,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -15068,6 +15355,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoCreateInviteRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -15316,6 +15604,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 批量操作（已读/删除）
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15323,7 +15612,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerBatchOperation: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerBatchOperation: async (dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoBatchMessageRequest' is not null or undefined
+            assertParamExists('messageControllerBatchOperation', 'dtoBatchMessageRequest', dtoBatchMessageRequest)
             const localVarPath = `/message/batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15336,6 +15627,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -15353,6 +15645,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoBatchMessageRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -15362,7 +15655,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 拉黑用户
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {DtoBlockUserRequest} dtoBlockUserRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15370,9 +15664,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerBlockPrivateUser: async (userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerBlockPrivateUser: async (userId: string, dtoBlockUserRequest: DtoBlockUserRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'userId' is not null or undefined
             assertParamExists('messageControllerBlockPrivateUser', 'userId', userId)
+            // verify required parameter 'dtoBlockUserRequest' is not null or undefined
+            assertParamExists('messageControllerBlockPrivateUser', 'dtoBlockUserRequest', dtoBlockUserRequest)
             const localVarPath = `/message/private/block/{user_id}`
                 .replace('{user_id}', encodeURIComponent(String(userId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -15386,6 +15682,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -15403,6 +15700,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoBlockUserRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -15410,7 +15708,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 创建全员/部分/个人通知；管理员（message:manage）可指定接收范围
+         * 
          * @summary 创建站内消息
          * @param {DtoCreateMessageRequest} dtoCreateMessageRequest 
          * @param {string} [authorization] 
@@ -15465,9 +15763,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 我的消息列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [type] 消息类型，缺省&#x3D;全部
-         * @param {string} [isRead] 是否已读，缺省&#x3D;不筛选 example(false)
-         * @param {string} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选 example(false)
+         * @param {MessageControllerFindAllTypeEnum} [type] 消息类型，缺省&#x3D;全部
+         * @param {boolean} [isRead] 是否已读，缺省&#x3D;不筛选
+         * @param {boolean} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15475,7 +15773,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerFindAll: async (page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerFindAll: async (page?: number, limit?: number, type?: MessageControllerFindAllTypeEnum, isRead?: boolean, isBroadcast?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/message`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15630,9 +15928,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 私信历史
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [cursor] 游标（上一页最后一条的 cursor） example(eyJpZCI6IjlmMWQyZTM0In0)
-         * @param {string} [limit] 每页条数，默认 20 example(20)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {string} [cursor] 游标（上一页最后一条的 cursor）
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15640,7 +15938,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerGetPrivateConversation: async (userId: string, cursor?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerGetPrivateConversation: async (userId: string, cursor?: string, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'userId' is not null or undefined
             assertParamExists('messageControllerGetPrivateConversation', 'userId', userId)
             const localVarPath = `/message/private/conversations/{user_id}/messages`
@@ -15792,7 +16090,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 全部已读
-         * @param {string} [type] 只标记该类型的消息，缺省&#x3D;全部类型
+         * @param {MessageControllerMarkAllAsReadTypeEnum} [type] 只标记该类型的消息，缺省&#x3D;全部类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15801,7 +16099,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkAllAsRead: async (type?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerMarkAllAsRead: async (type?: MessageControllerMarkAllAsReadTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/message/read-all`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15847,6 +16145,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 单条已读
          * @param {string} id id
+         * @param {DtoMarkAllReadRequest} dtoMarkAllReadRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15854,9 +16153,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkAsRead: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerMarkAsRead: async (id: string, dtoMarkAllReadRequest: DtoMarkAllReadRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('messageControllerMarkAsRead', 'id', id)
+            // verify required parameter 'dtoMarkAllReadRequest' is not null or undefined
+            assertParamExists('messageControllerMarkAsRead', 'dtoMarkAllReadRequest', dtoMarkAllReadRequest)
             const localVarPath = `/message/{id}/read`
                 .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -15870,6 +16171,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -15887,6 +16189,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoMarkAllReadRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -15896,7 +16199,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 整会话已读
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15904,9 +16208,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkPrivateConversationRead: async (userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerMarkPrivateConversationRead: async (userId: string, dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'userId' is not null or undefined
             assertParamExists('messageControllerMarkPrivateConversationRead', 'userId', userId)
+            // verify required parameter 'dtoBatchMessageRequest' is not null or undefined
+            assertParamExists('messageControllerMarkPrivateConversationRead', 'dtoBatchMessageRequest', dtoBatchMessageRequest)
             const localVarPath = `/message/private/conversations/{user_id}/read`
                 .replace('{user_id}', encodeURIComponent(String(userId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -15920,6 +16226,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -15937,6 +16244,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoBatchMessageRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -15946,6 +16254,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 批量私信已读
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15953,7 +16262,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkPrivateMessagesRead: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerMarkPrivateMessagesRead: async (dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoBatchMessageRequest' is not null or undefined
+            assertParamExists('messageControllerMarkPrivateMessagesRead', 'dtoBatchMessageRequest', dtoBatchMessageRequest)
             const localVarPath = `/message/private/read-batch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15966,6 +16277,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -15983,6 +16295,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoBatchMessageRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -15993,6 +16306,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 撤回私信
          * @param {string} id id
+         * @param {DtoRecallPrivateRequest} dtoRecallPrivateRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -16000,9 +16314,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerRecallPrivateMessage: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerRecallPrivateMessage: async (id: string, dtoRecallPrivateRequest: DtoRecallPrivateRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('messageControllerRecallPrivateMessage', 'id', id)
+            // verify required parameter 'dtoRecallPrivateRequest' is not null or undefined
+            assertParamExists('messageControllerRecallPrivateMessage', 'dtoRecallPrivateRequest', dtoRecallPrivateRequest)
             const localVarPath = `/message/private/recall/{id}`
                 .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -16016,6 +16332,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -16033,6 +16350,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoRecallPrivateRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -16094,12 +16412,12 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 消息高级查询
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [type] 消息类型
-         * @param {string} [isRead] 是否已读
-         * @param {string} [isBroadcast] 是否全员广播
-         * @param {string} [keyword] 关键词（匹配正文/标题） example(活动)
-         * @param {string} [senderId] 发送者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [receiverId] 接收者用户 ID example(1a2b3c4d-5678-4abc-9def-0123456789ab)
+         * @param {MessageControllerSearchTypeEnum} [type] 消息类型
+         * @param {boolean} [isRead] 是否已读
+         * @param {boolean} [isBroadcast] 是否全员广播
+         * @param {string} [keyword] 关键词（匹配正文/标题）
+         * @param {string} [senderId] 发送者用户 ID
+         * @param {string} [receiverId] 接收者用户 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -16107,7 +16425,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerSearch: async (page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        messageControllerSearch: async (page?: number, limit?: number, type?: MessageControllerSearchTypeEnum, isRead?: boolean, isBroadcast?: boolean, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/message/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -16178,7 +16496,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 发送私信
-         * @param {string} userId 接收者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 接收者用户 ID
          * @param {DtoSendPrivateRequest} dtoSendPrivateRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -16233,7 +16551,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 取消拉黑
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -16490,6 +16808,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 取消订单
          * @param {string} id id
+         * @param {DtoOrderRefundRequest} dtoOrderRefundRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -16497,9 +16816,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        orderControllerCancelOrder: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        orderControllerCancelOrder: async (id: string, dtoOrderRefundRequest: DtoOrderRefundRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('orderControllerCancelOrder', 'id', id)
+            // verify required parameter 'dtoOrderRefundRequest' is not null or undefined
+            assertParamExists('orderControllerCancelOrder', 'dtoOrderRefundRequest', dtoOrderRefundRequest)
             const localVarPath = `/order/{id}/cancel`
                 .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -16513,6 +16834,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -16530,6 +16852,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoOrderRefundRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -16641,7 +16964,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 按订单号查询
-         * @param {string} orderNo orderNo example(PA20261127000001)
+         * @param {string} orderNo orderNo
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -16978,7 +17301,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 余额支付原路退余额；第三方支付提交原路退款申请（均落 payment 记录）
+         * 
          * @summary 申请退款
          * @param {string} id 订单 ID
          * @param {string} [authorization] 
@@ -17031,7 +17354,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 验签通过并完成订单状态机后返回文本 \"success\"，否则返回 \"failure: 原因\"
+         * 
          * @summary 支付宝异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -17077,7 +17400,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 按渠道（alipay/wechat/epay/balance）生成支付参数；渠道开关与密钥来自系统配置表
+         * 
          * @summary 发起支付
          * @param {DtoCreatePaymentRequest} dtoCreatePaymentRequest 
          * @param {string} [authorization] 
@@ -17128,7 +17451,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * MD5 排序验签（排除 sign/sign_type）后返回文本 \"success\"，否则 \"fail: 原因\"
+         * 
          * @summary 易支付异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -17227,7 +17550,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 按订单查支付记录
-         * @param {string} orderId orderId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} orderId orderId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -17381,7 +17704,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 验签 + 解密后按微信 v3 规范返回 {\"code\":\"SUCCESS\"}；失败返 500 + {\"code\":\"FAIL\"}
+         * 
          * @summary 微信支付异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -18087,7 +18410,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我的任务进度
-         * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} activityId activityId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -18285,7 +18608,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 指定用户积分余额
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -18335,9 +18658,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 指定用户积分流水
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -18345,7 +18668,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pointsControllerGetUserTransactions: async (userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointsControllerGetUserTransactions: async (userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'userId' is not null or undefined
             assertParamExists('pointsControllerGetUserTransactions', 'userId', userId)
             const localVarPath = `/points/users/{user_id}/transactions`
@@ -19160,6 +19483,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 复制角色
          * @param {string} id 源角色 ID
+         * @param {DtoCopyRoleRequest} dtoCopyRoleRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -19167,9 +19491,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        roleControllerCopyRole: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        roleControllerCopyRole: async (id: string, dtoCopyRoleRequest: DtoCopyRoleRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('roleControllerCopyRole', 'id', id)
+            // verify required parameter 'dtoCopyRoleRequest' is not null or undefined
+            assertParamExists('roleControllerCopyRole', 'dtoCopyRoleRequest', dtoCopyRoleRequest)
             const localVarPath = `/role/{id}/copy`
                 .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -19183,6 +19509,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -19200,6 +19527,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoCopyRoleRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -19358,8 +19686,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 角色分页列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [name] 角色名过滤 example(管理员)
-         * @param {string} [isActive] 是否启用过滤（不传&#x3D;不过滤） example(true)
+         * @param {string} [name] 角色名过滤
+         * @param {boolean} [isActive] 是否启用过滤（不传&#x3D;不过滤）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -19367,7 +19695,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        roleControllerFindWithPagination: async (page?: number, limit?: number, name?: string, isActive?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        roleControllerFindWithPagination: async (page?: number, limit?: number, name?: string, isActive?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/role/list`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -19724,6 +20052,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 热搜词
+         * @param {number} [days] 统计近 N 天（默认 7，上限 90）
+         * @param {number} [limit] 返回条数（默认 10，上限 50）
+         * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词（默认 1）
+         * @param {SearchControllerGetHotKeywordsSceneEnum} [scene] 检索场景（空 &#x3D; 全场景）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -19731,7 +20063,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerGetHotKeywords: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchControllerGetHotKeywords: async (days?: number, limit?: number, minResults?: number, scene?: SearchControllerGetHotKeywordsSceneEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/search/hot`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -19743,6 +20075,22 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (days !== undefined) {
+                localVarQueryParameter['days'] = days;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (minResults !== undefined) {
+                localVarQueryParameter['min_results'] = minResults;
+            }
+
+            if (scene !== undefined) {
+                localVarQueryParameter['scene'] = scene;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -19817,8 +20165,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 搜索文章
          * @param {string} [keyword] 关键字
-         * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-         * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+         * @param {string} [categoryId] 分类 ID
+         * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式（默认 relevance）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -19828,7 +20176,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchArticles: async (keyword?: string, categoryId?: string, sortBy?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchControllerSearchArticles: async (keyword?: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -19887,9 +20235,12 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 搜索标签
-         * @param {string} [keyword] 标签名关键字 example(风景)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} [keyword] 标签名关键字
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+         * @param {SearchControllerSearchTagsSortByEnum} [sortBy] 排序字段（与 /tag 同口径）
+         * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -19897,7 +20248,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchTags: async (keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchControllerSearchTags: async (keyword?: string, name?: string, sortBy?: SearchControllerSearchTagsSortByEnum, sortOrder?: SearchControllerSearchTagsSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/search/tags`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -19912,6 +20263,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (keyword !== undefined) {
                 localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (name !== undefined) {
+                localVarQueryParameter['name'] = name;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
             }
 
             if (page !== undefined) {
@@ -19949,8 +20312,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 搜索用户
          * @param {string} [keyword] 用户名/昵称关键字 example(alice)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {number} [page] 页码 example(1)
+         * @param {number} [limit] 每页条数 example(10)
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -19958,7 +20321,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchUsers: async (keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchControllerSearchUsers: async (keyword?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/search/users`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -20013,10 +20376,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoSearchSyncRequest} [dtoSearchSyncRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSyncArticles: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchControllerSyncArticles: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoSearchSyncRequest?: DtoSearchSyncRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/search/sync/articles`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -20029,6 +20393,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -20046,6 +20411,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSearchSyncRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -20208,12 +20574,12 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 标签列表
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
-         * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
-         * @param {string} [sortBy] 排序字段 example(article_count)
-         * @param {string} [sortOrder] 排序方向（默认 DESC）example(DESC)
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 标签名关键字（推荐）
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+         * @param {TagControllerFindAllSortByEnum} [sortBy] 排序字段：sort&#x3D;人工排序位(默认)、hot&#x3D;文章数最多(等价 articleCount)、latest&#x3D;最新、articleCount/followCount&#x3D;计数字段
+         * @param {TagControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -20221,7 +20587,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        tagControllerFindAll: async (page?: string, limit?: string, keyword?: string, name?: string, sortBy?: string, sortOrder?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        tagControllerFindAll: async (page?: number, limit?: number, keyword?: string, name?: string, sortBy?: TagControllerFindAllSortByEnum, sortOrder?: TagControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/tag`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -20384,11 +20750,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我关注的标签
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
-         * @param {string} [userId] 目标用户 ID（缺省看自己）example(64b59ed4-1a2b-4c3d-8e9f-0123456789ab)
-         * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [userId] 目标用户 ID（缺省看自己）
+         * @param {string} [keyword] 标签名关键字（推荐）
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -20396,7 +20762,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        tagControllerGetFollowedTags: async (page?: string, limit?: string, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        tagControllerGetFollowedTags: async (page?: number, limit?: number, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/tag/followed/list`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -20753,7 +21119,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 回填元数据
-         * @param {number} [limit] 单批处理条数，默认 100
+         * @param {number} [limit] 本批上限（默认 100）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -21057,10 +21423,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoMigrationProcessRequest} [dtoMigrationProcessRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerProcessUncompressedImages: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadControllerProcessUncompressedImages: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/upload/migration/process`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -21073,6 +21440,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -21090,6 +21458,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoMigrationProcessRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -21148,7 +21517,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
-         * @summary 上传头像（走图片审核）
+         * @summary 上传头像（走图片审核，固定 scene=avatar，不加水印）
+         * @param {File} file 头像文件本体
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -21156,7 +21526,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerUploadAvatar: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadControllerUploadAvatar: async (file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'file' is not null or undefined
+            assertParamExists('uploadControllerUploadAvatar', 'file', file)
             const localVarPath = `/upload/avatar`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -21168,7 +21540,13 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+            const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+
+            if (file !== undefined) { 
+                localVarFormParams.append('file', file as any);
+            }
+            localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -21186,6 +21564,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = localVarFormParams;
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -21195,14 +21574,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 上传文件
+         * @param {File} file 文件本体
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {UploadControllerUploadFileSceneEnum} [scene] 场景：article/avatar/comment
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerUploadFile: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadControllerUploadFile: async (file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: UploadControllerUploadFileSceneEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'file' is not null or undefined
+            assertParamExists('uploadControllerUploadFile', 'file', file)
             const localVarPath = `/upload/file`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -21214,7 +21597,17 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+            const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
+
+            if (file !== undefined) { 
+                localVarFormParams.append('file', file as any);
+            }
+
+            if (scene !== undefined) { 
+                localVarFormParams.append('scene', scene as any);
+            }
+            localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -21232,6 +21625,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = localVarFormParams;
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -21439,6 +21833,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 佣金试算
+         * @param {DtoCalculateCommissionRequest} dtoCalculateCommissionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -21446,7 +21841,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerCalculateCommission: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerCalculateCommission: async (dtoCalculateCommissionRequest: DtoCalculateCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoCalculateCommissionRequest' is not null or undefined
+            assertParamExists('userControllerCalculateCommission', 'dtoCalculateCommissionRequest', dtoCalculateCommissionRequest)
             const localVarPath = `/user/commission/calculate`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -21459,6 +21856,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -21476,6 +21874,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoCalculateCommissionRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -21531,6 +21930,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 修改密码
+         * @param {DtoChangePasswordRequest} dtoChangePasswordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -21538,7 +21938,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerChangePassword: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerChangePassword: async (dtoChangePasswordRequest: DtoChangePasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoChangePasswordRequest' is not null or undefined
+            assertParamExists('userControllerChangePassword', 'dtoChangePasswordRequest', dtoChangePasswordRequest)
             const localVarPath = `/user/password/change`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -21551,6 +21953,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -21568,6 +21971,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoChangePasswordRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -21676,7 +22080,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 分页查询用户，支持 keyword（或 username）模糊搜索
+         * 
          * @summary 用户列表
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
@@ -21996,7 +22400,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 粉丝列表
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -22106,7 +22510,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 关注列表
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -22218,7 +22622,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 指定用户身份标识
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -22794,6 +23198,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary GitHub 回调（SPA 模式换本站 token）
+         * @param {DtoGithubCallbackRequest} dtoGithubCallbackRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -22801,7 +23206,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGithubOAuthCallback: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerGithubOAuthCallback: async (dtoGithubCallbackRequest: DtoGithubCallbackRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoGithubCallbackRequest' is not null or undefined
+            assertParamExists('userControllerGithubOAuthCallback', 'dtoGithubCallbackRequest', dtoGithubCallbackRequest)
             const localVarPath = `/user/oauth/github/callback`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -22814,6 +23221,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -22831,6 +23239,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoGithubCallbackRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -22884,7 +23293,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 账号（用户名或邮箱）+ 密码登录；Device-Id 头用于多端会话管理
+         * 
          * @summary 用户登录
          * @param {DtoLoginRequest} dtoLoginRequest 
          * @param {string} [deviceId] 设备标识，缺省 default
@@ -22935,7 +23344,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 删除当前设备会话并把当前 token 加入黑名单
+         * 
          * @summary 退出登录
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -22981,7 +23390,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 用 refreshToken 换取新的 access token；需 Device-Id 头（服务端据此校验设备会话）
+         * 
          * @summary 刷新 access token
          * @param {string} deviceId 设备标识
          * @param {DtoRefreshTokenRequest} dtoRefreshTokenRequest 
@@ -23034,7 +23443,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
+         * 
          * @summary 用户注册
          * @param {DtoRegisterRequest} dtoRegisterRequest 
          * @param {string} [authorization] 
@@ -23137,6 +23546,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 申请注销账号
+         * @param {DtoRequestDeletionRequest} dtoRequestDeletionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23144,7 +23554,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerRequestAccountDeletion: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerRequestAccountDeletion: async (dtoRequestDeletionRequest: DtoRequestDeletionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoRequestDeletionRequest' is not null or undefined
+            assertParamExists('userControllerRequestAccountDeletion', 'dtoRequestDeletionRequest', dtoRequestDeletionRequest)
             const localVarPath = `/user/account/deletion`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23157,6 +23569,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -23174,6 +23587,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoRequestDeletionRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23183,6 +23597,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 邮箱验证码重置密码
+         * @param {DtoResetPasswordRequest} dtoResetPasswordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23190,7 +23605,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerResetPassword: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerResetPassword: async (dtoResetPasswordRequest: DtoResetPasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoResetPasswordRequest' is not null or undefined
+            assertParamExists('userControllerResetPassword', 'dtoResetPasswordRequest', dtoResetPasswordRequest)
             const localVarPath = `/user/password/reset`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23203,6 +23620,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -23220,6 +23638,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoResetPasswordRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23230,6 +23649,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 撤销认证
          * @param {string} id 申请 ID
+         * @param {DtoRevokeCertificationRequest} dtoRevokeCertificationRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23237,9 +23657,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerRevoke: async (id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerRevoke: async (id: string, dtoRevokeCertificationRequest: DtoRevokeCertificationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('userControllerRevoke', 'id', id)
+            // verify required parameter 'dtoRevokeCertificationRequest' is not null or undefined
+            assertParamExists('userControllerRevoke', 'dtoRevokeCertificationRequest', dtoRevokeCertificationRequest)
             const localVarPath = `/user/certification/admin/applications/{id}/revoke`
                 .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -23253,6 +23675,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -23270,6 +23693,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoRevokeCertificationRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23279,6 +23703,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 发送邮箱验证码
+         * @param {DtoEmailCodeRequest} dtoEmailCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23286,7 +23711,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerSendVerificationCode: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerSendVerificationCode: async (dtoEmailCodeRequest: DtoEmailCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoEmailCodeRequest' is not null or undefined
+            assertParamExists('userControllerSendVerificationCode', 'dtoEmailCodeRequest', dtoEmailCodeRequest)
             const localVarPath = `/user/email/verification`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23299,6 +23726,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -23316,6 +23744,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoEmailCodeRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23325,6 +23754,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 设置佣金配置
+         * @param {DtoSetCommissionRequest} dtoSetCommissionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23332,7 +23762,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerSetUserCommissionConfig: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerSetUserCommissionConfig: async (dtoSetCommissionRequest: DtoSetCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoSetCommissionRequest' is not null or undefined
+            assertParamExists('userControllerSetUserCommissionConfig', 'dtoSetCommissionRequest', dtoSetCommissionRequest)
             const localVarPath = `/user/commission/config`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23345,6 +23777,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -23362,6 +23795,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoSetCommissionRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23673,7 +24107,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 昵称/头像/背景/简介等字段，请求体见 service.UpdateProfileInput
+         * 
          * @summary 更新当前用户资料
          * @param {DtoUpdateProfileRequest} dtoUpdateProfileRequest 
          * @param {string} [authorization] 
@@ -23777,6 +24211,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 钱包提现
+         * @param {DtoWithdrawRequest} dtoWithdrawRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23784,7 +24219,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerWithdrawWallet: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerWithdrawWallet: async (dtoWithdrawRequest: DtoWithdrawRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoWithdrawRequest' is not null or undefined
+            assertParamExists('userControllerWithdrawWallet', 'dtoWithdrawRequest', dtoWithdrawRequest)
             const localVarPath = `/user/wallet/withdraw`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23797,6 +24234,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -23814,6 +24252,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoWithdrawRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23823,6 +24262,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 绑定手机号
+         * @param {DtoBindPhoneRequest} dtoBindPhoneRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23830,7 +24270,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userProfileControllerBindPhone: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userProfileControllerBindPhone: async (dtoBindPhoneRequest: DtoBindPhoneRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoBindPhoneRequest' is not null or undefined
+            assertParamExists('userProfileControllerBindPhone', 'dtoBindPhoneRequest', dtoBindPhoneRequest)
             const localVarPath = `/user/profile/phone`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23843,6 +24285,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -23860,6 +24303,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoBindPhoneRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23869,7 +24313,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 收藏项详情
-         * @param {string} productId productId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} productId productId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23975,6 +24419,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 发送绑定手机验证码
+         * @param {DtoBindPhoneCodeRequest} dtoBindPhoneCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23982,7 +24427,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userProfileControllerSendBindPhoneCode: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userProfileControllerSendBindPhoneCode: async (dtoBindPhoneCodeRequest: DtoBindPhoneCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dtoBindPhoneCodeRequest' is not null or undefined
+            assertParamExists('userProfileControllerSendBindPhoneCode', 'dtoBindPhoneCodeRequest', dtoBindPhoneCodeRequest)
             const localVarPath = `/user/profile/phone/code`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23995,6 +24442,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             if (authorization != null) {
@@ -24012,6 +24460,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(dtoBindPhoneCodeRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -24364,6 +24813,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 批量删除浏览记录
+         * @param {DtoBatchDeleteBrowseRequest} dtoBatchDeleteBrowseRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24371,8 +24821,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerBatchDeleteBrowseHistory(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerBatchDeleteBrowseHistory200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerBatchDeleteBrowseHistory(authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerBatchDeleteBrowseHistory(dtoBatchDeleteBrowseRequest: DtoBatchDeleteBrowseRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerBatchDeleteBrowseHistory200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerBatchDeleteBrowseHistory(dtoBatchDeleteBrowseRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerBatchDeleteBrowseHistory']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24428,7 +24878,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 提交文章（图片/混合/视频），入内容审核流程
+         * 
          * @summary 创建文章
          * @param {DtoCreateArticleRequest} dtoCreateArticleRequest 
          * @param {string} [authorization] 
@@ -24447,7 +24897,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 删除浏览记录
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24469,11 +24919,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleDislikeRequest} [dtoArticleDislikeRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerDislikeArticle(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetDislikeStatus200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerDislikeArticle(id, authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerDislikeArticle(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleDislikeRequest?: DtoArticleDislikeRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetDislikeStatus200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerDislikeArticle(id, authorization, deviceId, deviceName, deviceType, dtoArticleDislikeRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerDislikeArticle']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24496,7 +24947,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 分页浏览文章，支持标题/分类/标签/类型/状态筛选；携带 token 时返回当前用户互动状态
+         * 
          * @summary 文章列表
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
@@ -24504,7 +24955,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [categoryId] 分类 ID
          * @param {string} [tagId] 标签 ID
          * @param {string} [type] image/mixed/video，默认 all
-         * @param {string} [sort] 排序方式（缺省按 type 的默认排序）example(latest)
+         * @param {ArticleControllerFindAllSortEnum} [sort] 排序方式（缺省按 type 的默认排序）
          * @param {string} [status] 状态筛选，逗号分隔
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -24513,7 +24964,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerFindAll(page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: string, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
+        async articleControllerFindAll(page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: ArticleControllerFindAllSortEnum, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerFindAll(page, limit, title, categoryId, tagId, type, sort, status, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerFindAll']?.[localVarOperationServerIndex]?.url;
@@ -24522,7 +24973,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 作者主页文章
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -24575,7 +25026,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 单条浏览记录
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24663,6 +25114,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 我收藏的文章
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [userId] 查看指定用户的收藏（缺省看自己）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24670,8 +25122,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerGetFavoritedArticles(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerGetFavoritedArticles(page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerGetFavoritedArticles(page?: number, limit?: number, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerGetFavoritedArticles(page, limit, userId, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerGetFavoritedArticles']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24679,6 +25131,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 热搜词
+         * @param {number} [limit] 返回条数，默认 10，上限 50
+         * @param {string} [keyword] 在聚合结果内按关键词过滤（子串、不区分大小写；只过滤，不扩大统计面）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24686,8 +25140,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerGetHotSearches(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetHotSearches200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerGetHotSearches(authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerGetHotSearches(limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetHotSearches200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerGetHotSearches(limit, keyword, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerGetHotSearches']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24763,6 +25217,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 最近浏览
+         * @param {number} [limit] 返回条数，默认 10
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24770,8 +25225,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerGetRecentBrowsedArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetRecentBrowsedArticles200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerGetRecentBrowsedArticles(authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerGetRecentBrowsedArticles(limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetRecentBrowsedArticles200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerGetRecentBrowsedArticles(limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerGetRecentBrowsedArticles']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24781,7 +25236,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 浏览历史
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [order] 排序方向（默认 newest）example(newest)
+         * @param {ArticleControllerGetUserBrowseHistoryOrderEnum} [order] 排序方向（默认 newest）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24789,7 +25244,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerGetUserBrowseHistory(page?: number, limit?: number, order?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetUserBrowseHistory200Response>> {
+        async articleControllerGetUserBrowseHistory(page?: number, limit?: number, order?: ArticleControllerGetUserBrowseHistoryOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerGetUserBrowseHistory200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerGetUserBrowseHistory(page, limit, order, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerGetUserBrowseHistory']?.[localVarOperationServerIndex]?.url;
@@ -24803,11 +25258,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleReactionRequest} [dtoArticleReactionRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerLike(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerLike200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerLike(id, authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerLike(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleReactionRequest?: DtoArticleReactionRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerLike200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerLike(id, authorization, deviceId, deviceName, deviceType, dtoArticleReactionRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerLike']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24834,9 +25290,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 文章搜索（ES 优先，ES 不可用时回落 DB）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [keyword] 搜索关键字 example(风景)
-         * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-         * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+         * @param {string} [keyword] 搜索关键字
+         * @param {string} [categoryId] 分类 ID
+         * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式（默认 relevance）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24844,7 +25300,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerSearch(page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
+        async articleControllerSearch(page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: ArticleControllerSearchSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerSearch(page, limit, keyword, categoryId, sortBy, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerSearch']?.[localVarOperationServerIndex]?.url;
@@ -24894,11 +25350,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleShareRequest} [dtoArticleShareRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerShare(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerShare200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerShare(id, authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerShare(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleShareRequest?: DtoArticleShareRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerShare200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerShare(id, authorization, deviceId, deviceName, deviceType, dtoArticleShareRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerShare']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24975,6 +25432,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 发送短信验证码
+         * @param {DtoSmsCodeRequest} dtoSmsCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24982,8 +25440,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authControllerSendSmsCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.authControllerSendSmsCode(authorization, deviceId, deviceName, deviceType, options);
+        async authControllerSendSmsCode(dtoSmsCodeRequest: DtoSmsCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authControllerSendSmsCode(dtoSmsCodeRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.authControllerSendSmsCode']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24991,6 +25449,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 手机验证码登录
+         * @param {DtoSmsLoginRequest} dtoSmsLoginRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24998,8 +25457,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authControllerSmsLogin(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.authControllerSmsLogin(authorization, deviceId, deviceName, deviceType, options);
+        async authControllerSmsLogin(dtoSmsLoginRequest: DtoSmsLoginRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authControllerSmsLogin(dtoSmsLoginRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.authControllerSmsLogin']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25193,8 +25652,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 添加文章到合集
-         * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id 合集 ID
+         * @param {string} articleId 文章 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25211,7 +25670,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 文章合集信息
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25228,7 +25687,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 文章所在合集检查
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25264,10 +25723,11 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 合集列表
          * @param {string} [userId] 按作者过滤
          * @param {string} [keyword] 按名称搜索
-         * @param {string} [sortBy] 排序字段
-         * @param {string} [sortOrder] 排序方向 ASC / DESC（默认 DESC）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {CollectionControllerFindAllSortEnum} [sort] 排序字段（与 sort_by 同义，交接单里客户端传的是 sort）
+         * @param {CollectionControllerFindAllSortByEnum} [sortBy] 排序字段（优先于 sort）：sort&#x3D;人工排序位(默认)、latest&#x3D;最新、itemCount&#x3D;文章数、views&#x3D;浏览数
+         * @param {CollectionControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25275,8 +25735,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async collectionControllerFindAll(userId?: string, keyword?: string, sortBy?: string, sortOrder?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CollectionControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.collectionControllerFindAll(userId, keyword, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async collectionControllerFindAll(userId?: string, keyword?: string, sort?: CollectionControllerFindAllSortEnum, sortBy?: CollectionControllerFindAllSortByEnum, sortOrder?: CollectionControllerFindAllSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CollectionControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.collectionControllerFindAll(userId, keyword, sort, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.collectionControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25337,8 +25797,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 从合集移除文章
-         * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id 合集 ID
+         * @param {string} articleId 文章 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25389,7 +25849,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 对文章发表评论，入 text-audit 队列异步审核
+         * 
          * @summary 创建评论
          * @param {DtoCreateCommentRequest} dtoCreateCommentRequest 
          * @param {string} [authorization] 
@@ -25411,8 +25871,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} id 文章 ID
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-         * @param {string} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
+         * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+         * @param {CommentControllerFindAllSortByEnum} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25420,7 +25880,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async commentControllerFindAll(id: string, page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerFindAllComments200Response>> {
+        async commentControllerFindAll(id: string, page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerFindAllComments200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.commentControllerFindAll(id, page, limit, onlyAuthor, sortBy, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.commentControllerFindAll']?.[localVarOperationServerIndex]?.url;
@@ -25431,8 +25891,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 全部评论（管理端）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-         * @param {string} [sortBy] 排序方式（置顶恒在最前）
+         * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+         * @param {CommentControllerFindAllCommentsSortByEnum} [sortBy] 排序方式（置顶恒在最前）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25440,7 +25900,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async commentControllerFindAllComments(page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerFindAllComments200Response>> {
+        async commentControllerFindAllComments(page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllCommentsSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerFindAllComments200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.commentControllerFindAllComments(page, limit, onlyAuthor, sortBy, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.commentControllerFindAllComments']?.[localVarOperationServerIndex]?.url;
@@ -25450,8 +25910,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 评论详情
          * @param {string} id id
-         * @param {string} [page] 回复页码 example(1)
-         * @param {string} [limit] 回复每页条数 example(10)
+         * @param {number} [page] 回复页码
+         * @param {number} [limit] 回复每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25459,7 +25919,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async commentControllerFindOne(id: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerCreate200Response>> {
+        async commentControllerFindOne(id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerCreate200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.commentControllerFindOne(id, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.commentControllerFindOne']?.[localVarOperationServerIndex]?.url;
@@ -25485,9 +25945,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 用户评论列表
-         * @param {string} userId 
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} userId 路径参数（handler 缺 @Param 注解，由转换器补齐）
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25495,7 +25955,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async commentControllerGetUserComments(userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerFindAllComments200Response>> {
+        async commentControllerGetUserComments(userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommentControllerFindAllComments200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.commentControllerGetUserComments(userId, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.commentControllerGetUserComments']?.[localVarOperationServerIndex]?.url;
@@ -25574,6 +26034,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 批量导入敏感词
+         * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25581,8 +26042,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async configControllerBatchCreateSensitiveWords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerBatchCreateSensitiveWords(authorization, deviceId, deviceName, deviceType, options);
+        async configControllerBatchCreateSensitiveWords(dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerBatchCreateSensitiveWords(dtoSensitiveWordBatchRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.configControllerBatchCreateSensitiveWords']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25590,6 +26051,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 批量删除敏感词
+         * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25597,8 +26059,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async configControllerBatchRemoveSensitiveWords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerBatchRemoveSensitiveWords(authorization, deviceId, deviceName, deviceType, options);
+        async configControllerBatchRemoveSensitiveWords(dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerBatchRemoveSensitiveWords(dtoSensitiveWordBatchRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.configControllerBatchRemoveSensitiveWords']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25639,6 +26101,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 新增敏感词
+         * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25646,8 +26109,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async configControllerCreateSensitiveWord(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerCreateSensitiveWord200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerCreateSensitiveWord(authorization, deviceId, deviceName, deviceType, options);
+        async configControllerCreateSensitiveWord(dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerCreateSensitiveWord200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerCreateSensitiveWord(dtoSensitiveWordRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.configControllerCreateSensitiveWord']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25787,6 +26250,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 删除敏感词
+         * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25794,8 +26258,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async configControllerRemoveSensitiveWord(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerCreateSensitiveWord200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerRemoveSensitiveWord(authorization, deviceId, deviceName, deviceType, options);
+        async configControllerRemoveSensitiveWord(dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerCreateSensitiveWord200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerRemoveSensitiveWord(dtoSensitiveWordRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.configControllerRemoveSensitiveWord']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25821,6 +26285,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 批量更新配置
+         * @param {Array<DtoConfigRequest>} dtoConfigRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25828,8 +26293,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async configControllerUpdateAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerUpdateAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerUpdateAll(authorization, deviceId, deviceName, deviceType, options);
+        async configControllerUpdateAll(dtoConfigRequest: Array<DtoConfigRequest>, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ConfigControllerUpdateAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.configControllerUpdateAll(dtoConfigRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.configControllerUpdateAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25957,7 +26422,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 领取活动奖励
-         * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} activityId activityId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26007,6 +26472,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 创建装饰品限时活动
+         * @param {DtoDecorationActivityInputRequest} dtoDecorationActivityInputRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26014,8 +26480,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async decorationControllerCreateActivity(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerCreateActivity200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerCreateActivity(authorization, deviceId, deviceName, deviceType, options);
+        async decorationControllerCreateActivity(dtoDecorationActivityInputRequest: DtoDecorationActivityInputRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerCreateActivity200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerCreateActivity(dtoDecorationActivityInputRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.decorationControllerCreateActivity']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26155,7 +26621,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 指定用户装饰品
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26172,6 +26638,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 赠送装饰品
+         * @param {DtoGiftDecorationRequest} dtoGiftDecorationRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26179,8 +26646,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async decorationControllerGift(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerClaimActivityReward200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGift(authorization, deviceId, deviceName, deviceType, options);
+        async decorationControllerGift(dtoGiftDecorationRequest: DtoGiftDecorationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerClaimActivityReward200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGift(dtoGiftDecorationRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.decorationControllerGift']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26239,7 +26706,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 卸下装饰品
-         * @param {string} decorationId decorationId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} decorationId decorationId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26292,7 +26759,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 佩戴装饰品
-         * @param {string} decorationId 装饰品 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} decorationId 装饰品 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26509,6 +26976,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 上传表情（走图片审核队列）
+         * @param {File} file 表情图片（png/jpeg/gif/webp/svg，≤5MB）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26516,8 +26984,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emojiControllerUpload(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerCreate200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerUpload(authorization, deviceId, deviceName, deviceType, options);
+        async emojiControllerUpload(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerCreate200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerUpload(file, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.emojiControllerUpload']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26610,8 +27078,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 从表情包移除表情
-         * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id id
+         * @param {string} emojiId emojiId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26646,8 +27114,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 更新包内表情
-         * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id id
+         * @param {string} emojiId emojiId
          * @param {DtoEmojiPackUpdateEmojiRequest} dtoEmojiPackUpdateEmojiRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -26665,6 +27133,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 生成邀请码
+         * @param {DtoCreateInviteRequest} dtoCreateInviteRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26672,8 +27141,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async inviteControllerCreateInvite(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InviteControllerCreateInvite200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.inviteControllerCreateInvite(authorization, deviceId, deviceName, deviceType, options);
+        async inviteControllerCreateInvite(dtoCreateInviteRequest: DtoCreateInviteRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InviteControllerCreateInvite200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.inviteControllerCreateInvite(dtoCreateInviteRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.inviteControllerCreateInvite']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26763,6 +27232,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 批量操作（已读/删除）
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26770,8 +27240,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerBatchOperation(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerCreate200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerBatchOperation(authorization, deviceId, deviceName, deviceType, options);
+        async messageControllerBatchOperation(dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerCreate200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerBatchOperation(dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerBatchOperation']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26779,7 +27249,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 拉黑用户
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {DtoBlockUserRequest} dtoBlockUserRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26787,14 +27258,14 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerBlockPrivateUser(userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerBlockPrivateUser200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerBlockPrivateUser(userId, authorization, deviceId, deviceName, deviceType, options);
+        async messageControllerBlockPrivateUser(userId: string, dtoBlockUserRequest: DtoBlockUserRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerBlockPrivateUser200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerBlockPrivateUser(userId, dtoBlockUserRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerBlockPrivateUser']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 创建全员/部分/个人通知；管理员（message:manage）可指定接收范围
+         * 
          * @summary 创建站内消息
          * @param {DtoCreateMessageRequest} dtoCreateMessageRequest 
          * @param {string} [authorization] 
@@ -26815,9 +27286,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 我的消息列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [type] 消息类型，缺省&#x3D;全部
-         * @param {string} [isRead] 是否已读，缺省&#x3D;不筛选 example(false)
-         * @param {string} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选 example(false)
+         * @param {MessageControllerFindAllTypeEnum} [type] 消息类型，缺省&#x3D;全部
+         * @param {boolean} [isRead] 是否已读，缺省&#x3D;不筛选
+         * @param {boolean} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26825,7 +27296,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerFindAll(page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerFindAll200Response>> {
+        async messageControllerFindAll(page?: number, limit?: number, type?: MessageControllerFindAllTypeEnum, isRead?: boolean, isBroadcast?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerFindAll200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerFindAll(page, limit, type, isRead, isBroadcast, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerFindAll']?.[localVarOperationServerIndex]?.url;
@@ -26867,9 +27338,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 私信历史
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [cursor] 游标（上一页最后一条的 cursor） example(eyJpZCI6IjlmMWQyZTM0In0)
-         * @param {string} [limit] 每页条数，默认 20 example(20)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {string} [cursor] 游标（上一页最后一条的 cursor）
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26877,7 +27348,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerGetPrivateConversation(userId: string, cursor?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerGetPrivateConversation200Response>> {
+        async messageControllerGetPrivateConversation(userId: string, cursor?: string, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerGetPrivateConversation200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerGetPrivateConversation(userId, cursor, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerGetPrivateConversation']?.[localVarOperationServerIndex]?.url;
@@ -26920,7 +27391,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 全部已读
-         * @param {string} [type] 只标记该类型的消息，缺省&#x3D;全部类型
+         * @param {MessageControllerMarkAllAsReadTypeEnum} [type] 只标记该类型的消息，缺省&#x3D;全部类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26929,7 +27400,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerMarkAllAsRead(type?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerCreate200Response>> {
+        async messageControllerMarkAllAsRead(type?: MessageControllerMarkAllAsReadTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerCreate200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerMarkAllAsRead(type, authorization, deviceId, deviceName, deviceType, dtoMarkAllReadRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerMarkAllAsRead']?.[localVarOperationServerIndex]?.url;
@@ -26939,6 +27410,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 单条已读
          * @param {string} id id
+         * @param {DtoMarkAllReadRequest} dtoMarkAllReadRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26946,8 +27418,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerMarkAsRead(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerMarkAsRead(id, authorization, deviceId, deviceName, deviceType, options);
+        async messageControllerMarkAsRead(id: string, dtoMarkAllReadRequest: DtoMarkAllReadRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerMarkAsRead(id, dtoMarkAllReadRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerMarkAsRead']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26955,7 +27427,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 整会话已读
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26963,8 +27436,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerMarkPrivateConversationRead(userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerMarkPrivateConversationRead200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerMarkPrivateConversationRead(userId, authorization, deviceId, deviceName, deviceType, options);
+        async messageControllerMarkPrivateConversationRead(userId: string, dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerMarkPrivateConversationRead200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerMarkPrivateConversationRead(userId, dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerMarkPrivateConversationRead']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26972,6 +27445,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 批量私信已读
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26979,8 +27453,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerMarkPrivateMessagesRead(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerMarkPrivateMessagesRead200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerMarkPrivateMessagesRead(authorization, deviceId, deviceName, deviceType, options);
+        async messageControllerMarkPrivateMessagesRead(dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerMarkPrivateMessagesRead200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerMarkPrivateMessagesRead(dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerMarkPrivateMessagesRead']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26989,6 +27463,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 撤回私信
          * @param {string} id id
+         * @param {DtoRecallPrivateRequest} dtoRecallPrivateRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26996,8 +27471,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerRecallPrivateMessage(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerRecallPrivateMessage200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerRecallPrivateMessage(id, authorization, deviceId, deviceName, deviceType, options);
+        async messageControllerRecallPrivateMessage(id: string, dtoRecallPrivateRequest: DtoRecallPrivateRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerRecallPrivateMessage200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerRecallPrivateMessage(id, dtoRecallPrivateRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerRecallPrivateMessage']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -27024,12 +27499,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 消息高级查询
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [type] 消息类型
-         * @param {string} [isRead] 是否已读
-         * @param {string} [isBroadcast] 是否全员广播
-         * @param {string} [keyword] 关键词（匹配正文/标题） example(活动)
-         * @param {string} [senderId] 发送者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [receiverId] 接收者用户 ID example(1a2b3c4d-5678-4abc-9def-0123456789ab)
+         * @param {MessageControllerSearchTypeEnum} [type] 消息类型
+         * @param {boolean} [isRead] 是否已读
+         * @param {boolean} [isBroadcast] 是否全员广播
+         * @param {string} [keyword] 关键词（匹配正文/标题）
+         * @param {string} [senderId] 发送者用户 ID
+         * @param {string} [receiverId] 接收者用户 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27037,7 +27512,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async messageControllerSearch(page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerFindAll200Response>> {
+        async messageControllerSearch(page?: number, limit?: number, type?: MessageControllerSearchTypeEnum, isRead?: boolean, isBroadcast?: boolean, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MessageControllerFindAll200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.messageControllerSearch(page, limit, type, isRead, isBroadcast, keyword, senderId, receiverId, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.messageControllerSearch']?.[localVarOperationServerIndex]?.url;
@@ -27046,7 +27521,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 发送私信
-         * @param {string} userId 接收者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 接收者用户 ID
          * @param {DtoSendPrivateRequest} dtoSendPrivateRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -27064,7 +27539,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 取消拉黑
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27151,6 +27626,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 取消订单
          * @param {string} id id
+         * @param {DtoOrderRefundRequest} dtoOrderRefundRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27158,8 +27634,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async orderControllerCancelOrder(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrderControllerFindByOrderNo200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.orderControllerCancelOrder(id, authorization, deviceId, deviceName, deviceType, options);
+        async orderControllerCancelOrder(id: string, dtoOrderRefundRequest: DtoOrderRefundRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OrderControllerFindByOrderNo200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.orderControllerCancelOrder(id, dtoOrderRefundRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.orderControllerCancelOrder']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -27201,7 +27677,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 按订单号查询
-         * @param {string} orderNo orderNo example(PA20261127000001)
+         * @param {string} orderNo orderNo
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27308,7 +27784,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 余额支付原路退余额；第三方支付提交原路退款申请（均落 payment 记录）
+         * 
          * @summary 申请退款
          * @param {string} id 订单 ID
          * @param {string} [authorization] 
@@ -27326,7 +27802,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 验签通过并完成订单状态机后返回文本 \"success\"，否则返回 \"failure: 原因\"
+         * 
          * @summary 支付宝异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -27342,7 +27818,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 按渠道（alipay/wechat/epay/balance）生成支付参数；渠道开关与密钥来自系统配置表
+         * 
          * @summary 发起支付
          * @param {DtoCreatePaymentRequest} dtoCreatePaymentRequest 
          * @param {string} [authorization] 
@@ -27359,7 +27835,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * MD5 排序验签（排除 sign/sign_type）后返回文本 \"success\"，否则 \"fail: 原因\"
+         * 
          * @summary 易支付异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -27394,7 +27870,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 按订单查支付记录
-         * @param {string} orderId orderId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} orderId orderId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27444,7 +27920,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 验签 + 解密后按微信 v3 规范返回 {\"code\":\"SUCCESS\"}；失败返 500 + {\"code\":\"FAIL\"}
+         * 
          * @summary 微信支付异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -27683,7 +28159,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我的任务进度
-         * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} activityId activityId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27750,7 +28226,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 指定用户积分余额
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27767,9 +28243,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 指定用户积分流水
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27777,7 +28253,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async pointsControllerGetUserTransactions(userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
+        async pointsControllerGetUserTransactions(userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.pointsControllerGetUserTransactions(userId, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.pointsControllerGetUserTransactions']?.[localVarOperationServerIndex]?.url;
@@ -28043,6 +28519,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 复制角色
          * @param {string} id 源角色 ID
+         * @param {DtoCopyRoleRequest} dtoCopyRoleRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28050,8 +28527,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async roleControllerCopyRole(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RoleControllerCreate200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.roleControllerCopyRole(id, authorization, deviceId, deviceName, deviceType, options);
+        async roleControllerCopyRole(id: string, dtoCopyRoleRequest: DtoCopyRoleRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RoleControllerCreate200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.roleControllerCopyRole(id, dtoCopyRoleRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.roleControllerCopyRole']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28111,8 +28588,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 角色分页列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [name] 角色名过滤 example(管理员)
-         * @param {string} [isActive] 是否启用过滤（不传&#x3D;不过滤） example(true)
+         * @param {string} [name] 角色名过滤
+         * @param {boolean} [isActive] 是否启用过滤（不传&#x3D;不过滤）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28120,7 +28597,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async roleControllerFindWithPagination(page?: number, limit?: number, name?: string, isActive?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RoleControllerFindWithPagination200Response>> {
+        async roleControllerFindWithPagination(page?: number, limit?: number, name?: string, isActive?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RoleControllerFindWithPagination200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.roleControllerFindWithPagination(page, limit, name, isActive, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.roleControllerFindWithPagination']?.[localVarOperationServerIndex]?.url;
@@ -28231,6 +28708,10 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 热搜词
+         * @param {number} [days] 统计近 N 天（默认 7，上限 90）
+         * @param {number} [limit] 返回条数（默认 10，上限 50）
+         * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词（默认 1）
+         * @param {SearchControllerGetHotKeywordsSceneEnum} [scene] 检索场景（空 &#x3D; 全场景）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28238,8 +28719,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchControllerGetHotKeywords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerGetHotKeywords200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerGetHotKeywords(authorization, deviceId, deviceName, deviceType, options);
+        async searchControllerGetHotKeywords(days?: number, limit?: number, minResults?: number, scene?: SearchControllerGetHotKeywordsSceneEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerGetHotKeywords200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerGetHotKeywords(days, limit, minResults, scene, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.searchControllerGetHotKeywords']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28264,8 +28745,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 搜索文章
          * @param {string} [keyword] 关键字
-         * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-         * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+         * @param {string} [categoryId] 分类 ID
+         * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式（默认 relevance）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -28275,7 +28756,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchControllerSearchArticles(keyword?: string, categoryId?: string, sortBy?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchArticles200Response>> {
+        async searchControllerSearchArticles(keyword?: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchArticles200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSearchArticles(keyword, categoryId, sortBy, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.searchControllerSearchArticles']?.[localVarOperationServerIndex]?.url;
@@ -28284,9 +28765,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 搜索标签
-         * @param {string} [keyword] 标签名关键字 example(风景)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} [keyword] 标签名关键字
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+         * @param {SearchControllerSearchTagsSortByEnum} [sortBy] 排序字段（与 /tag 同口径）
+         * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28294,8 +28778,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchControllerSearchTags(keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchTags200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSearchTags(keyword, page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async searchControllerSearchTags(keyword?: string, name?: string, sortBy?: SearchControllerSearchTagsSortByEnum, sortOrder?: SearchControllerSearchTagsSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchTags200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSearchTags(keyword, name, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.searchControllerSearchTags']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28304,8 +28788,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 搜索用户
          * @param {string} [keyword] 用户名/昵称关键字 example(alice)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {number} [page] 页码 example(1)
+         * @param {number} [limit] 每页条数 example(10)
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28313,7 +28797,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchControllerSearchUsers(keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchUsers200Response>> {
+        async searchControllerSearchUsers(keyword?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchUsers200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSearchUsers(keyword, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.searchControllerSearchUsers']?.[localVarOperationServerIndex]?.url;
@@ -28326,11 +28810,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoSearchSyncRequest} [dtoSearchSyncRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchControllerSyncArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerClearArticles200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSyncArticles(authorization, deviceId, deviceName, deviceType, options);
+        async searchControllerSyncArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoSearchSyncRequest?: DtoSearchSyncRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerClearArticles200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSyncArticles(authorization, deviceId, deviceName, deviceType, dtoSearchSyncRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.searchControllerSyncArticles']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28389,12 +28874,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 标签列表
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
-         * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
-         * @param {string} [sortBy] 排序字段 example(article_count)
-         * @param {string} [sortOrder] 排序方向（默认 DESC）example(DESC)
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 标签名关键字（推荐）
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+         * @param {TagControllerFindAllSortByEnum} [sortBy] 排序字段：sort&#x3D;人工排序位(默认)、hot&#x3D;文章数最多(等价 articleCount)、latest&#x3D;最新、articleCount/followCount&#x3D;计数字段
+         * @param {TagControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28402,7 +28887,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async tagControllerFindAll(page?: string, limit?: string, keyword?: string, name?: string, sortBy?: string, sortOrder?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchTags200Response>> {
+        async tagControllerFindAll(page?: number, limit?: number, keyword?: string, name?: string, sortBy?: TagControllerFindAllSortByEnum, sortOrder?: TagControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchTags200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.tagControllerFindAll(page, limit, keyword, name, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.tagControllerFindAll']?.[localVarOperationServerIndex]?.url;
@@ -28445,11 +28930,11 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我关注的标签
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
-         * @param {string} [userId] 目标用户 ID（缺省看自己）example(64b59ed4-1a2b-4c3d-8e9f-0123456789ab)
-         * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [userId] 目标用户 ID（缺省看自己）
+         * @param {string} [keyword] 标签名关键字（推荐）
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28457,7 +28942,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async tagControllerGetFollowedTags(page?: string, limit?: string, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchTags200Response>> {
+        async tagControllerGetFollowedTags(page?: number, limit?: number, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchTags200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.tagControllerGetFollowedTags(page, limit, userId, keyword, name, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.tagControllerGetFollowedTags']?.[localVarOperationServerIndex]?.url;
@@ -28567,7 +29052,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 回填元数据
-         * @param {number} [limit] 单批处理条数，默认 100
+         * @param {number} [limit] 本批上限（默认 100）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28672,11 +29157,12 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoMigrationProcessRequest} [dtoMigrationProcessRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadControllerProcessUncompressedImages(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerProcessUncompressedImages200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerProcessUncompressedImages(authorization, deviceId, deviceName, deviceType, options);
+        async uploadControllerProcessUncompressedImages(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerProcessUncompressedImages200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerProcessUncompressedImages(authorization, deviceId, deviceName, deviceType, dtoMigrationProcessRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadControllerProcessUncompressedImages']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28700,7 +29186,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 上传头像（走图片审核）
+         * @summary 上传头像（走图片审核，固定 scene=avatar，不加水印）
+         * @param {File} file 头像文件本体
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28708,8 +29195,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadControllerUploadAvatar(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerUploadAvatar200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerUploadAvatar(authorization, deviceId, deviceName, deviceType, options);
+        async uploadControllerUploadAvatar(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerUploadAvatar200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerUploadAvatar(file, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadControllerUploadAvatar']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28717,15 +29204,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 上传文件
+         * @param {File} file 文件本体
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {UploadControllerUploadFileSceneEnum} [scene] 场景：article/avatar/comment
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadControllerUploadFile(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerUploadAvatar200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerUploadFile(authorization, deviceId, deviceName, deviceType, options);
+        async uploadControllerUploadFile(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: UploadControllerUploadFileSceneEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerUploadAvatar200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerUploadFile(file, authorization, deviceId, deviceName, deviceType, scene, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadControllerUploadFile']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28800,6 +29289,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 佣金试算
+         * @param {DtoCalculateCommissionRequest} dtoCalculateCommissionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28807,8 +29297,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerCalculateCommission(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerCalculateCommission200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerCalculateCommission(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerCalculateCommission(dtoCalculateCommissionRequest: DtoCalculateCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerCalculateCommission200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerCalculateCommission(dtoCalculateCommissionRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerCalculateCommission']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28832,6 +29322,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 修改密码
+         * @param {DtoChangePasswordRequest} dtoChangePasswordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28839,8 +29330,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerChangePassword(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerChangePassword(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerChangePassword(dtoChangePasswordRequest: DtoChangePasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerChangePassword(dtoChangePasswordRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerChangePassword']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28880,7 +29371,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 分页查询用户，支持 keyword（或 username）模糊搜索
+         * 
          * @summary 用户列表
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
@@ -28987,7 +29478,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 粉丝列表
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -29023,7 +29514,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 关注列表
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -29059,7 +29550,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 指定用户身份标识
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29256,6 +29747,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary GitHub 回调（SPA 模式换本站 token）
+         * @param {DtoGithubCallbackRequest} dtoGithubCallbackRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29263,8 +29755,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerGithubOAuthCallback(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGithubOAuthCallback(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerGithubOAuthCallback(dtoGithubCallbackRequest: DtoGithubCallbackRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGithubOAuthCallback(dtoGithubCallbackRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerGithubOAuthCallback']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29286,7 +29778,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 账号（用户名或邮箱）+ 密码登录；Device-Id 头用于多端会话管理
+         * 
          * @summary 用户登录
          * @param {DtoLoginRequest} dtoLoginRequest 
          * @param {string} [deviceId] 设备标识，缺省 default
@@ -29303,7 +29795,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 删除当前设备会话并把当前 token 加入黑名单
+         * 
          * @summary 退出登录
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -29319,7 +29811,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 用 refreshToken 换取新的 access token；需 Device-Id 头（服务端据此校验设备会话）
+         * 
          * @summary 刷新 access token
          * @param {string} deviceId 设备标识
          * @param {DtoRefreshTokenRequest} dtoRefreshTokenRequest 
@@ -29336,7 +29828,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
+         * 
          * @summary 用户注册
          * @param {DtoRegisterRequest} dtoRegisterRequest 
          * @param {string} [authorization] 
@@ -29372,6 +29864,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 申请注销账号
+         * @param {DtoRequestDeletionRequest} dtoRequestDeletionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29379,8 +29872,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerRequestAccountDeletion(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerRequestAccountDeletion200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRequestAccountDeletion(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerRequestAccountDeletion(dtoRequestDeletionRequest: DtoRequestDeletionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerRequestAccountDeletion200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRequestAccountDeletion(dtoRequestDeletionRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerRequestAccountDeletion']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29388,6 +29881,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 邮箱验证码重置密码
+         * @param {DtoResetPasswordRequest} dtoResetPasswordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29395,8 +29889,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerResetPassword(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerResetPassword(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerResetPassword(dtoResetPasswordRequest: DtoResetPasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerResetPassword(dtoResetPasswordRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerResetPassword']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29405,6 +29899,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 撤销认证
          * @param {string} id 申请 ID
+         * @param {DtoRevokeCertificationRequest} dtoRevokeCertificationRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29412,8 +29907,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerRevoke(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetMyCertification200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRevoke(id, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerRevoke(id: string, dtoRevokeCertificationRequest: DtoRevokeCertificationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetMyCertification200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRevoke(id, dtoRevokeCertificationRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerRevoke']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29421,6 +29916,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 发送邮箱验证码
+         * @param {DtoEmailCodeRequest} dtoEmailCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29428,8 +29924,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerSendVerificationCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerSendVerificationCode(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerSendVerificationCode(dtoEmailCodeRequest: DtoEmailCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerSendVerificationCode(dtoEmailCodeRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerSendVerificationCode']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29437,6 +29933,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 设置佣金配置
+         * @param {DtoSetCommissionRequest} dtoSetCommissionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29444,8 +29941,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerSetUserCommissionConfig(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerSetUserCommissionConfig(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerSetUserCommissionConfig(dtoSetCommissionRequest: DtoSetCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerSetUserCommissionConfig(dtoSetCommissionRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerSetUserCommissionConfig']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29553,7 +30050,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 昵称/头像/背景/简介等字段，请求体见 service.UpdateProfileInput
+         * 
          * @summary 更新当前用户资料
          * @param {DtoUpdateProfileRequest} dtoUpdateProfileRequest 
          * @param {string} [authorization] 
@@ -29589,6 +30086,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 钱包提现
+         * @param {DtoWithdrawRequest} dtoWithdrawRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29596,8 +30094,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerWithdrawWallet(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerWithdrawWallet200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerWithdrawWallet(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerWithdrawWallet(dtoWithdrawRequest: DtoWithdrawRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerWithdrawWallet200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerWithdrawWallet(dtoWithdrawRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerWithdrawWallet']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29605,6 +30103,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 绑定手机号
+         * @param {DtoBindPhoneRequest} dtoBindPhoneRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29612,8 +30111,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userProfileControllerBindPhone(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserProfileControllerBindPhone200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userProfileControllerBindPhone(authorization, deviceId, deviceName, deviceType, options);
+        async userProfileControllerBindPhone(dtoBindPhoneRequest: DtoBindPhoneRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserProfileControllerBindPhone200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userProfileControllerBindPhone(dtoBindPhoneRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userProfileControllerBindPhone']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29621,7 +30120,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 收藏项详情
-         * @param {string} productId productId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} productId productId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29656,6 +30155,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 发送绑定手机验证码
+         * @param {DtoBindPhoneCodeRequest} dtoBindPhoneCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29663,8 +30163,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userProfileControllerSendBindPhoneCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userProfileControllerSendBindPhoneCode(authorization, deviceId, deviceName, deviceType, options);
+        async userProfileControllerSendBindPhoneCode(dtoBindPhoneCodeRequest: DtoBindPhoneCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthControllerSendSmsCode200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userProfileControllerSendBindPhoneCode(dtoBindPhoneCodeRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userProfileControllerSendBindPhoneCode']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29858,6 +30358,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 批量删除浏览记录
+         * @param {DtoBatchDeleteBrowseRequest} dtoBatchDeleteBrowseRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29865,8 +30366,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerBatchDeleteBrowseHistory(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerBatchDeleteBrowseHistory200Response> {
-            return localVarFp.articleControllerBatchDeleteBrowseHistory(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        articleControllerBatchDeleteBrowseHistory(dtoBatchDeleteBrowseRequest: DtoBatchDeleteBrowseRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerBatchDeleteBrowseHistory200Response> {
+            return localVarFp.articleControllerBatchDeleteBrowseHistory(dtoBatchDeleteBrowseRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -29910,7 +30411,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.articleControllerClearBrowseHistory(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 提交文章（图片/混合/视频），入内容审核流程
+         * 
          * @summary 创建文章
          * @param {DtoCreateArticleRequest} dtoCreateArticleRequest 
          * @param {string} [authorization] 
@@ -29926,7 +30427,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 删除浏览记录
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29945,11 +30446,12 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleDislikeRequest} [dtoArticleDislikeRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerDislikeArticle(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetDislikeStatus200Response> {
-            return localVarFp.articleControllerDislikeArticle(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        articleControllerDislikeArticle(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleDislikeRequest?: DtoArticleDislikeRequest, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetDislikeStatus200Response> {
+            return localVarFp.articleControllerDislikeArticle(id, authorization, deviceId, deviceName, deviceType, dtoArticleDislikeRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -29966,7 +30468,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.articleControllerFavoriteArticle(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 分页浏览文章，支持标题/分类/标签/类型/状态筛选；携带 token 时返回当前用户互动状态
+         * 
          * @summary 文章列表
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
@@ -29974,7 +30476,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {string} [categoryId] 分类 ID
          * @param {string} [tagId] 标签 ID
          * @param {string} [type] image/mixed/video，默认 all
-         * @param {string} [sort] 排序方式（缺省按 type 的默认排序）example(latest)
+         * @param {ArticleControllerFindAllSortEnum} [sort] 排序方式（缺省按 type 的默认排序）
          * @param {string} [status] 状态筛选，逗号分隔
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -29983,13 +30485,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerFindAll(page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: string, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerFindAll200Response> {
+        articleControllerFindAll(page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: ArticleControllerFindAllSortEnum, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerFindAll200Response> {
             return localVarFp.articleControllerFindAll(page, limit, title, categoryId, tagId, type, sort, status, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 作者主页文章
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -30033,7 +30535,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 单条浏览记录
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30106,6 +30608,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @summary 我收藏的文章
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [userId] 查看指定用户的收藏（缺省看自己）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30113,12 +30616,14 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetFavoritedArticles(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerFindAll200Response> {
-            return localVarFp.articleControllerGetFavoritedArticles(page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        articleControllerGetFavoritedArticles(page?: number, limit?: number, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerFindAll200Response> {
+            return localVarFp.articleControllerGetFavoritedArticles(page, limit, userId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 热搜词
+         * @param {number} [limit] 返回条数，默认 10，上限 50
+         * @param {string} [keyword] 在聚合结果内按关键词过滤（子串、不区分大小写；只过滤，不扩大统计面）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30126,8 +30631,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetHotSearches(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetHotSearches200Response> {
-            return localVarFp.articleControllerGetHotSearches(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        articleControllerGetHotSearches(limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetHotSearches200Response> {
+            return localVarFp.articleControllerGetHotSearches(limit, keyword, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30188,6 +30693,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 最近浏览
+         * @param {number} [limit] 返回条数，默认 10
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30195,15 +30701,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetRecentBrowsedArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetRecentBrowsedArticles200Response> {
-            return localVarFp.articleControllerGetRecentBrowsedArticles(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        articleControllerGetRecentBrowsedArticles(limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetRecentBrowsedArticles200Response> {
+            return localVarFp.articleControllerGetRecentBrowsedArticles(limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 浏览历史
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [order] 排序方向（默认 newest）example(newest)
+         * @param {ArticleControllerGetUserBrowseHistoryOrderEnum} [order] 排序方向（默认 newest）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30211,7 +30717,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerGetUserBrowseHistory(page?: number, limit?: number, order?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetUserBrowseHistory200Response> {
+        articleControllerGetUserBrowseHistory(page?: number, limit?: number, order?: ArticleControllerGetUserBrowseHistoryOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerGetUserBrowseHistory200Response> {
             return localVarFp.articleControllerGetUserBrowseHistory(page, limit, order, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -30222,11 +30728,12 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleReactionRequest} [dtoArticleReactionRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerLike(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerLike200Response> {
-            return localVarFp.articleControllerLike(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        articleControllerLike(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleReactionRequest?: DtoArticleReactionRequest, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerLike200Response> {
+            return localVarFp.articleControllerLike(id, authorization, deviceId, deviceName, deviceType, dtoArticleReactionRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30247,9 +30754,9 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @summary 文章搜索（ES 优先，ES 不可用时回落 DB）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [keyword] 搜索关键字 example(风景)
-         * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-         * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+         * @param {string} [keyword] 搜索关键字
+         * @param {string} [categoryId] 分类 ID
+         * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式（默认 relevance）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30257,7 +30764,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerSearch(page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerFindAll200Response> {
+        articleControllerSearch(page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: ArticleControllerSearchSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerFindAll200Response> {
             return localVarFp.articleControllerSearch(page, limit, keyword, categoryId, sortBy, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -30298,11 +30805,12 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoArticleShareRequest} [dtoArticleShareRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerShare(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerShare200Response> {
-            return localVarFp.articleControllerShare(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        articleControllerShare(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleShareRequest?: DtoArticleShareRequest, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerShare200Response> {
+            return localVarFp.articleControllerShare(id, authorization, deviceId, deviceName, deviceType, dtoArticleShareRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30364,6 +30872,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 发送短信验证码
+         * @param {DtoSmsCodeRequest} dtoSmsCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30371,12 +30880,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authControllerSendSmsCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
-            return localVarFp.authControllerSendSmsCode(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        authControllerSendSmsCode(dtoSmsCodeRequest: DtoSmsCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
+            return localVarFp.authControllerSendSmsCode(dtoSmsCodeRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 手机验证码登录
+         * @param {DtoSmsLoginRequest} dtoSmsLoginRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30384,8 +30894,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authControllerSmsLogin(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebCallback200Response> {
-            return localVarFp.authControllerSmsLogin(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        authControllerSmsLogin(dtoSmsLoginRequest: DtoSmsLoginRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebCallback200Response> {
+            return localVarFp.authControllerSmsLogin(dtoSmsLoginRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30543,8 +31053,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 添加文章到合集
-         * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id 合集 ID
+         * @param {string} articleId 文章 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30558,7 +31068,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 文章合集信息
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30572,7 +31082,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 文章所在合集检查
-         * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} articleId articleId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30602,10 +31112,11 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @summary 合集列表
          * @param {string} [userId] 按作者过滤
          * @param {string} [keyword] 按名称搜索
-         * @param {string} [sortBy] 排序字段
-         * @param {string} [sortOrder] 排序方向 ASC / DESC（默认 DESC）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {CollectionControllerFindAllSortEnum} [sort] 排序字段（与 sort_by 同义，交接单里客户端传的是 sort）
+         * @param {CollectionControllerFindAllSortByEnum} [sortBy] 排序字段（优先于 sort）：sort&#x3D;人工排序位(默认)、latest&#x3D;最新、itemCount&#x3D;文章数、views&#x3D;浏览数
+         * @param {CollectionControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30613,8 +31124,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        collectionControllerFindAll(userId?: string, keyword?: string, sortBy?: string, sortOrder?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CollectionControllerFindAll200Response> {
-            return localVarFp.collectionControllerFindAll(userId, keyword, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        collectionControllerFindAll(userId?: string, keyword?: string, sort?: CollectionControllerFindAllSortEnum, sortBy?: CollectionControllerFindAllSortByEnum, sortOrder?: CollectionControllerFindAllSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CollectionControllerFindAll200Response> {
+            return localVarFp.collectionControllerFindAll(userId, keyword, sort, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30663,8 +31174,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 从合集移除文章
-         * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id 合集 ID
+         * @param {string} articleId 文章 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30706,7 +31217,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.collectionControllerUpdate(id, dtoUpdateCollectionRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 对文章发表评论，入 text-audit 队列异步审核
+         * 
          * @summary 创建评论
          * @param {DtoCreateCommentRequest} dtoCreateCommentRequest 
          * @param {string} [authorization] 
@@ -30725,8 +31236,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {string} id 文章 ID
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-         * @param {string} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
+         * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+         * @param {CommentControllerFindAllSortByEnum} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30734,7 +31245,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerFindAll(id: string, page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerFindAllComments200Response> {
+        commentControllerFindAll(id: string, page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerFindAllComments200Response> {
             return localVarFp.commentControllerFindAll(id, page, limit, onlyAuthor, sortBy, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -30742,8 +31253,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @summary 全部评论（管理端）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-         * @param {string} [sortBy] 排序方式（置顶恒在最前）
+         * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+         * @param {CommentControllerFindAllCommentsSortByEnum} [sortBy] 排序方式（置顶恒在最前）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30751,15 +31262,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerFindAllComments(page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerFindAllComments200Response> {
+        commentControllerFindAllComments(page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllCommentsSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerFindAllComments200Response> {
             return localVarFp.commentControllerFindAllComments(page, limit, onlyAuthor, sortBy, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 评论详情
          * @param {string} id id
-         * @param {string} [page] 回复页码 example(1)
-         * @param {string} [limit] 回复每页条数 example(10)
+         * @param {number} [page] 回复页码
+         * @param {number} [limit] 回复每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30767,7 +31278,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerFindOne(id: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerCreate200Response> {
+        commentControllerFindOne(id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerCreate200Response> {
             return localVarFp.commentControllerFindOne(id, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -30787,9 +31298,9 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 用户评论列表
-         * @param {string} userId 
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} userId 路径参数（handler 缺 @Param 注解，由转换器补齐）
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30797,7 +31308,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        commentControllerGetUserComments(userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerFindAllComments200Response> {
+        commentControllerGetUserComments(userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<CommentControllerFindAllComments200Response> {
             return localVarFp.commentControllerGetUserComments(userId, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -30861,6 +31372,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 批量导入敏感词
+         * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30868,12 +31380,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerBatchCreateSensitiveWords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response> {
-            return localVarFp.configControllerBatchCreateSensitiveWords(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        configControllerBatchCreateSensitiveWords(dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response> {
+            return localVarFp.configControllerBatchCreateSensitiveWords(dtoSensitiveWordBatchRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 批量删除敏感词
+         * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30881,8 +31394,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerBatchRemoveSensitiveWords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response> {
-            return localVarFp.configControllerBatchRemoveSensitiveWords(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        configControllerBatchRemoveSensitiveWords(dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerBatchCreateSensitiveWords200Response> {
+            return localVarFp.configControllerBatchRemoveSensitiveWords(dtoSensitiveWordBatchRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30914,6 +31427,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 新增敏感词
+         * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30921,8 +31435,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerCreateSensitiveWord(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerCreateSensitiveWord200Response> {
-            return localVarFp.configControllerCreateSensitiveWord(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        configControllerCreateSensitiveWord(dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerCreateSensitiveWord200Response> {
+            return localVarFp.configControllerCreateSensitiveWord(dtoSensitiveWordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31035,6 +31549,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 删除敏感词
+         * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31042,8 +31557,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerRemoveSensitiveWord(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerCreateSensitiveWord200Response> {
-            return localVarFp.configControllerRemoveSensitiveWord(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        configControllerRemoveSensitiveWord(dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerCreateSensitiveWord200Response> {
+            return localVarFp.configControllerRemoveSensitiveWord(dtoSensitiveWordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31063,6 +31578,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 批量更新配置
+         * @param {Array<DtoConfigRequest>} dtoConfigRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31070,8 +31586,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        configControllerUpdateAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerUpdateAll200Response> {
-            return localVarFp.configControllerUpdateAll(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        configControllerUpdateAll(dtoConfigRequest: Array<DtoConfigRequest>, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<ConfigControllerUpdateAll200Response> {
+            return localVarFp.configControllerUpdateAll(dtoConfigRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31175,7 +31691,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 领取活动奖励
-         * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} activityId activityId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31216,6 +31732,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 创建装饰品限时活动
+         * @param {DtoDecorationActivityInputRequest} dtoDecorationActivityInputRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31223,8 +31740,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerCreateActivity(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerCreateActivity200Response> {
-            return localVarFp.decorationControllerCreateActivity(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        decorationControllerCreateActivity(dtoDecorationActivityInputRequest: DtoDecorationActivityInputRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerCreateActivity200Response> {
+            return localVarFp.decorationControllerCreateActivity(dtoDecorationActivityInputRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31337,7 +31854,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 指定用户装饰品
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31351,6 +31868,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 赠送装饰品
+         * @param {DtoGiftDecorationRequest} dtoGiftDecorationRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31358,8 +31876,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerGift(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerClaimActivityReward200Response> {
-            return localVarFp.decorationControllerGift(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        decorationControllerGift(dtoGiftDecorationRequest: DtoGiftDecorationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerClaimActivityReward200Response> {
+            return localVarFp.decorationControllerGift(dtoGiftDecorationRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31406,7 +31924,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 卸下装饰品
-         * @param {string} decorationId decorationId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} decorationId decorationId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31450,7 +31968,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 佩戴装饰品
-         * @param {string} decorationId 装饰品 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} decorationId 装饰品 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31628,6 +32146,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 上传表情（走图片审核队列）
+         * @param {File} file 表情图片（png/jpeg/gif/webp/svg，≤5MB）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31635,8 +32154,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emojiControllerUpload(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<EmojiControllerCreate200Response> {
-            return localVarFp.emojiControllerUpload(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        emojiControllerUpload(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<EmojiControllerCreate200Response> {
+            return localVarFp.emojiControllerUpload(file, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31711,8 +32230,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 从表情包移除表情
-         * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id id
+         * @param {string} emojiId emojiId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31741,8 +32260,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 更新包内表情
-         * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} id id
+         * @param {string} emojiId emojiId
          * @param {DtoEmojiPackUpdateEmojiRequest} dtoEmojiPackUpdateEmojiRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -31757,6 +32276,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 生成邀请码
+         * @param {DtoCreateInviteRequest} dtoCreateInviteRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31764,8 +32284,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        inviteControllerCreateInvite(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<InviteControllerCreateInvite200Response> {
-            return localVarFp.inviteControllerCreateInvite(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        inviteControllerCreateInvite(dtoCreateInviteRequest: DtoCreateInviteRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<InviteControllerCreateInvite200Response> {
+            return localVarFp.inviteControllerCreateInvite(dtoCreateInviteRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31837,6 +32357,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 批量操作（已读/删除）
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31844,13 +32365,14 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerBatchOperation(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerCreate200Response> {
-            return localVarFp.messageControllerBatchOperation(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        messageControllerBatchOperation(dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerCreate200Response> {
+            return localVarFp.messageControllerBatchOperation(dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 拉黑用户
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {DtoBlockUserRequest} dtoBlockUserRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31858,11 +32380,11 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerBlockPrivateUser(userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerBlockPrivateUser200Response> {
-            return localVarFp.messageControllerBlockPrivateUser(userId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        messageControllerBlockPrivateUser(userId: string, dtoBlockUserRequest: DtoBlockUserRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerBlockPrivateUser200Response> {
+            return localVarFp.messageControllerBlockPrivateUser(userId, dtoBlockUserRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 创建全员/部分/个人通知；管理员（message:manage）可指定接收范围
+         * 
          * @summary 创建站内消息
          * @param {DtoCreateMessageRequest} dtoCreateMessageRequest 
          * @param {string} [authorization] 
@@ -31880,9 +32402,9 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @summary 我的消息列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [type] 消息类型，缺省&#x3D;全部
-         * @param {string} [isRead] 是否已读，缺省&#x3D;不筛选 example(false)
-         * @param {string} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选 example(false)
+         * @param {MessageControllerFindAllTypeEnum} [type] 消息类型，缺省&#x3D;全部
+         * @param {boolean} [isRead] 是否已读，缺省&#x3D;不筛选
+         * @param {boolean} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31890,7 +32412,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerFindAll(page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerFindAll200Response> {
+        messageControllerFindAll(page?: number, limit?: number, type?: MessageControllerFindAllTypeEnum, isRead?: boolean, isBroadcast?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerFindAll200Response> {
             return localVarFp.messageControllerFindAll(page, limit, type, isRead, isBroadcast, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -31923,9 +32445,9 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 私信历史
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [cursor] 游标（上一页最后一条的 cursor） example(eyJpZCI6IjlmMWQyZTM0In0)
-         * @param {string} [limit] 每页条数，默认 20 example(20)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {string} [cursor] 游标（上一页最后一条的 cursor）
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31933,7 +32455,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerGetPrivateConversation(userId: string, cursor?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerGetPrivateConversation200Response> {
+        messageControllerGetPrivateConversation(userId: string, cursor?: string, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerGetPrivateConversation200Response> {
             return localVarFp.messageControllerGetPrivateConversation(userId, cursor, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -31967,7 +32489,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 全部已读
-         * @param {string} [type] 只标记该类型的消息，缺省&#x3D;全部类型
+         * @param {MessageControllerMarkAllAsReadTypeEnum} [type] 只标记该类型的消息，缺省&#x3D;全部类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31976,13 +32498,14 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkAllAsRead(type?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerCreate200Response> {
+        messageControllerMarkAllAsRead(type?: MessageControllerMarkAllAsReadTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerCreate200Response> {
             return localVarFp.messageControllerMarkAllAsRead(type, authorization, deviceId, deviceName, deviceType, dtoMarkAllReadRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 单条已读
          * @param {string} id id
+         * @param {DtoMarkAllReadRequest} dtoMarkAllReadRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -31990,13 +32513,14 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkAsRead(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
-            return localVarFp.messageControllerMarkAsRead(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        messageControllerMarkAsRead(id: string, dtoMarkAllReadRequest: DtoMarkAllReadRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
+            return localVarFp.messageControllerMarkAsRead(id, dtoMarkAllReadRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 整会话已读
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32004,12 +32528,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkPrivateConversationRead(userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerMarkPrivateConversationRead200Response> {
-            return localVarFp.messageControllerMarkPrivateConversationRead(userId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        messageControllerMarkPrivateConversationRead(userId: string, dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerMarkPrivateConversationRead200Response> {
+            return localVarFp.messageControllerMarkPrivateConversationRead(userId, dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 批量私信已读
+         * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32017,13 +32542,14 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerMarkPrivateMessagesRead(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerMarkPrivateMessagesRead200Response> {
-            return localVarFp.messageControllerMarkPrivateMessagesRead(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        messageControllerMarkPrivateMessagesRead(dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerMarkPrivateMessagesRead200Response> {
+            return localVarFp.messageControllerMarkPrivateMessagesRead(dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 撤回私信
          * @param {string} id id
+         * @param {DtoRecallPrivateRequest} dtoRecallPrivateRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32031,8 +32557,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerRecallPrivateMessage(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerRecallPrivateMessage200Response> {
-            return localVarFp.messageControllerRecallPrivateMessage(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        messageControllerRecallPrivateMessage(id: string, dtoRecallPrivateRequest: DtoRecallPrivateRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerRecallPrivateMessage200Response> {
+            return localVarFp.messageControllerRecallPrivateMessage(id, dtoRecallPrivateRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32053,12 +32579,12 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @summary 消息高级查询
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [type] 消息类型
-         * @param {string} [isRead] 是否已读
-         * @param {string} [isBroadcast] 是否全员广播
-         * @param {string} [keyword] 关键词（匹配正文/标题） example(活动)
-         * @param {string} [senderId] 发送者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [receiverId] 接收者用户 ID example(1a2b3c4d-5678-4abc-9def-0123456789ab)
+         * @param {MessageControllerSearchTypeEnum} [type] 消息类型
+         * @param {boolean} [isRead] 是否已读
+         * @param {boolean} [isBroadcast] 是否全员广播
+         * @param {string} [keyword] 关键词（匹配正文/标题）
+         * @param {string} [senderId] 发送者用户 ID
+         * @param {string} [receiverId] 接收者用户 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32066,13 +32592,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        messageControllerSearch(page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerFindAll200Response> {
+        messageControllerSearch(page?: number, limit?: number, type?: MessageControllerSearchTypeEnum, isRead?: boolean, isBroadcast?: boolean, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<MessageControllerFindAll200Response> {
             return localVarFp.messageControllerSearch(page, limit, type, isRead, isBroadcast, keyword, senderId, receiverId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 发送私信
-         * @param {string} userId 接收者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 接收者用户 ID
          * @param {DtoSendPrivateRequest} dtoSendPrivateRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -32087,7 +32613,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 取消拉黑
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32159,6 +32685,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * 
          * @summary 取消订单
          * @param {string} id id
+         * @param {DtoOrderRefundRequest} dtoOrderRefundRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32166,8 +32693,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        orderControllerCancelOrder(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<OrderControllerFindByOrderNo200Response> {
-            return localVarFp.orderControllerCancelOrder(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        orderControllerCancelOrder(id: string, dtoOrderRefundRequest: DtoOrderRefundRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<OrderControllerFindByOrderNo200Response> {
+            return localVarFp.orderControllerCancelOrder(id, dtoOrderRefundRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32200,7 +32727,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 按订单号查询
-         * @param {string} orderNo orderNo example(PA20261127000001)
+         * @param {string} orderNo orderNo
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32289,7 +32816,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.orderControllerGetWalletBalance(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 余额支付原路退余额；第三方支付提交原路退款申请（均落 payment 记录）
+         * 
          * @summary 申请退款
          * @param {string} id 订单 ID
          * @param {string} [authorization] 
@@ -32304,7 +32831,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.orderControllerRequestRefund(id, authorization, deviceId, deviceName, deviceType, dtoOrderRefundRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * 验签通过并完成订单状态机后返回文本 \"success\"，否则返回 \"failure: 原因\"
+         * 
          * @summary 支付宝异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -32317,7 +32844,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.paymentControllerAlipayNotify(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 按渠道（alipay/wechat/epay/balance）生成支付参数；渠道开关与密钥来自系统配置表
+         * 
          * @summary 发起支付
          * @param {DtoCreatePaymentRequest} dtoCreatePaymentRequest 
          * @param {string} [authorization] 
@@ -32331,7 +32858,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.paymentControllerCreatePayment(dtoCreatePaymentRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * MD5 排序验签（排除 sign/sign_type）后返回文本 \"success\"，否则 \"fail: 原因\"
+         * 
          * @summary 易支付异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -32360,7 +32887,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 按订单查支付记录
-         * @param {string} orderId orderId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} orderId orderId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32401,7 +32928,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.paymentControllerFindUserPayments(page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 验签 + 解密后按微信 v3 规范返回 {\"code\":\"SUCCESS\"}；失败返 500 + {\"code\":\"FAIL\"}
+         * 
          * @summary 微信支付异步回调
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -32598,7 +33125,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 我的任务进度
-         * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} activityId activityId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32653,7 +33180,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 指定用户积分余额
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32667,9 +33194,9 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 指定用户积分流水
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32677,7 +33204,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pointsControllerGetUserTransactions(userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<PointsControllerGetTransactions200Response> {
+        pointsControllerGetUserTransactions(userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<PointsControllerGetTransactions200Response> {
             return localVarFp.pointsControllerGetUserTransactions(userId, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -32895,6 +33422,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * 
          * @summary 复制角色
          * @param {string} id 源角色 ID
+         * @param {DtoCopyRoleRequest} dtoCopyRoleRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32902,8 +33430,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        roleControllerCopyRole(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<RoleControllerCreate200Response> {
-            return localVarFp.roleControllerCopyRole(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        roleControllerCopyRole(id: string, dtoCopyRoleRequest: DtoCopyRoleRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<RoleControllerCreate200Response> {
+            return localVarFp.roleControllerCopyRole(id, dtoCopyRoleRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32951,8 +33479,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @summary 角色分页列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
-         * @param {string} [name] 角色名过滤 example(管理员)
-         * @param {string} [isActive] 是否启用过滤（不传&#x3D;不过滤） example(true)
+         * @param {string} [name] 角色名过滤
+         * @param {boolean} [isActive] 是否启用过滤（不传&#x3D;不过滤）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -32960,7 +33488,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        roleControllerFindWithPagination(page?: number, limit?: number, name?: string, isActive?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<RoleControllerFindWithPagination200Response> {
+        roleControllerFindWithPagination(page?: number, limit?: number, name?: string, isActive?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<RoleControllerFindWithPagination200Response> {
             return localVarFp.roleControllerFindWithPagination(page, limit, name, isActive, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -33050,6 +33578,10 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 热搜词
+         * @param {number} [days] 统计近 N 天（默认 7，上限 90）
+         * @param {number} [limit] 返回条数（默认 10，上限 50）
+         * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词（默认 1）
+         * @param {SearchControllerGetHotKeywordsSceneEnum} [scene] 检索场景（空 &#x3D; 全场景）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33057,8 +33589,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerGetHotKeywords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerGetHotKeywords200Response> {
-            return localVarFp.searchControllerGetHotKeywords(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        searchControllerGetHotKeywords(days?: number, limit?: number, minResults?: number, scene?: SearchControllerGetHotKeywordsSceneEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerGetHotKeywords200Response> {
+            return localVarFp.searchControllerGetHotKeywords(days, limit, minResults, scene, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33077,8 +33609,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * 
          * @summary 搜索文章
          * @param {string} [keyword] 关键字
-         * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-         * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+         * @param {string} [categoryId] 分类 ID
+         * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式（默认 relevance）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -33088,15 +33620,18 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchArticles(keyword?: string, categoryId?: string, sortBy?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchArticles200Response> {
+        searchControllerSearchArticles(keyword?: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchArticles200Response> {
             return localVarFp.searchControllerSearchArticles(keyword, categoryId, sortBy, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 搜索标签
-         * @param {string} [keyword] 标签名关键字 example(风景)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {string} [keyword] 标签名关键字
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+         * @param {SearchControllerSearchTagsSortByEnum} [sortBy] 排序字段（与 /tag 同口径）
+         * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33104,15 +33639,15 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchTags(keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchTags200Response> {
-            return localVarFp.searchControllerSearchTags(keyword, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        searchControllerSearchTags(keyword?: string, name?: string, sortBy?: SearchControllerSearchTagsSortByEnum, sortOrder?: SearchControllerSearchTagsSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchTags200Response> {
+            return localVarFp.searchControllerSearchTags(keyword, name, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 搜索用户
          * @param {string} [keyword] 用户名/昵称关键字 example(alice)
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
+         * @param {number} [page] 页码 example(1)
+         * @param {number} [limit] 每页条数 example(10)
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33120,7 +33655,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchUsers(keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchUsers200Response> {
+        searchControllerSearchUsers(keyword?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchUsers200Response> {
             return localVarFp.searchControllerSearchUsers(keyword, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -33130,11 +33665,12 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoSearchSyncRequest} [dtoSearchSyncRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSyncArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerClearArticles200Response> {
-            return localVarFp.searchControllerSyncArticles(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        searchControllerSyncArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoSearchSyncRequest?: DtoSearchSyncRequest, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerClearArticles200Response> {
+            return localVarFp.searchControllerSyncArticles(authorization, deviceId, deviceName, deviceType, dtoSearchSyncRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33181,12 +33717,12 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 标签列表
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
-         * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
-         * @param {string} [sortBy] 排序字段 example(article_count)
-         * @param {string} [sortOrder] 排序方向（默认 DESC）example(DESC)
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 标签名关键字（推荐）
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+         * @param {TagControllerFindAllSortByEnum} [sortBy] 排序字段：sort&#x3D;人工排序位(默认)、hot&#x3D;文章数最多(等价 articleCount)、latest&#x3D;最新、articleCount/followCount&#x3D;计数字段
+         * @param {TagControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33194,7 +33730,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        tagControllerFindAll(page?: string, limit?: string, keyword?: string, name?: string, sortBy?: string, sortOrder?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchTags200Response> {
+        tagControllerFindAll(page?: number, limit?: number, keyword?: string, name?: string, sortBy?: TagControllerFindAllSortByEnum, sortOrder?: TagControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchTags200Response> {
             return localVarFp.tagControllerFindAll(page, limit, keyword, name, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -33228,11 +33764,11 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 我关注的标签
-         * @param {string} [page] 页码 example(1)
-         * @param {string} [limit] 每页条数 example(10)
-         * @param {string} [userId] 目标用户 ID（缺省看自己）example(64b59ed4-1a2b-4c3d-8e9f-0123456789ab)
-         * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [userId] 目标用户 ID（缺省看自己）
+         * @param {string} [keyword] 标签名关键字（推荐）
+         * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33240,7 +33776,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        tagControllerGetFollowedTags(page?: string, limit?: string, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchTags200Response> {
+        tagControllerGetFollowedTags(page?: number, limit?: number, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchTags200Response> {
             return localVarFp.tagControllerGetFollowedTags(page, limit, userId, keyword, name, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -33329,7 +33865,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 回填元数据
-         * @param {number} [limit] 单批处理条数，默认 100
+         * @param {number} [limit] 本批上限（默认 100）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33416,11 +33952,12 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {DtoMigrationProcessRequest} [dtoMigrationProcessRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerProcessUncompressedImages(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerProcessUncompressedImages200Response> {
-            return localVarFp.uploadControllerProcessUncompressedImages(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        uploadControllerProcessUncompressedImages(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerProcessUncompressedImages200Response> {
+            return localVarFp.uploadControllerProcessUncompressedImages(authorization, deviceId, deviceName, deviceType, dtoMigrationProcessRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33438,7 +33975,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
-         * @summary 上传头像（走图片审核）
+         * @summary 上传头像（走图片审核，固定 scene=avatar，不加水印）
+         * @param {File} file 头像文件本体
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33446,21 +33984,23 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerUploadAvatar(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerUploadAvatar200Response> {
-            return localVarFp.uploadControllerUploadAvatar(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        uploadControllerUploadAvatar(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerUploadAvatar200Response> {
+            return localVarFp.uploadControllerUploadAvatar(file, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 上传文件
+         * @param {File} file 文件本体
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
+         * @param {UploadControllerUploadFileSceneEnum} [scene] 场景：article/avatar/comment
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerUploadFile(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerUploadAvatar200Response> {
-            return localVarFp.uploadControllerUploadFile(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        uploadControllerUploadFile(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: UploadControllerUploadFileSceneEnum, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerUploadAvatar200Response> {
+            return localVarFp.uploadControllerUploadFile(file, authorization, deviceId, deviceName, deviceType, scene, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33520,6 +34060,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 佣金试算
+         * @param {DtoCalculateCommissionRequest} dtoCalculateCommissionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33527,8 +34068,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerCalculateCommission(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerCalculateCommission200Response> {
-            return localVarFp.userControllerCalculateCommission(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerCalculateCommission(dtoCalculateCommissionRequest: DtoCalculateCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerCalculateCommission200Response> {
+            return localVarFp.userControllerCalculateCommission(dtoCalculateCommissionRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33546,6 +34087,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 修改密码
+         * @param {DtoChangePasswordRequest} dtoChangePasswordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33553,8 +34095,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerChangePassword(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
-            return localVarFp.userControllerChangePassword(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerChangePassword(dtoChangePasswordRequest: DtoChangePasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
+            return localVarFp.userControllerChangePassword(dtoChangePasswordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33585,7 +34127,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.userControllerCreate(dtoCreateUserRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 分页查询用户，支持 keyword（或 username）模糊搜索
+         * 
          * @summary 用户列表
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
@@ -33674,7 +34216,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 粉丝列表
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -33704,7 +34246,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 关注列表
-         * @param {string} id 
+         * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
@@ -33734,7 +34276,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 指定用户身份标识
-         * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33895,6 +34437,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary GitHub 回调（SPA 模式换本站 token）
+         * @param {DtoGithubCallbackRequest} dtoGithubCallbackRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33902,8 +34445,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGithubOAuthCallback(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebCallback200Response> {
-            return localVarFp.userControllerGithubOAuthCallback(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerGithubOAuthCallback(dtoGithubCallbackRequest: DtoGithubCallbackRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebCallback200Response> {
+            return localVarFp.userControllerGithubOAuthCallback(dtoGithubCallbackRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33919,7 +34462,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.userControllerGithubOAuthRedirectCallback(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 账号（用户名或邮箱）+ 密码登录；Device-Id 头用于多端会话管理
+         * 
          * @summary 用户登录
          * @param {DtoLoginRequest} dtoLoginRequest 
          * @param {string} [deviceId] 设备标识，缺省 default
@@ -33933,7 +34476,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.userControllerLogin(dtoLoginRequest, deviceId, authorization, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 删除当前设备会话并把当前 token 加入黑名单
+         * 
          * @summary 退出登录
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -33946,7 +34489,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.userControllerLogout(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 用 refreshToken 换取新的 access token；需 Device-Id 头（服务端据此校验设备会话）
+         * 
          * @summary 刷新 access token
          * @param {string} deviceId 设备标识
          * @param {DtoRefreshTokenRequest} dtoRefreshTokenRequest 
@@ -33960,7 +34503,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.userControllerRefreshToken(deviceId, dtoRefreshTokenRequest, authorization, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
+         * 
          * @summary 用户注册
          * @param {DtoRegisterRequest} dtoRegisterRequest 
          * @param {string} [authorization] 
@@ -33990,6 +34533,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 申请注销账号
+         * @param {DtoRequestDeletionRequest} dtoRequestDeletionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -33997,12 +34541,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerRequestAccountDeletion(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerRequestAccountDeletion200Response> {
-            return localVarFp.userControllerRequestAccountDeletion(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerRequestAccountDeletion(dtoRequestDeletionRequest: DtoRequestDeletionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerRequestAccountDeletion200Response> {
+            return localVarFp.userControllerRequestAccountDeletion(dtoRequestDeletionRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 邮箱验证码重置密码
+         * @param {DtoResetPasswordRequest} dtoResetPasswordRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34010,13 +34555,14 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerResetPassword(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
-            return localVarFp.userControllerResetPassword(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerResetPassword(dtoResetPasswordRequest: DtoResetPasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
+            return localVarFp.userControllerResetPassword(dtoResetPasswordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 撤销认证
          * @param {string} id 申请 ID
+         * @param {DtoRevokeCertificationRequest} dtoRevokeCertificationRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34024,12 +34570,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerRevoke(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetMyCertification200Response> {
-            return localVarFp.userControllerRevoke(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerRevoke(id: string, dtoRevokeCertificationRequest: DtoRevokeCertificationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetMyCertification200Response> {
+            return localVarFp.userControllerRevoke(id, dtoRevokeCertificationRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 发送邮箱验证码
+         * @param {DtoEmailCodeRequest} dtoEmailCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34037,12 +34584,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerSendVerificationCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
-            return localVarFp.userControllerSendVerificationCode(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerSendVerificationCode(dtoEmailCodeRequest: DtoEmailCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
+            return localVarFp.userControllerSendVerificationCode(dtoEmailCodeRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 设置佣金配置
+         * @param {DtoSetCommissionRequest} dtoSetCommissionRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34050,8 +34598,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerSetUserCommissionConfig(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
-            return localVarFp.userControllerSetUserCommissionConfig(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerSetUserCommissionConfig(dtoSetCommissionRequest: DtoSetCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
+            return localVarFp.userControllerSetUserCommissionConfig(dtoSetCommissionRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -34138,7 +34686,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.userControllerUpdateNotificationSettings(dtoUpdateNotificationRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 昵称/头像/背景/简介等字段，请求体见 service.UpdateProfileInput
+         * 
          * @summary 更新当前用户资料
          * @param {DtoUpdateProfileRequest} dtoUpdateProfileRequest 
          * @param {string} [authorization] 
@@ -34168,6 +34716,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 钱包提现
+         * @param {DtoWithdrawRequest} dtoWithdrawRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34175,12 +34724,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerWithdrawWallet(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerWithdrawWallet200Response> {
-            return localVarFp.userControllerWithdrawWallet(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userControllerWithdrawWallet(dtoWithdrawRequest: DtoWithdrawRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerWithdrawWallet200Response> {
+            return localVarFp.userControllerWithdrawWallet(dtoWithdrawRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 绑定手机号
+         * @param {DtoBindPhoneRequest} dtoBindPhoneRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34188,13 +34738,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userProfileControllerBindPhone(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserProfileControllerBindPhone200Response> {
-            return localVarFp.userProfileControllerBindPhone(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userProfileControllerBindPhone(dtoBindPhoneRequest: DtoBindPhoneRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<UserProfileControllerBindPhone200Response> {
+            return localVarFp.userProfileControllerBindPhone(dtoBindPhoneRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 收藏项详情
-         * @param {string} productId productId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+         * @param {string} productId productId
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34223,6 +34773,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary 发送绑定手机验证码
+         * @param {DtoBindPhoneCodeRequest} dtoBindPhoneCodeRequest 
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -34230,8 +34781,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userProfileControllerSendBindPhoneCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
-            return localVarFp.userProfileControllerSendBindPhoneCode(authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
+        userProfileControllerSendBindPhoneCode(dtoBindPhoneCodeRequest: DtoBindPhoneCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<AuthControllerSendSmsCode200Response> {
+            return localVarFp.userProfileControllerSendBindPhoneCode(dtoBindPhoneCodeRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -34416,6 +34967,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 批量删除浏览记录
+     * @param {DtoBatchDeleteBrowseRequest} dtoBatchDeleteBrowseRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34423,8 +34975,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerBatchDeleteBrowseHistory(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerBatchDeleteBrowseHistory(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public articleControllerBatchDeleteBrowseHistory(dtoBatchDeleteBrowseRequest: DtoBatchDeleteBrowseRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).articleControllerBatchDeleteBrowseHistory(dtoBatchDeleteBrowseRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -34472,7 +35024,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 提交文章（图片/混合/视频），入内容审核流程
+     * 
      * @summary 创建文章
      * @param {DtoCreateArticleRequest} dtoCreateArticleRequest 
      * @param {string} [authorization] 
@@ -34489,7 +35041,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 删除浏览记录
-     * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} articleId articleId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34509,11 +35061,12 @@ export class DefaultApi extends BaseAPI {
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
      * @param {string} [deviceType] 
+     * @param {DtoArticleDislikeRequest} [dtoArticleDislikeRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerDislikeArticle(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerDislikeArticle(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public articleControllerDislikeArticle(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleDislikeRequest?: DtoArticleDislikeRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).articleControllerDislikeArticle(id, authorization, deviceId, deviceName, deviceType, dtoArticleDislikeRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -34532,7 +35085,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 分页浏览文章，支持标题/分类/标签/类型/状态筛选；携带 token 时返回当前用户互动状态
+     * 
      * @summary 文章列表
      * @param {number} [page] 页码，默认 1
      * @param {number} [limit] 每页条数，默认 10
@@ -34540,7 +35093,7 @@ export class DefaultApi extends BaseAPI {
      * @param {string} [categoryId] 分类 ID
      * @param {string} [tagId] 标签 ID
      * @param {string} [type] image/mixed/video，默认 all
-     * @param {string} [sort] 排序方式（缺省按 type 的默认排序）example(latest)
+     * @param {ArticleControllerFindAllSortEnum} [sort] 排序方式（缺省按 type 的默认排序）
      * @param {string} [status] 状态筛选，逗号分隔
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
@@ -34549,14 +35102,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerFindAll(page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: string, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public articleControllerFindAll(page?: number, limit?: number, title?: string, categoryId?: string, tagId?: string, type?: string, sort?: ArticleControllerFindAllSortEnum, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).articleControllerFindAll(page, limit, title, categoryId, tagId, type, sort, status, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 作者主页文章
-     * @param {string} id 
+     * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
@@ -34603,7 +35156,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 单条浏览记录
-     * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} articleId articleId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34681,6 +35234,7 @@ export class DefaultApi extends BaseAPI {
      * @summary 我收藏的文章
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
+     * @param {string} [userId] 查看指定用户的收藏（缺省看自己）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34688,13 +35242,15 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerGetFavoritedArticles(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerGetFavoritedArticles(page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public articleControllerGetFavoritedArticles(page?: number, limit?: number, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).articleControllerGetFavoritedArticles(page, limit, userId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 热搜词
+     * @param {number} [limit] 返回条数，默认 10，上限 50
+     * @param {string} [keyword] 在聚合结果内按关键词过滤（子串、不区分大小写；只过滤，不扩大统计面）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34702,8 +35258,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerGetHotSearches(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerGetHotSearches(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public articleControllerGetHotSearches(limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).articleControllerGetHotSearches(limit, keyword, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -34769,6 +35325,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 最近浏览
+     * @param {number} [limit] 返回条数，默认 10
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34776,8 +35333,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerGetRecentBrowsedArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerGetRecentBrowsedArticles(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public articleControllerGetRecentBrowsedArticles(limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).articleControllerGetRecentBrowsedArticles(limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -34785,7 +35342,7 @@ export class DefaultApi extends BaseAPI {
      * @summary 浏览历史
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
-     * @param {string} [order] 排序方向（默认 newest）example(newest)
+     * @param {ArticleControllerGetUserBrowseHistoryOrderEnum} [order] 排序方向（默认 newest）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34793,7 +35350,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerGetUserBrowseHistory(page?: number, limit?: number, order?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public articleControllerGetUserBrowseHistory(page?: number, limit?: number, order?: ArticleControllerGetUserBrowseHistoryOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).articleControllerGetUserBrowseHistory(page, limit, order, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -34805,11 +35362,12 @@ export class DefaultApi extends BaseAPI {
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
      * @param {string} [deviceType] 
+     * @param {DtoArticleReactionRequest} [dtoArticleReactionRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerLike(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerLike(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public articleControllerLike(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleReactionRequest?: DtoArticleReactionRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).articleControllerLike(id, authorization, deviceId, deviceName, deviceType, dtoArticleReactionRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -34832,9 +35390,9 @@ export class DefaultApi extends BaseAPI {
      * @summary 文章搜索（ES 优先，ES 不可用时回落 DB）
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
-     * @param {string} [keyword] 搜索关键字 example(风景)
-     * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-     * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+     * @param {string} [keyword] 搜索关键字
+     * @param {string} [categoryId] 分类 ID
+     * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式（默认 relevance）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34842,7 +35400,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerSearch(page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public articleControllerSearch(page?: number, limit?: number, keyword?: string, categoryId?: string, sortBy?: ArticleControllerSearchSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).articleControllerSearch(page, limit, keyword, categoryId, sortBy, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -34886,11 +35444,12 @@ export class DefaultApi extends BaseAPI {
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
      * @param {string} [deviceType] 
+     * @param {DtoArticleShareRequest} [dtoArticleShareRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public articleControllerShare(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerShare(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public articleControllerShare(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoArticleShareRequest?: DtoArticleShareRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).articleControllerShare(id, authorization, deviceId, deviceName, deviceType, dtoArticleShareRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -34957,6 +35516,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 发送短信验证码
+     * @param {DtoSmsCodeRequest} dtoSmsCodeRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34964,13 +35524,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public authControllerSendSmsCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).authControllerSendSmsCode(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public authControllerSendSmsCode(dtoSmsCodeRequest: DtoSmsCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).authControllerSendSmsCode(dtoSmsCodeRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 手机验证码登录
+     * @param {DtoSmsLoginRequest} dtoSmsLoginRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -34978,8 +35539,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public authControllerSmsLogin(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).authControllerSmsLogin(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public authControllerSmsLogin(dtoSmsLoginRequest: DtoSmsLoginRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).authControllerSmsLogin(dtoSmsLoginRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -35149,8 +35710,8 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 添加文章到合集
-     * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-     * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} id 合集 ID
+     * @param {string} articleId 文章 ID
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35165,7 +35726,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 文章合集信息
-     * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} articleId articleId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35180,7 +35741,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 文章所在合集检查
-     * @param {string} articleId articleId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} articleId articleId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35212,10 +35773,11 @@ export class DefaultApi extends BaseAPI {
      * @summary 合集列表
      * @param {string} [userId] 按作者过滤
      * @param {string} [keyword] 按名称搜索
-     * @param {string} [sortBy] 排序字段
-     * @param {string} [sortOrder] 排序方向 ASC / DESC（默认 DESC）
-     * @param {string} [page] 页码
-     * @param {string} [limit] 每页条数
+     * @param {CollectionControllerFindAllSortEnum} [sort] 排序字段（与 sort_by 同义，交接单里客户端传的是 sort）
+     * @param {CollectionControllerFindAllSortByEnum} [sortBy] 排序字段（优先于 sort）：sort&#x3D;人工排序位(默认)、latest&#x3D;最新、itemCount&#x3D;文章数、views&#x3D;浏览数
+     * @param {CollectionControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35223,8 +35785,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public collectionControllerFindAll(userId?: string, keyword?: string, sortBy?: string, sortOrder?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).collectionControllerFindAll(userId, keyword, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public collectionControllerFindAll(userId?: string, keyword?: string, sort?: CollectionControllerFindAllSortEnum, sortBy?: CollectionControllerFindAllSortByEnum, sortOrder?: CollectionControllerFindAllSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).collectionControllerFindAll(userId, keyword, sort, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -35277,8 +35839,8 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 从合集移除文章
-     * @param {string} id 合集 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-     * @param {string} articleId 文章 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} id 合集 ID
+     * @param {string} articleId 文章 ID
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35323,7 +35885,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 对文章发表评论，入 text-audit 队列异步审核
+     * 
      * @summary 创建评论
      * @param {DtoCreateCommentRequest} dtoCreateCommentRequest 
      * @param {string} [authorization] 
@@ -35343,8 +35905,8 @@ export class DefaultApi extends BaseAPI {
      * @param {string} id 文章 ID
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
-     * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-     * @param {string} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
+     * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+     * @param {CommentControllerFindAllSortByEnum} [sortBy] 排序方式（置顶恒在最前，仅影响非置顶部分）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35352,7 +35914,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public commentControllerFindAll(id: string, page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public commentControllerFindAll(id: string, page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).commentControllerFindAll(id, page, limit, onlyAuthor, sortBy, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -35361,8 +35923,8 @@ export class DefaultApi extends BaseAPI {
      * @summary 全部评论（管理端）
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
-     * @param {string} [onlyAuthor] 只看帖主（文章作者）的评论 example(false)
-     * @param {string} [sortBy] 排序方式（置顶恒在最前）
+     * @param {boolean} [onlyAuthor] 只看帖主（文章作者）的评论
+     * @param {CommentControllerFindAllCommentsSortByEnum} [sortBy] 排序方式（置顶恒在最前）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35370,7 +35932,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public commentControllerFindAllComments(page?: number, limit?: number, onlyAuthor?: string, sortBy?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public commentControllerFindAllComments(page?: number, limit?: number, onlyAuthor?: boolean, sortBy?: CommentControllerFindAllCommentsSortByEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).commentControllerFindAllComments(page, limit, onlyAuthor, sortBy, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -35378,8 +35940,8 @@ export class DefaultApi extends BaseAPI {
      * 
      * @summary 评论详情
      * @param {string} id id
-     * @param {string} [page] 回复页码 example(1)
-     * @param {string} [limit] 回复每页条数 example(10)
+     * @param {number} [page] 回复页码
+     * @param {number} [limit] 回复每页条数
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35387,7 +35949,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public commentControllerFindOne(id: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public commentControllerFindOne(id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).commentControllerFindOne(id, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -35409,9 +35971,9 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 用户评论列表
-     * @param {string} userId 
-     * @param {string} [page] 页码 example(1)
-     * @param {string} [limit] 每页条数 example(10)
+     * @param {string} userId 路径参数（handler 缺 @Param 注解，由转换器补齐）
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35419,7 +35981,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public commentControllerGetUserComments(userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public commentControllerGetUserComments(userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).commentControllerGetUserComments(userId, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -35488,6 +36050,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 批量导入敏感词
+     * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35495,13 +36058,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public configControllerBatchCreateSensitiveWords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).configControllerBatchCreateSensitiveWords(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public configControllerBatchCreateSensitiveWords(dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).configControllerBatchCreateSensitiveWords(dtoSensitiveWordBatchRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 批量删除敏感词
+     * @param {DtoSensitiveWordBatchRequest} dtoSensitiveWordBatchRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35509,8 +36073,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public configControllerBatchRemoveSensitiveWords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).configControllerBatchRemoveSensitiveWords(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public configControllerBatchRemoveSensitiveWords(dtoSensitiveWordBatchRequest: DtoSensitiveWordBatchRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).configControllerBatchRemoveSensitiveWords(dtoSensitiveWordBatchRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -35545,6 +36109,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 新增敏感词
+     * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35552,8 +36117,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public configControllerCreateSensitiveWord(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).configControllerCreateSensitiveWord(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public configControllerCreateSensitiveWord(dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).configControllerCreateSensitiveWord(dtoSensitiveWordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -35675,6 +36240,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 删除敏感词
+     * @param {DtoSensitiveWordRequest} dtoSensitiveWordRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35682,8 +36248,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public configControllerRemoveSensitiveWord(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).configControllerRemoveSensitiveWord(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public configControllerRemoveSensitiveWord(dtoSensitiveWordRequest: DtoSensitiveWordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).configControllerRemoveSensitiveWord(dtoSensitiveWordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -35705,6 +36271,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 批量更新配置
+     * @param {Array<DtoConfigRequest>} dtoConfigRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35712,8 +36279,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public configControllerUpdateAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).configControllerUpdateAll(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public configControllerUpdateAll(dtoConfigRequest: Array<DtoConfigRequest>, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).configControllerUpdateAll(dtoConfigRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -35825,7 +36392,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 领取活动奖励
-     * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} activityId activityId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35869,6 +36436,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 创建装饰品限时活动
+     * @param {DtoDecorationActivityInputRequest} dtoDecorationActivityInputRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -35876,8 +36444,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public decorationControllerCreateActivity(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).decorationControllerCreateActivity(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public decorationControllerCreateActivity(dtoDecorationActivityInputRequest: DtoDecorationActivityInputRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).decorationControllerCreateActivity(dtoDecorationActivityInputRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -35999,7 +36567,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 指定用户装饰品
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36014,6 +36582,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 赠送装饰品
+     * @param {DtoGiftDecorationRequest} dtoGiftDecorationRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36021,8 +36590,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public decorationControllerGift(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).decorationControllerGift(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public decorationControllerGift(dtoGiftDecorationRequest: DtoGiftDecorationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).decorationControllerGift(dtoGiftDecorationRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -36073,7 +36642,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 卸下装饰品
-     * @param {string} decorationId decorationId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} decorationId decorationId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36120,7 +36689,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 佩戴装饰品
-     * @param {string} decorationId 装饰品 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} decorationId 装饰品 ID
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36311,6 +36880,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 上传表情（走图片审核队列）
+     * @param {File} file 表情图片（png/jpeg/gif/webp/svg，≤5MB）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36318,8 +36888,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public emojiControllerUpload(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).emojiControllerUpload(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public emojiControllerUpload(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).emojiControllerUpload(file, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -36400,8 +36970,8 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 从表情包移除表情
-     * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-     * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} id id
+     * @param {string} emojiId emojiId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36432,8 +37002,8 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 更新包内表情
-     * @param {string} id id example(9f1d2e34-5678-4abc-9def-0123456789ab)
-     * @param {string} emojiId emojiId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} id id
+     * @param {string} emojiId emojiId
      * @param {DtoEmojiPackUpdateEmojiRequest} dtoEmojiPackUpdateEmojiRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
@@ -36449,6 +37019,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 生成邀请码
+     * @param {DtoCreateInviteRequest} dtoCreateInviteRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36456,8 +37027,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public inviteControllerCreateInvite(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).inviteControllerCreateInvite(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public inviteControllerCreateInvite(dtoCreateInviteRequest: DtoCreateInviteRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).inviteControllerCreateInvite(dtoCreateInviteRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -36535,6 +37106,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 批量操作（已读/删除）
+     * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36542,14 +37114,15 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerBatchOperation(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).messageControllerBatchOperation(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public messageControllerBatchOperation(dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).messageControllerBatchOperation(dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 拉黑用户
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+     * @param {DtoBlockUserRequest} dtoBlockUserRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36557,12 +37130,12 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerBlockPrivateUser(userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).messageControllerBlockPrivateUser(userId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public messageControllerBlockPrivateUser(userId: string, dtoBlockUserRequest: DtoBlockUserRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).messageControllerBlockPrivateUser(userId, dtoBlockUserRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 创建全员/部分/个人通知；管理员（message:manage）可指定接收范围
+     * 
      * @summary 创建站内消息
      * @param {DtoCreateMessageRequest} dtoCreateMessageRequest 
      * @param {string} [authorization] 
@@ -36581,9 +37154,9 @@ export class DefaultApi extends BaseAPI {
      * @summary 我的消息列表
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
-     * @param {string} [type] 消息类型，缺省&#x3D;全部
-     * @param {string} [isRead] 是否已读，缺省&#x3D;不筛选 example(false)
-     * @param {string} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选 example(false)
+     * @param {MessageControllerFindAllTypeEnum} [type] 消息类型，缺省&#x3D;全部
+     * @param {boolean} [isRead] 是否已读，缺省&#x3D;不筛选
+     * @param {boolean} [isBroadcast] 是否全员广播，缺省&#x3D;不筛选
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36591,7 +37164,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerFindAll(page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public messageControllerFindAll(page?: number, limit?: number, type?: MessageControllerFindAllTypeEnum, isRead?: boolean, isBroadcast?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).messageControllerFindAll(page, limit, type, isRead, isBroadcast, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -36627,9 +37200,9 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 私信历史
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-     * @param {string} [cursor] 游标（上一页最后一条的 cursor） example(eyJpZCI6IjlmMWQyZTM0In0)
-     * @param {string} [limit] 每页条数，默认 20 example(20)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+     * @param {string} [cursor] 游标（上一页最后一条的 cursor）
+     * @param {number} [limit] 每页条数，默认 20
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36637,7 +37210,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerGetPrivateConversation(userId: string, cursor?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public messageControllerGetPrivateConversation(userId: string, cursor?: string, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).messageControllerGetPrivateConversation(userId, cursor, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -36674,7 +37247,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 全部已读
-     * @param {string} [type] 只标记该类型的消息，缺省&#x3D;全部类型
+     * @param {MessageControllerMarkAllAsReadTypeEnum} [type] 只标记该类型的消息，缺省&#x3D;全部类型
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36683,7 +37256,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerMarkAllAsRead(type?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options?: RawAxiosRequestConfig) {
+    public messageControllerMarkAllAsRead(type?: MessageControllerMarkAllAsReadTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMarkAllReadRequest?: DtoMarkAllReadRequest, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).messageControllerMarkAllAsRead(type, authorization, deviceId, deviceName, deviceType, dtoMarkAllReadRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -36691,6 +37264,7 @@ export class DefaultApi extends BaseAPI {
      * 
      * @summary 单条已读
      * @param {string} id id
+     * @param {DtoMarkAllReadRequest} dtoMarkAllReadRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36698,14 +37272,15 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerMarkAsRead(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).messageControllerMarkAsRead(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public messageControllerMarkAsRead(id: string, dtoMarkAllReadRequest: DtoMarkAllReadRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).messageControllerMarkAsRead(id, dtoMarkAllReadRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 整会话已读
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+     * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36713,13 +37288,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerMarkPrivateConversationRead(userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).messageControllerMarkPrivateConversationRead(userId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public messageControllerMarkPrivateConversationRead(userId: string, dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).messageControllerMarkPrivateConversationRead(userId, dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 批量私信已读
+     * @param {DtoBatchMessageRequest} dtoBatchMessageRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36727,14 +37303,15 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerMarkPrivateMessagesRead(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).messageControllerMarkPrivateMessagesRead(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public messageControllerMarkPrivateMessagesRead(dtoBatchMessageRequest: DtoBatchMessageRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).messageControllerMarkPrivateMessagesRead(dtoBatchMessageRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 撤回私信
      * @param {string} id id
+     * @param {DtoRecallPrivateRequest} dtoRecallPrivateRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36742,8 +37319,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerRecallPrivateMessage(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).messageControllerRecallPrivateMessage(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public messageControllerRecallPrivateMessage(id: string, dtoRecallPrivateRequest: DtoRecallPrivateRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).messageControllerRecallPrivateMessage(id, dtoRecallPrivateRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -36766,12 +37343,12 @@ export class DefaultApi extends BaseAPI {
      * @summary 消息高级查询
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
-     * @param {string} [type] 消息类型
-     * @param {string} [isRead] 是否已读
-     * @param {string} [isBroadcast] 是否全员广播
-     * @param {string} [keyword] 关键词（匹配正文/标题） example(活动)
-     * @param {string} [senderId] 发送者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
-     * @param {string} [receiverId] 接收者用户 ID example(1a2b3c4d-5678-4abc-9def-0123456789ab)
+     * @param {MessageControllerSearchTypeEnum} [type] 消息类型
+     * @param {boolean} [isRead] 是否已读
+     * @param {boolean} [isBroadcast] 是否全员广播
+     * @param {string} [keyword] 关键词（匹配正文/标题）
+     * @param {string} [senderId] 发送者用户 ID
+     * @param {string} [receiverId] 接收者用户 ID
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36779,14 +37356,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public messageControllerSearch(page?: number, limit?: number, type?: string, isRead?: string, isBroadcast?: string, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public messageControllerSearch(page?: number, limit?: number, type?: MessageControllerSearchTypeEnum, isRead?: boolean, isBroadcast?: boolean, keyword?: string, senderId?: string, receiverId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).messageControllerSearch(page, limit, type, isRead, isBroadcast, keyword, senderId, receiverId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 发送私信
-     * @param {string} userId 接收者用户 ID example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} userId 接收者用户 ID
      * @param {DtoSendPrivateRequest} dtoSendPrivateRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
@@ -36802,7 +37379,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 取消拉黑
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36879,6 +37456,7 @@ export class DefaultApi extends BaseAPI {
      * 
      * @summary 取消订单
      * @param {string} id id
+     * @param {DtoOrderRefundRequest} dtoOrderRefundRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -36886,8 +37464,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public orderControllerCancelOrder(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).orderControllerCancelOrder(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public orderControllerCancelOrder(id: string, dtoOrderRefundRequest: DtoOrderRefundRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).orderControllerCancelOrder(id, dtoOrderRefundRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -36923,7 +37501,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 按订单号查询
-     * @param {string} orderNo orderNo example(PA20261127000001)
+     * @param {string} orderNo orderNo
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37018,7 +37596,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 余额支付原路退余额；第三方支付提交原路退款申请（均落 payment 记录）
+     * 
      * @summary 申请退款
      * @param {string} id 订单 ID
      * @param {string} [authorization] 
@@ -37034,7 +37612,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 验签通过并完成订单状态机后返回文本 \"success\"，否则返回 \"failure: 原因\"
+     * 
      * @summary 支付宝异步回调
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
@@ -37048,7 +37626,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 按渠道（alipay/wechat/epay/balance）生成支付参数；渠道开关与密钥来自系统配置表
+     * 
      * @summary 发起支付
      * @param {DtoCreatePaymentRequest} dtoCreatePaymentRequest 
      * @param {string} [authorization] 
@@ -37063,7 +37641,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * MD5 排序验签（排除 sign/sign_type）后返回文本 \"success\"，否则 \"fail: 原因\"
+     * 
      * @summary 易支付异步回调
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
@@ -37094,7 +37672,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 按订单查支付记录
-     * @param {string} orderId orderId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} orderId orderId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37138,7 +37716,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 验签 + 解密后按微信 v3 规范返回 {\"code\":\"SUCCESS\"}；失败返 500 + {\"code\":\"FAIL\"}
+     * 
      * @summary 微信支付异步回调
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
@@ -37349,7 +37927,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 我的任务进度
-     * @param {string} activityId activityId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} activityId activityId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37408,7 +37986,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 指定用户积分余额
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37423,9 +38001,9 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 指定用户积分流水
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
-     * @param {string} [page] 页码 example(1)
-     * @param {string} [limit] 每页条数 example(10)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37433,7 +38011,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public pointsControllerGetUserTransactions(userId: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public pointsControllerGetUserTransactions(userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).pointsControllerGetUserTransactions(userId, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -37667,6 +38245,7 @@ export class DefaultApi extends BaseAPI {
      * 
      * @summary 复制角色
      * @param {string} id 源角色 ID
+     * @param {DtoCopyRoleRequest} dtoCopyRoleRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37674,8 +38253,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public roleControllerCopyRole(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).roleControllerCopyRole(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public roleControllerCopyRole(id: string, dtoCopyRoleRequest: DtoCopyRoleRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).roleControllerCopyRole(id, dtoCopyRoleRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -37727,8 +38306,8 @@ export class DefaultApi extends BaseAPI {
      * @summary 角色分页列表
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
-     * @param {string} [name] 角色名过滤 example(管理员)
-     * @param {string} [isActive] 是否启用过滤（不传&#x3D;不过滤） example(true)
+     * @param {string} [name] 角色名过滤
+     * @param {boolean} [isActive] 是否启用过滤（不传&#x3D;不过滤）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37736,7 +38315,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public roleControllerFindWithPagination(page?: number, limit?: number, name?: string, isActive?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public roleControllerFindWithPagination(page?: number, limit?: number, name?: string, isActive?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).roleControllerFindWithPagination(page, limit, name, isActive, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -37833,6 +38412,10 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 热搜词
+     * @param {number} [days] 统计近 N 天（默认 7，上限 90）
+     * @param {number} [limit] 返回条数（默认 10，上限 50）
+     * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词（默认 1）
+     * @param {SearchControllerGetHotKeywordsSceneEnum} [scene] 检索场景（空 &#x3D; 全场景）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37840,8 +38423,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public searchControllerGetHotKeywords(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).searchControllerGetHotKeywords(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public searchControllerGetHotKeywords(days?: number, limit?: number, minResults?: number, scene?: SearchControllerGetHotKeywordsSceneEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).searchControllerGetHotKeywords(days, limit, minResults, scene, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -37862,8 +38445,8 @@ export class DefaultApi extends BaseAPI {
      * 
      * @summary 搜索文章
      * @param {string} [keyword] 关键字
-     * @param {string} [categoryId] 分类 ID example(2b3c4d5e-0000-4f60-9bac-000000000002)
-     * @param {string} [sortBy] 排序方式（默认 relevance）example(relevance)
+     * @param {string} [categoryId] 分类 ID
+     * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式（默认 relevance）
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
@@ -37873,16 +38456,19 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public searchControllerSearchArticles(keyword?: string, categoryId?: string, sortBy?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public searchControllerSearchArticles(keyword?: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).searchControllerSearchArticles(keyword, categoryId, sortBy, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 搜索标签
-     * @param {string} [keyword] 标签名关键字 example(风景)
-     * @param {string} [page] 页码 example(1)
-     * @param {string} [limit] 每页条数 example(10)
+     * @param {string} [keyword] 标签名关键字
+     * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+     * @param {SearchControllerSearchTagsSortByEnum} [sortBy] 排序字段（与 /tag 同口径）
+     * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37890,16 +38476,16 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public searchControllerSearchTags(keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).searchControllerSearchTags(keyword, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public searchControllerSearchTags(keyword?: string, name?: string, sortBy?: SearchControllerSearchTagsSortByEnum, sortOrder?: SearchControllerSearchTagsSortOrderEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).searchControllerSearchTags(keyword, name, sortBy, sortOrder, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 搜索用户
      * @param {string} [keyword] 用户名/昵称关键字 example(alice)
-     * @param {string} [page] 页码 example(1)
-     * @param {string} [limit] 每页条数 example(10)
+     * @param {number} [page] 页码 example(1)
+     * @param {number} [limit] 每页条数 example(10)
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37907,7 +38493,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public searchControllerSearchUsers(keyword?: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public searchControllerSearchUsers(keyword?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).searchControllerSearchUsers(keyword, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -37918,11 +38504,12 @@ export class DefaultApi extends BaseAPI {
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
      * @param {string} [deviceType] 
+     * @param {DtoSearchSyncRequest} [dtoSearchSyncRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public searchControllerSyncArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).searchControllerSyncArticles(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public searchControllerSyncArticles(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoSearchSyncRequest?: DtoSearchSyncRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).searchControllerSyncArticles(authorization, deviceId, deviceName, deviceType, dtoSearchSyncRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -37973,12 +38560,12 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 标签列表
-     * @param {string} [page] 页码 example(1)
-     * @param {string} [limit] 每页条数 example(10)
-     * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-     * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
-     * @param {string} [sortBy] 排序字段 example(article_count)
-     * @param {string} [sortOrder] 排序方向（默认 DESC）example(DESC)
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
+     * @param {string} [keyword] 标签名关键字（推荐）
+     * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
+     * @param {TagControllerFindAllSortByEnum} [sortBy] 排序字段：sort&#x3D;人工排序位(默认)、hot&#x3D;文章数最多(等价 articleCount)、latest&#x3D;最新、articleCount/followCount&#x3D;计数字段
+     * @param {TagControllerFindAllSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -37986,7 +38573,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public tagControllerFindAll(page?: string, limit?: string, keyword?: string, name?: string, sortBy?: string, sortOrder?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public tagControllerFindAll(page?: number, limit?: number, keyword?: string, name?: string, sortBy?: TagControllerFindAllSortByEnum, sortOrder?: TagControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).tagControllerFindAll(page, limit, keyword, name, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -38023,11 +38610,11 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 我关注的标签
-     * @param {string} [page] 页码 example(1)
-     * @param {string} [limit] 每页条数 example(10)
-     * @param {string} [userId] 目标用户 ID（缺省看自己）example(64b59ed4-1a2b-4c3d-8e9f-0123456789ab)
-     * @param {string} [keyword] 标签名关键字（推荐）example(风景)
-     * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）example(风景)
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
+     * @param {string} [userId] 目标用户 ID（缺省看自己）
+     * @param {string} [keyword] 标签名关键字（推荐）
+     * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38035,7 +38622,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public tagControllerGetFollowedTags(page?: string, limit?: string, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public tagControllerGetFollowedTags(page?: number, limit?: number, userId?: string, keyword?: string, name?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).tagControllerGetFollowedTags(page, limit, userId, keyword, name, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -38131,7 +38718,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 回填元数据
-     * @param {number} [limit] 单批处理条数，默认 100
+     * @param {number} [limit] 本批上限（默认 100）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38224,11 +38811,12 @@ export class DefaultApi extends BaseAPI {
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
      * @param {string} [deviceType] 
+     * @param {DtoMigrationProcessRequest} [dtoMigrationProcessRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public uploadControllerProcessUncompressedImages(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).uploadControllerProcessUncompressedImages(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public uploadControllerProcessUncompressedImages(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).uploadControllerProcessUncompressedImages(authorization, deviceId, deviceName, deviceType, dtoMigrationProcessRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -38248,7 +38836,8 @@ export class DefaultApi extends BaseAPI {
 
     /**
      * 
-     * @summary 上传头像（走图片审核）
+     * @summary 上传头像（走图片审核，固定 scene=avatar，不加水印）
+     * @param {File} file 头像文件本体
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38256,22 +38845,24 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public uploadControllerUploadAvatar(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).uploadControllerUploadAvatar(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public uploadControllerUploadAvatar(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).uploadControllerUploadAvatar(file, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 上传文件
+     * @param {File} file 文件本体
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
      * @param {string} [deviceType] 
+     * @param {UploadControllerUploadFileSceneEnum} [scene] 场景：article/avatar/comment
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public uploadControllerUploadFile(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).uploadControllerUploadFile(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public uploadControllerUploadFile(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: UploadControllerUploadFileSceneEnum, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).uploadControllerUploadFile(file, authorization, deviceId, deviceName, deviceType, scene, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -38336,6 +38927,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 佣金试算
+     * @param {DtoCalculateCommissionRequest} dtoCalculateCommissionRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38343,8 +38935,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerCalculateCommission(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerCalculateCommission(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerCalculateCommission(dtoCalculateCommissionRequest: DtoCalculateCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerCalculateCommission(dtoCalculateCommissionRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -38364,6 +38956,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 修改密码
+     * @param {DtoChangePasswordRequest} dtoChangePasswordRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38371,8 +38964,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerChangePassword(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerChangePassword(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerChangePassword(dtoChangePasswordRequest: DtoChangePasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerChangePassword(dtoChangePasswordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -38406,7 +38999,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 分页查询用户，支持 keyword（或 username）模糊搜索
+     * 
      * @summary 用户列表
      * @param {number} [page] 页码，默认 1
      * @param {number} [limit] 每页条数，默认 10
@@ -38501,7 +39094,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 粉丝列表
-     * @param {string} id 
+     * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
@@ -38533,7 +39126,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 关注列表
-     * @param {string} id 
+     * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
      * @param {number} [page] 页码
      * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
@@ -38565,7 +39158,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 指定用户身份标识
-     * @param {string} userId userId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38738,6 +39331,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary GitHub 回调（SPA 模式换本站 token）
+     * @param {DtoGithubCallbackRequest} dtoGithubCallbackRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38745,8 +39339,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerGithubOAuthCallback(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerGithubOAuthCallback(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerGithubOAuthCallback(dtoGithubCallbackRequest: DtoGithubCallbackRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerGithubOAuthCallback(dtoGithubCallbackRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -38764,7 +39358,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 账号（用户名或邮箱）+ 密码登录；Device-Id 头用于多端会话管理
+     * 
      * @summary 用户登录
      * @param {DtoLoginRequest} dtoLoginRequest 
      * @param {string} [deviceId] 设备标识，缺省 default
@@ -38779,7 +39373,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 删除当前设备会话并把当前 token 加入黑名单
+     * 
      * @summary 退出登录
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
@@ -38793,7 +39387,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 用 refreshToken 换取新的 access token；需 Device-Id 头（服务端据此校验设备会话）
+     * 
      * @summary 刷新 access token
      * @param {string} deviceId 设备标识
      * @param {DtoRefreshTokenRequest} dtoRefreshTokenRequest 
@@ -38808,7 +39402,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 用户名 + 密码注册，可选昵称/邮箱/手机号；返回用户信息
+     * 
      * @summary 用户注册
      * @param {DtoRegisterRequest} dtoRegisterRequest 
      * @param {string} [authorization] 
@@ -38840,6 +39434,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 申请注销账号
+     * @param {DtoRequestDeletionRequest} dtoRequestDeletionRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38847,13 +39442,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerRequestAccountDeletion(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerRequestAccountDeletion(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerRequestAccountDeletion(dtoRequestDeletionRequest: DtoRequestDeletionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerRequestAccountDeletion(dtoRequestDeletionRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 邮箱验证码重置密码
+     * @param {DtoResetPasswordRequest} dtoResetPasswordRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38861,14 +39457,15 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerResetPassword(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerResetPassword(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerResetPassword(dtoResetPasswordRequest: DtoResetPasswordRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerResetPassword(dtoResetPasswordRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 撤销认证
      * @param {string} id 申请 ID
+     * @param {DtoRevokeCertificationRequest} dtoRevokeCertificationRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38876,13 +39473,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerRevoke(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerRevoke(id, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerRevoke(id: string, dtoRevokeCertificationRequest: DtoRevokeCertificationRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerRevoke(id, dtoRevokeCertificationRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 发送邮箱验证码
+     * @param {DtoEmailCodeRequest} dtoEmailCodeRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38890,13 +39488,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerSendVerificationCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerSendVerificationCode(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerSendVerificationCode(dtoEmailCodeRequest: DtoEmailCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerSendVerificationCode(dtoEmailCodeRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 设置佣金配置
+     * @param {DtoSetCommissionRequest} dtoSetCommissionRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -38904,8 +39503,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerSetUserCommissionConfig(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerSetUserCommissionConfig(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerSetUserCommissionConfig(dtoSetCommissionRequest: DtoSetCommissionRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerSetUserCommissionConfig(dtoSetCommissionRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -38999,7 +39598,7 @@ export class DefaultApi extends BaseAPI {
     }
 
     /**
-     * 昵称/头像/背景/简介等字段，请求体见 service.UpdateProfileInput
+     * 
      * @summary 更新当前用户资料
      * @param {DtoUpdateProfileRequest} dtoUpdateProfileRequest 
      * @param {string} [authorization] 
@@ -39031,6 +39630,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 钱包提现
+     * @param {DtoWithdrawRequest} dtoWithdrawRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -39038,13 +39638,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerWithdrawWallet(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerWithdrawWallet(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerWithdrawWallet(dtoWithdrawRequest: DtoWithdrawRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerWithdrawWallet(dtoWithdrawRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 绑定手机号
+     * @param {DtoBindPhoneRequest} dtoBindPhoneRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -39052,14 +39653,14 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userProfileControllerBindPhone(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userProfileControllerBindPhone(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userProfileControllerBindPhone(dtoBindPhoneRequest: DtoBindPhoneRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userProfileControllerBindPhone(dtoBindPhoneRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 收藏项详情
-     * @param {string} productId productId example(9f1d2e34-5678-4abc-9def-0123456789ab)
+     * @param {string} productId productId
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -39090,6 +39691,7 @@ export class DefaultApi extends BaseAPI {
     /**
      * 
      * @summary 发送绑定手机验证码
+     * @param {DtoBindPhoneCodeRequest} dtoBindPhoneCodeRequest 
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -39097,8 +39699,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userProfileControllerSendBindPhoneCode(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userProfileControllerSendBindPhoneCode(authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userProfileControllerSendBindPhoneCode(dtoBindPhoneCodeRequest: DtoBindPhoneCodeRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userProfileControllerSendBindPhoneCode(dtoBindPhoneCodeRequest, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -39161,6 +39763,116 @@ export class DefaultApi extends BaseAPI {
     }
 }
 
+export const ArticleControllerFindAllSortEnum = {
+    Latest: 'latest',
+    Popular: 'popular',
+} as const;
+export type ArticleControllerFindAllSortEnum = typeof ArticleControllerFindAllSortEnum[keyof typeof ArticleControllerFindAllSortEnum];
+export const ArticleControllerGetUserBrowseHistoryOrderEnum = {
+    Newest: 'newest',
+    Oldest: 'oldest',
+} as const;
+export type ArticleControllerGetUserBrowseHistoryOrderEnum = typeof ArticleControllerGetUserBrowseHistoryOrderEnum[keyof typeof ArticleControllerGetUserBrowseHistoryOrderEnum];
+export const ArticleControllerSearchSortByEnum = {
+    Relevance: 'relevance',
+    Latest: 'latest',
+    Views: 'views',
+    Likes: 'likes',
+} as const;
+export type ArticleControllerSearchSortByEnum = typeof ArticleControllerSearchSortByEnum[keyof typeof ArticleControllerSearchSortByEnum];
+export const CollectionControllerFindAllSortEnum = {
+    Sort: 'sort',
+    Latest: 'latest',
+    ItemCount: 'itemCount',
+    Views: 'views',
+} as const;
+export type CollectionControllerFindAllSortEnum = typeof CollectionControllerFindAllSortEnum[keyof typeof CollectionControllerFindAllSortEnum];
+export const CollectionControllerFindAllSortByEnum = {
+    Sort: 'sort',
+    Latest: 'latest',
+    ItemCount: 'itemCount',
+    Views: 'views',
+} as const;
+export type CollectionControllerFindAllSortByEnum = typeof CollectionControllerFindAllSortByEnum[keyof typeof CollectionControllerFindAllSortByEnum];
+export const CollectionControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type CollectionControllerFindAllSortOrderEnum = typeof CollectionControllerFindAllSortOrderEnum[keyof typeof CollectionControllerFindAllSortOrderEnum];
+export const CommentControllerFindAllSortByEnum = {
+    Latest: 'latest',
+    Hot: 'hot',
+    Oldest: 'oldest',
+} as const;
+export type CommentControllerFindAllSortByEnum = typeof CommentControllerFindAllSortByEnum[keyof typeof CommentControllerFindAllSortByEnum];
+export const CommentControllerFindAllCommentsSortByEnum = {
+    Latest: 'latest',
+    Hot: 'hot',
+    Oldest: 'oldest',
+} as const;
+export type CommentControllerFindAllCommentsSortByEnum = typeof CommentControllerFindAllCommentsSortByEnum[keyof typeof CommentControllerFindAllCommentsSortByEnum];
+export const MessageControllerFindAllTypeEnum = {
+    Private: 'private',
+    System: 'system',
+    Notification: 'notification',
+} as const;
+export type MessageControllerFindAllTypeEnum = typeof MessageControllerFindAllTypeEnum[keyof typeof MessageControllerFindAllTypeEnum];
+export const MessageControllerMarkAllAsReadTypeEnum = {
+    Private: 'private',
+    System: 'system',
+    Notification: 'notification',
+} as const;
+export type MessageControllerMarkAllAsReadTypeEnum = typeof MessageControllerMarkAllAsReadTypeEnum[keyof typeof MessageControllerMarkAllAsReadTypeEnum];
+export const MessageControllerSearchTypeEnum = {
+    Private: 'private',
+    System: 'system',
+    Notification: 'notification',
+} as const;
+export type MessageControllerSearchTypeEnum = typeof MessageControllerSearchTypeEnum[keyof typeof MessageControllerSearchTypeEnum];
+export const SearchControllerGetHotKeywordsSceneEnum = {
+    Article: 'article',
+    Global: 'global',
+} as const;
+export type SearchControllerGetHotKeywordsSceneEnum = typeof SearchControllerGetHotKeywordsSceneEnum[keyof typeof SearchControllerGetHotKeywordsSceneEnum];
+export const SearchControllerSearchArticlesSortByEnum = {
+    Relevance: 'relevance',
+    Latest: 'latest',
+    Views: 'views',
+    Likes: 'likes',
+} as const;
+export type SearchControllerSearchArticlesSortByEnum = typeof SearchControllerSearchArticlesSortByEnum[keyof typeof SearchControllerSearchArticlesSortByEnum];
+export const SearchControllerSearchTagsSortByEnum = {
+    Sort: 'sort',
+    Hot: 'hot',
+    Latest: 'latest',
+    ArticleCount: 'articleCount',
+    FollowCount: 'followCount',
+} as const;
+export type SearchControllerSearchTagsSortByEnum = typeof SearchControllerSearchTagsSortByEnum[keyof typeof SearchControllerSearchTagsSortByEnum];
+export const SearchControllerSearchTagsSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type SearchControllerSearchTagsSortOrderEnum = typeof SearchControllerSearchTagsSortOrderEnum[keyof typeof SearchControllerSearchTagsSortOrderEnum];
+export const TagControllerFindAllSortByEnum = {
+    Sort: 'sort',
+    Hot: 'hot',
+    Latest: 'latest',
+    ArticleCount: 'articleCount',
+    FollowCount: 'followCount',
+} as const;
+export type TagControllerFindAllSortByEnum = typeof TagControllerFindAllSortByEnum[keyof typeof TagControllerFindAllSortByEnum];
+export const TagControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type TagControllerFindAllSortOrderEnum = typeof TagControllerFindAllSortOrderEnum[keyof typeof TagControllerFindAllSortOrderEnum];
+export const UploadControllerUploadFileSceneEnum = {
+    Avatar: 'avatar',
+    Comment: 'comment',
+    Article: 'article',
+} as const;
+export type UploadControllerUploadFileSceneEnum = typeof UploadControllerUploadFileSceneEnum[keyof typeof UploadControllerUploadFileSceneEnum];
 
 
 /**
@@ -39325,8 +40037,8 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
         /**
          * 
          * @summary 邀请码申请名单
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [status] 状态：PENDING/APPROVED/REJECTED/CANCELLED
          * @param {string} [keyword] 关键字：open_id/昵称/内容/邀请码
          * @param {string} [authorization] 
@@ -39336,7 +40048,7 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListApplications: async (page?: string, limit?: string, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        qqbotControllerListApplications: async (page?: number, limit?: number, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/qqbot/applications`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -39391,8 +40103,8 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
         /**
          * 
          * @summary 会话列表（按 openid 聚合：最后消息 + 未读 + 待发）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -39400,7 +40112,7 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListConversations: async (page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        qqbotControllerListConversations: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/qqbot/conversations`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -39448,8 +40160,8 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
          * 
          * @summary 某用户的聊天记录
          * @param {string} openid 用户 openid（机器人维度唯一）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -39457,7 +40169,7 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListMessages: async (openid: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        qqbotControllerListMessages: async (openid: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'openid' is not null or undefined
             assertParamExists('qqbotControllerListMessages', 'openid', openid)
             const localVarPath = `/qqbot/conversations/{openid}/messages`
@@ -39507,8 +40219,8 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
         /**
          * 
          * @summary 发件池列表（含 DEFERRED 积压与 FAILED 死信）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [status] 状态：PENDING/SENDING/DEFERRED/SENT/FAILED
          * @param {string} [kind] 类型：INVITE_CODE/REJECT/CHAT/AUTO_REPLY
          * @param {string} [openId] 按收件人过滤
@@ -39519,7 +40231,7 @@ export const QQApiAxiosParamCreator = function (configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListOutbox: async (page?: string, limit?: string, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        qqbotControllerListOutbox: async (page?: number, limit?: number, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/qqbot/outbox`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -39890,8 +40602,8 @@ export const QQApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 邀请码申请名单
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [status] 状态：PENDING/APPROVED/REJECTED/CANCELLED
          * @param {string} [keyword] 关键字：open_id/昵称/内容/邀请码
          * @param {string} [authorization] 
@@ -39901,7 +40613,7 @@ export const QQApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async qqbotControllerListApplications(page?: string, limit?: string, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListApplications200Response>> {
+        async qqbotControllerListApplications(page?: number, limit?: number, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListApplications200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.qqbotControllerListApplications(page, limit, status, keyword, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['QQApi.qqbotControllerListApplications']?.[localVarOperationServerIndex]?.url;
@@ -39910,8 +40622,8 @@ export const QQApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 会话列表（按 openid 聚合：最后消息 + 未读 + 待发）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -39919,7 +40631,7 @@ export const QQApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async qqbotControllerListConversations(page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListConversations200Response>> {
+        async qqbotControllerListConversations(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListConversations200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.qqbotControllerListConversations(page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['QQApi.qqbotControllerListConversations']?.[localVarOperationServerIndex]?.url;
@@ -39929,8 +40641,8 @@ export const QQApiFp = function(configuration?: Configuration) {
          * 
          * @summary 某用户的聊天记录
          * @param {string} openid 用户 openid（机器人维度唯一）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -39938,7 +40650,7 @@ export const QQApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async qqbotControllerListMessages(openid: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListMessages200Response>> {
+        async qqbotControllerListMessages(openid: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListMessages200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.qqbotControllerListMessages(openid, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['QQApi.qqbotControllerListMessages']?.[localVarOperationServerIndex]?.url;
@@ -39947,8 +40659,8 @@ export const QQApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 发件池列表（含 DEFERRED 积压与 FAILED 死信）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [status] 状态：PENDING/SENDING/DEFERRED/SENT/FAILED
          * @param {string} [kind] 类型：INVITE_CODE/REJECT/CHAT/AUTO_REPLY
          * @param {string} [openId] 按收件人过滤
@@ -39959,7 +40671,7 @@ export const QQApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async qqbotControllerListOutbox(page?: string, limit?: string, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListOutbox200Response>> {
+        async qqbotControllerListOutbox(page?: number, limit?: number, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqbotControllerListOutbox200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.qqbotControllerListOutbox(page, limit, status, kind, openId, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['QQApi.qqbotControllerListOutbox']?.[localVarOperationServerIndex]?.url;
@@ -40105,8 +40817,8 @@ export const QQApiFactory = function (configuration?: Configuration, basePath?: 
         /**
          * 
          * @summary 邀请码申请名单
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [status] 状态：PENDING/APPROVED/REJECTED/CANCELLED
          * @param {string} [keyword] 关键字：open_id/昵称/内容/邀请码
          * @param {string} [authorization] 
@@ -40116,14 +40828,14 @@ export const QQApiFactory = function (configuration?: Configuration, basePath?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListApplications(page?: string, limit?: string, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListApplications200Response> {
+        qqbotControllerListApplications(page?: number, limit?: number, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListApplications200Response> {
             return localVarFp.qqbotControllerListApplications(page, limit, status, keyword, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 会话列表（按 openid 聚合：最后消息 + 未读 + 待发）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -40131,15 +40843,15 @@ export const QQApiFactory = function (configuration?: Configuration, basePath?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListConversations(page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListConversations200Response> {
+        qqbotControllerListConversations(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListConversations200Response> {
             return localVarFp.qqbotControllerListConversations(page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 某用户的聊天记录
          * @param {string} openid 用户 openid（机器人维度唯一）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -40147,14 +40859,14 @@ export const QQApiFactory = function (configuration?: Configuration, basePath?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListMessages(openid: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListMessages200Response> {
+        qqbotControllerListMessages(openid: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListMessages200Response> {
             return localVarFp.qqbotControllerListMessages(openid, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 发件池列表（含 DEFERRED 积压与 FAILED 死信）
-         * @param {string} [page] 页码
-         * @param {string} [limit] 每页条数
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
          * @param {string} [status] 状态：PENDING/SENDING/DEFERRED/SENT/FAILED
          * @param {string} [kind] 类型：INVITE_CODE/REJECT/CHAT/AUTO_REPLY
          * @param {string} [openId] 按收件人过滤
@@ -40165,7 +40877,7 @@ export const QQApiFactory = function (configuration?: Configuration, basePath?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqbotControllerListOutbox(page?: string, limit?: string, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListOutbox200Response> {
+        qqbotControllerListOutbox(page?: number, limit?: number, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): AxiosPromise<QqbotControllerListOutbox200Response> {
             return localVarFp.qqbotControllerListOutbox(page, limit, status, kind, openId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -40294,8 +41006,8 @@ export class QQApi extends BaseAPI {
     /**
      * 
      * @summary 邀请码申请名单
-     * @param {string} [page] 页码
-     * @param {string} [limit] 每页条数
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [status] 状态：PENDING/APPROVED/REJECTED/CANCELLED
      * @param {string} [keyword] 关键字：open_id/昵称/内容/邀请码
      * @param {string} [authorization] 
@@ -40305,15 +41017,15 @@ export class QQApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public qqbotControllerListApplications(page?: string, limit?: string, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public qqbotControllerListApplications(page?: number, limit?: number, status?: string, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return QQApiFp(this.configuration).qqbotControllerListApplications(page, limit, status, keyword, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 会话列表（按 openid 聚合：最后消息 + 未读 + 待发）
-     * @param {string} [page] 页码
-     * @param {string} [limit] 每页条数
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -40321,7 +41033,7 @@ export class QQApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public qqbotControllerListConversations(page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public qqbotControllerListConversations(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return QQApiFp(this.configuration).qqbotControllerListConversations(page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -40329,8 +41041,8 @@ export class QQApi extends BaseAPI {
      * 
      * @summary 某用户的聊天记录
      * @param {string} openid 用户 openid（机器人维度唯一）
-     * @param {string} [page] 页码
-     * @param {string} [limit] 每页条数
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [authorization] 
      * @param {string} [deviceId] 
      * @param {string} [deviceName] 
@@ -40338,15 +41050,15 @@ export class QQApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public qqbotControllerListMessages(openid: string, page?: string, limit?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public qqbotControllerListMessages(openid: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return QQApiFp(this.configuration).qqbotControllerListMessages(openid, page, limit, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary 发件池列表（含 DEFERRED 积压与 FAILED 死信）
-     * @param {string} [page] 页码
-     * @param {string} [limit] 每页条数
+     * @param {number} [page] 页码
+     * @param {number} [limit] 每页条数
      * @param {string} [status] 状态：PENDING/SENDING/DEFERRED/SENT/FAILED
      * @param {string} [kind] 类型：INVITE_CODE/REJECT/CHAT/AUTO_REPLY
      * @param {string} [openId] 按收件人过滤
@@ -40357,7 +41069,7 @@ export class QQApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public qqbotControllerListOutbox(page?: string, limit?: string, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
+    public qqbotControllerListOutbox(page?: number, limit?: number, status?: string, kind?: string, openId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig) {
         return QQApiFp(this.configuration).qqbotControllerListOutbox(page, limit, status, kind, openId, authorization, deviceId, deviceName, deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 

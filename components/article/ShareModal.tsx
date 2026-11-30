@@ -170,7 +170,10 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
       confirmText: t("article.blockConfirmBtn"),
       onConfirm: async () => {
         try {
-          await api.messageControllerBlockPrivateUser(String(data.author!.id));
+          await api.messageControllerBlockPrivateUser(
+            String(data.author!.id),
+            {},
+          );
         } catch (error) {
           if (isAuthRedirectedError(error)) return;
           notifyError(t("article.actionFailed"));

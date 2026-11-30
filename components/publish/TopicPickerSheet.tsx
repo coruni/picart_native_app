@@ -95,7 +95,14 @@ const TopicPickerSheet = forwardRef<
       () => {
         setLoading(true);
         api
-          .searchControllerSearchTags(query.trim(), "1", String(PAGE_SIZE))
+          .searchControllerSearchTags(
+            query.trim(),
+            undefined,
+            undefined,
+            undefined,
+            1,
+            PAGE_SIZE,
+          )
           .then((res) => {
             if (cancelled) return;
             setResults(res.data?.data?.list ?? []);
