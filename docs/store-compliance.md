@@ -35,8 +35,11 @@
 | 通知 `POST_NOTIFICATIONS`                                                          | 开启消息推送或在设置页打开推送开关时         | 发送私信、评论、点赞等通知    | 仅在应用内查看消息        |
 | 震动 `VIBRATE`                                                                     | 点赞等交互反馈                    | 触觉反馈，不涉及个人信息     | 无影响              |
 | 网络 `INTERNET`                                                                    | 全程                         | 与服务端通信           | 无法使用             |
+| 网络状态 `ACCESS_NETWORK_STATE` `ACCESS_WIFI_STATE`                                   | 全程                         | 联网前判断当前网络是否可用（微信/QQ SDK 带入） | 无影响              |
 
 **本应用不申请**：麦克风、通讯录、短信、通话记录、精确地理位置、悬浮窗、后台自启动、读取应用列表。
+
+> 最后两行不是运行时权限，不会弹框。`ACCESS_NETWORK_STATE` / `ACCESS_WIFI_STATE` 由 `expo-wechat` 和 `expo-qq` 的库清单合并进来（`INTERNET` 本来就有），只用于联网前判断网络状态。第三方登录 SDK 还会声明 `<queries>` 探测是否装了微信 / QQ，这是 Android 11+ 唤起外部应用的必需声明，不属于读取应用列表。
 
 > 相册写入权限在 `AndroidManifest.xml` 里带 `android:maxSdkVersion="32"`，只对 Android 12 及以下生效；Android 13+ 通过 MediaStore 写入，不申请任何权限。`expo-media-library` 插件配了 `granularPermissions: ["photo","video"]`，因此不会带进 `READ_MEDIA_AUDIO`。iOS 侧对应 `NSPhotoLibraryAddUsageDescription`（仅「添加到相册」，不是全库读取）。
 >

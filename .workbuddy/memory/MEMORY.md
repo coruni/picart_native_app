@@ -162,17 +162,21 @@
 
 ## 状态栏
 
-- **页面级改状态栏一律用声明式 `<StatusBar>`，不要用 `StatusBar.setStyle`**：后者直接写原生、
-  绕开 RN 的状态栏栈，会被 `app/_layout.tsx` 里那个全局 `<StatusBar>` 覆盖回去。
-  写法是 `const isFocused = useIsFocused()`（从 `expo-router` 拿）+
-  `{isFocused ? <StatusBar style="light" /> : null}`，失焦自动出栈还原。
-- 亮色图标的场景：我的页 / 圈子页 / 话题页 / 用户页（顶部有 48% 黑色遮罩或深色头图）。
-- **和命令式写法混用会偶发失效**：`circle/_layout.tsx`、`topic/[id].tsx`、`user/[id].tsx`、
-  `search/index.tsx` 还在 `useFocusEffect` cleanup 里 `StatusBar.setStyle(...)` 直接写原生，
-  它可能晚于本页声明式组件的压栈，把颜色盖回 dark，切 tab 时表现就是「偶尔不生效」。
-  我的页因此额外在 `useFocusEffect` 里聚焦时补写一次 light（下一帧再兜一次），
-  **声明式 `<StatusBar>` 必须保留**，否则栈重算时会失去 light 条目。
-  根治办法是把那 4 个页面也统一成声明式。
+- **页面级改状态栏只能用声明式 `<StatusBar>`，全仓已无 `StatusBar.setStyle` / `setTranslucent` 调用。**
+  命令式写的是原生，不进 RN 的 `_propsStack`；下一次任何 `<StatusBar>` 挂载/卸载触发
+  `_updatePropsStack` 都会把它覆盖掉，反过来说命令式也可能盖掉别人的结果 —— 切 tab 时
+  表现就是「状态栏颜色偶尔不生效」。
+- 写法固定为 `const isFocused = useIsFocused()`（从 `expo-router` 拿）+
+  `{isFocused ? <StatusBar style="light" /> : null}`。**失焦必须卸载**：多个屏幕组件会同时挂着，
+  只在聚焦时渲染，栈顶才会是当前页。
+- 需要动态跟着 state 变（如搜索页 `isSearchMode || isDark ? "light" : "dark"`）就直接把计算值
+  传给 `style`，组件重渲染即可，别再回 `useFocusEffect` 里写。
+- 亮色图标的场景：我的页 / 圈子页 / 话题页 / 用户页（顶部有深色头图或遮罩）。
+- 用户页要 `translucent`（头图顶到状态栏后面），用的是 RN 的组件
+  `<RNStatusBar barStyle="light-content" translucent />`；卸载时会自动回落到
+  `_defaultProps.translucent`（false），不需要手写还原。
+- `app/_layout.tsx` 的全局 `<StatusBar style={isDark ? "light" : "dark"} animated />` 是栈底兜底，
+  不要删；页面级条目都出栈后由它决定颜色。
 
 ## 登录 / 注册
 
@@ -199,3 +203,31 @@
 - **别再写 `options.data` 塞 body**：第五版 spec 补齐 requestBody 后，body 就是对象里的
   `dtoXxxRequest` 字段，旧写法会触发 `assertParamExists` 或类型错误。
 - 生成器换参数风格时，新旧位置参数顺序是一致的，可以按序号机械映射；但要先比对确认。
+
+## 第三方登录
+
+- 走的是 **App 端**接口，不是 web 那套：微信 `POST /user/oauth/wechat/app/login`
+  （交 SDK 给的 `code`）、QQ `POST /user/oauth/qq/app/login`（交 `access_token` + `open_id`）。
+  全流程封装在 `lib/oauth.ts`，别在页面里散着写。
+- 原生 SDK 是 `expo-wechat`（`enablePay: false`）+ `expo-qq`，两者都是 config plugin，
+  **appid 必须同时出现在 `app.config.js` 和 `lib/oauth.ts` 读的那份环境变量里**
+  （`EXPO_PUBLIC_WECHAT_APP_ID` / `EXPO_PUBLIC_QQ_APP_ID` / `EXPO_PUBLIC_OAUTH_UNIVERSAL_LINK`）。
+  改完要 `npx expo prebuild`，清单里的 scheme 才会更新。
+- `app.config.js` 是**包着 `app.json`** 的：plugins 从 `app.json` 读、sdk 相关插件在这里追加，
+  别把同样的插件两边各写一遍。`expo-qq` 的 options 必填，没 appid 时不要挂它，否则 prebuild 崩。
+- **SDK 的结果只走事件回调**（`onAuthResult` / `onLoginFinished`），必须先挂监听再发请求，
+  否则会漏掉同步回来的结果；`lib/oauth.ts` 的 `awaitEvent` 统一处理「只结算一次 + 超时按放弃」。
+- 微信 `errorCode` -2 / -4 是用户取消或拒绝，不要当失败弹提示；QQ 的取消字段在库里拼成
+  `userCancalled`（少一个 l），照抄不要改。
+- 微信 `WXEntryActivity` 由库自己的 AndroidManifest 以 `${applicationId}.wxapi` 别名合并进来，
+  不用手写；`dto.QqAppLoginRequest.payload` 目前不传，格式待后端确认。
+
+### QQ 登录的坑（改 appid 必看）
+
+- **`ExpoQQ.login()` 在安卓上永不 resolve**（库声明了 `promise: Promise` 参数却不调 `resolve`），
+  别 `await` 它；`lib/oauth.ts` 的 `withStart()` 只当它是「发起信号」，结果统一等
+  `onLoginFinished` 事件。微信的 `sendAuthRequest` 同理，别 await。
+- **换 appid 后必须重建 `android/`**：`expo prebuild` 只往清单里追加 scheme、不删旧的，
+  `AuthActivity` 留着旧 `tencent<appid>` 时 QQ 回调直接匹配不上（拉起后没反应）。
+  本机 `--clean` 会被 safe-delete 挡，手动 `mv android android.bak` 再 prebuild 即可。
+- `ExpoQQ.init(appId, universalLink)` 第二个参数安卓侧是非空 String，不能传 `null`。

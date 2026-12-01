@@ -551,12 +551,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let keyword: string; //关键词（按名称/描述过滤） (optional) (default to undefined)
+let sortBy: 'created_at' | 'updated_at' | 'sort' | 'name'; //排序字段 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.achievementControllerFindAll(
+    keyword,
+    sortBy,
+    sortOrder,
     authorization,
     deviceId,
     deviceName,
@@ -568,6 +574,9 @@ const { status, data } = await apiInstance.achievementControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **keyword** | [**string**] | 关键词（按名称/描述过滤） | (optional) defaults to undefined|
+| **sortBy** | [**&#39;created_at&#39; | &#39;updated_at&#39; | &#39;sort&#39; | &#39;name&#39;**]**Array<&#39;created_at&#39; &#124; &#39;updated_at&#39; &#124; &#39;sort&#39; &#124; &#39;name&#39;>** | 排序字段 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -1556,6 +1565,9 @@ const apiInstance = new DefaultApi(configuration);
 let id: string; //路径参数（handler 缺 @Param 注解，由转换器补齐） (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let keyword: string; //关键词 (optional) (default to undefined)
+let categoryId: string; //分类 ID (optional) (default to undefined)
+let type: 'all' | 'image' | 'video'; //类型 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -1565,6 +1577,9 @@ const { status, data } = await apiInstance.articleControllerFindByAuthor(
     id,
     page,
     limit,
+    keyword,
+    categoryId,
+    type,
     authorization,
     deviceId,
     deviceName,
@@ -1579,6 +1594,9 @@ const { status, data } = await apiInstance.articleControllerFindByAuthor(
 | **id** | [**string**] | 路径参数（handler 缺 @Param 注解，由转换器补齐） | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键词 | (optional) defaults to undefined|
+| **categoryId** | [**string**] | 分类 ID | (optional) defaults to undefined|
+| **type** | [**&#39;all&#39; | &#39;image&#39; | &#39;video&#39;**]**Array<&#39;all&#39; &#124; &#39;image&#39; &#124; &#39;video&#39;>** | 类型 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -3710,12 +3728,22 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let status: 'active' | 'inactive'; //状态过滤（非管理员强制 active） (optional) (default to undefined)
+let sortBy: 'created_at' | 'updated_at' | 'sort' | 'title'; //排序字段 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.bannerControllerFindAll(
+    page,
+    limit,
+    status,
+    sortBy,
+    sortOrder,
     authorization,
     deviceId,
     deviceName,
@@ -3727,6 +3755,11 @@ const { status, data } = await apiInstance.bannerControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **status** | [**&#39;active&#39; | &#39;inactive&#39;**]**Array<&#39;active&#39; &#124; &#39;inactive&#39;>** | 状态过滤（非管理员强制 active） | (optional) defaults to undefined|
+| **sortBy** | [**&#39;created_at&#39; | &#39;updated_at&#39; | &#39;sort&#39; | &#39;title&#39;**]**Array<&#39;created_at&#39; &#124; &#39;updated_at&#39; &#124; &#39;sort&#39; &#124; &#39;title&#39;>** | 排序字段 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -7783,12 +7816,26 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let type: 'avatar_frame' | 'comment_bubble' | 'achievement_badge'; //类型 (optional) (default to undefined)
+let status: 'active' | 'inactive'; //状态 (optional) (default to undefined)
+let keyword: string; //关键词（名称/描述） (optional) (default to undefined)
+let sortBy: 'created_at' | 'updated_at' | 'sort' | 'name'; //排序字段 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.decorationControllerFindAll(
+    page,
+    limit,
+    type,
+    status,
+    keyword,
+    sortBy,
+    sortOrder,
     authorization,
     deviceId,
     deviceName,
@@ -7800,6 +7847,13 @@ const { status, data } = await apiInstance.decorationControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **type** | [**&#39;avatar_frame&#39; | &#39;comment_bubble&#39; | &#39;achievement_badge&#39;**]**Array<&#39;avatar_frame&#39; &#124; &#39;comment_bubble&#39; &#124; &#39;achievement_badge&#39;>** | 类型 | (optional) defaults to undefined|
+| **status** | [**&#39;active&#39; | &#39;inactive&#39;**]**Array<&#39;active&#39; &#124; &#39;inactive&#39;>** | 状态 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键词（名称/描述） | (optional) defaults to undefined|
+| **sortBy** | [**&#39;created_at&#39; | &#39;updated_at&#39; | &#39;sort&#39; | &#39;name&#39;**]**Array<&#39;created_at&#39; &#124; &#39;updated_at&#39; &#124; &#39;sort&#39; &#124; &#39;name&#39;>** | 排序字段 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -7852,6 +7906,8 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let status: 'active' | 'inactive'; //状态 (optional) (default to undefined)
+let type: 'avatar_frame' | 'comment_bubble' | 'achievement_badge'; //类型 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -7860,6 +7916,8 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.decorationControllerFindAllActivities(
     page,
     limit,
+    status,
+    type,
     authorization,
     deviceId,
     deviceName,
@@ -7873,6 +7931,8 @@ const { status, data } = await apiInstance.decorationControllerFindAllActivities
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **status** | [**&#39;active&#39; | &#39;inactive&#39;**]**Array<&#39;active&#39; &#124; &#39;inactive&#39;>** | 状态 | (optional) defaults to undefined|
+| **type** | [**&#39;avatar_frame&#39; | &#39;comment_bubble&#39; | &#39;achievement_badge&#39;**]**Array<&#39;avatar_frame&#39; &#124; &#39;comment_bubble&#39; &#124; &#39;achievement_badge&#39;>** | 类型 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -8130,12 +8190,16 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.decorationControllerGetMyAchievementBadges(
+    page,
+    limit,
     authorization,
     deviceId,
     deviceName,
@@ -8147,6 +8211,8 @@ const { status, data } = await apiInstance.decorationControllerGetMyAchievementB
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -8264,12 +8330,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let type: 'avatar_frame' | 'comment_bubble' | 'achievement_badge'; //类型 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.decorationControllerGetMyDecorations(
+    page,
+    limit,
+    type,
     authorization,
     deviceId,
     deviceName,
@@ -8281,6 +8353,9 @@ const { status, data } = await apiInstance.decorationControllerGetMyDecorations(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **type** | [**&#39;avatar_frame&#39; | &#39;comment_bubble&#39; | &#39;achievement_badge&#39;**]**Array<&#39;avatar_frame&#39; &#124; &#39;comment_bubble&#39; &#124; &#39;achievement_badge&#39;>** | 类型 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -8332,6 +8407,9 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let type: 'avatar_frame' | 'comment_bubble' | 'achievement_badge'; //类型 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -8339,6 +8417,9 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.decorationControllerGetUserDecorations(
     userId,
+    page,
+    limit,
+    type,
     authorization,
     deviceId,
     deviceName,
@@ -8351,6 +8432,9 @@ const { status, data } = await apiInstance.decorationControllerGetUserDecoration
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **type** | [**&#39;avatar_frame&#39; | &#39;comment_bubble&#39; | &#39;achievement_badge&#39;**]**Array<&#39;avatar_frame&#39; &#124; &#39;comment_bubble&#39; &#124; &#39;achievement_badge&#39;>** | 类型 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -9112,12 +9196,36 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let keyword: string; //关键词（名称/描述） (optional) (default to undefined)
+let category: string; //分类 (optional) (default to undefined)
+let grouped: boolean; //按分类分组 (optional) (default to undefined)
+let isPublic: boolean; //是否公开 (optional) (default to undefined)
+let onlyFavorites: boolean; //只看收藏 (optional) (default to undefined)
+let status: 'active' | 'inactive'; //状态 (optional) (default to undefined)
+let type: string; //类型 (optional) (default to undefined)
+let userId: string; //用户 ID (optional) (default to undefined)
+let sortBy: 'created_at' | 'updated_at' | 'sort' | 'name'; //排序字段 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.emojiControllerFindAll(
+    page,
+    limit,
+    keyword,
+    category,
+    grouped,
+    isPublic,
+    onlyFavorites,
+    status,
+    type,
+    userId,
+    sortBy,
+    sortOrder,
     authorization,
     deviceId,
     deviceName,
@@ -9129,6 +9237,18 @@ const { status, data } = await apiInstance.emojiControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键词（名称/描述） | (optional) defaults to undefined|
+| **category** | [**string**] | 分类 | (optional) defaults to undefined|
+| **grouped** | [**boolean**] | 按分类分组 | (optional) defaults to undefined|
+| **isPublic** | [**boolean**] | 是否公开 | (optional) defaults to undefined|
+| **onlyFavorites** | [**boolean**] | 只看收藏 | (optional) defaults to undefined|
+| **status** | [**&#39;active&#39; | &#39;inactive&#39;**]**Array<&#39;active&#39; &#124; &#39;inactive&#39;>** | 状态 | (optional) defaults to undefined|
+| **type** | [**string**] | 类型 | (optional) defaults to undefined|
+| **userId** | [**string**] | 用户 ID | (optional) defaults to undefined|
+| **sortBy** | [**&#39;created_at&#39; | &#39;updated_at&#39; | &#39;sort&#39; | &#39;name&#39;**]**Array<&#39;created_at&#39; &#124; &#39;updated_at&#39; &#124; &#39;sort&#39; &#124; &#39;name&#39;>** | 排序字段 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -9316,12 +9436,16 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.emojiControllerGetFavorites(
+    page,
+    limit,
     authorization,
     deviceId,
     deviceName,
@@ -9333,6 +9457,8 @@ const { status, data } = await apiInstance.emojiControllerGetFavorites(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -9383,12 +9509,14 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let limit: number; //返回条数，默认 20 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.emojiControllerGetPopular(
+    limit,
     authorization,
     deviceId,
     deviceName,
@@ -9400,6 +9528,7 @@ const { status, data } = await apiInstance.emojiControllerGetPopular(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **limit** | [**number**] | 返回条数，默认 20 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -9450,12 +9579,14 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let limit: number; //返回条数，默认 20 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.emojiControllerGetRecent(
+    limit,
     authorization,
     deviceId,
     deviceName,
@@ -9467,6 +9598,7 @@ const { status, data } = await apiInstance.emojiControllerGetRecent(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **limit** | [**number**] | 返回条数，默认 20 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10016,12 +10148,22 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let keyword: string; //关键词 (optional) (default to undefined)
+let status: 'active' | 'inactive'; //状态 (optional) (default to undefined)
+let userId: string; //用户 ID (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.emojiPackControllerFindAll(
+    page,
+    limit,
+    keyword,
+    status,
+    userId,
     authorization,
     deviceId,
     deviceName,
@@ -10033,6 +10175,11 @@ const { status, data } = await apiInstance.emojiPackControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键词 | (optional) defaults to undefined|
+| **status** | [**&#39;active&#39; | &#39;inactive&#39;**]**Array<&#39;active&#39; &#124; &#39;inactive&#39;>** | 状态 | (optional) defaults to undefined|
+| **userId** | [**string**] | 用户 ID | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10655,12 +10802,16 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.inviteControllerGetMyInviteEarnings(
+    page,
+    limit,
     authorization,
     deviceId,
     deviceName,
@@ -10672,6 +10823,8 @@ const { status, data } = await apiInstance.inviteControllerGetMyInviteEarnings(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -10722,12 +10875,20 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let keyword: string; //关键词（邀请码/备注） (optional) (default to undefined)
+let status: 'active' | 'inactive' | 'used'; //状态 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.inviteControllerGetMyInvites(
+    page,
+    limit,
+    keyword,
+    status,
     authorization,
     deviceId,
     deviceName,
@@ -10739,6 +10900,10 @@ const { status, data } = await apiInstance.inviteControllerGetMyInvites(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键词（邀请码/备注） | (optional) defaults to undefined|
+| **status** | [**&#39;active&#39; | &#39;inactive&#39; | &#39;used&#39;**]**Array<&#39;active&#39; &#124; &#39;inactive&#39; &#124; &#39;used&#39;>** | 状态 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -14531,6 +14696,9 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let type: 'earn' | 'spend'; //类型 (optional) (default to undefined)
+let source: string; //来源 (optional) (default to undefined)
+let userId: string; //用户 ID (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -14539,6 +14707,9 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.pointsControllerGetAllTransactions(
     page,
     limit,
+    type,
+    source,
+    userId,
     authorization,
     deviceId,
     deviceName,
@@ -14552,6 +14723,9 @@ const { status, data } = await apiInstance.pointsControllerGetAllTransactions(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **type** | [**&#39;earn&#39; | &#39;spend&#39;**]**Array<&#39;earn&#39; &#124; &#39;spend&#39;>** | 类型 | (optional) defaults to undefined|
+| **source** | [**string**] | 来源 | (optional) defaults to undefined|
+| **userId** | [**string**] | 用户 ID | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -14875,6 +15049,8 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let type: 'earn' | 'spend'; //类型 (optional) (default to undefined)
+let source: string; //来源 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -14883,6 +15059,8 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.pointsControllerGetTransactions(
     page,
     limit,
+    type,
+    source,
     authorization,
     deviceId,
     deviceName,
@@ -14896,6 +15074,8 @@ const { status, data } = await apiInstance.pointsControllerGetTransactions(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **type** | [**&#39;earn&#39; | &#39;spend&#39;**]**Array<&#39;earn&#39; &#124; &#39;spend&#39;>** | 类型 | (optional) defaults to undefined|
+| **source** | [**string**] | 来源 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -15019,6 +15199,8 @@ const apiInstance = new DefaultApi(configuration);
 let userId: string; //用户 ID（路径参数 `user_id`） (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let type: 'earn' | 'spend'; //类型 (optional) (default to undefined)
+let source: string; //来源 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -15028,6 +15210,8 @@ const { status, data } = await apiInstance.pointsControllerGetUserTransactions(
     userId,
     page,
     limit,
+    type,
+    source,
     authorization,
     deviceId,
     deviceName,
@@ -15042,6 +15226,8 @@ const { status, data } = await apiInstance.pointsControllerGetUserTransactions(
 | **userId** | [**string**] | 用户 ID（路径参数 &#x60;user_id&#x60;） | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **type** | [**&#39;earn&#39; | &#39;spend&#39;**]**Array<&#39;earn&#39; &#124; &#39;spend&#39;>** | 类型 | (optional) defaults to undefined|
+| **source** | [**string**] | 来源 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -15449,12 +15635,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let code: string; //平台授权码 (optional) (default to undefined)
+let state: string; //防 CSRF state（/url 签发） (optional) (default to undefined)
+let error: string; //平台错误码（用户拒绝授权时） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.qqOAuthControllerWebRedirect(
+    code,
+    state,
+    error,
     authorization,
     deviceId,
     deviceName,
@@ -15466,6 +15658,9 @@ const { status, data } = await apiInstance.qqOAuthControllerWebRedirect(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **code** | [**string**] | 平台授权码 | (optional) defaults to undefined|
+| **state** | [**string**] | 防 CSRF state（/url 签发） | (optional) defaults to undefined|
+| **error** | [**string**] | 平台错误码（用户拒绝授权时） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -15658,12 +15853,30 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let page: number; //页码，默认 1 (optional) (default to undefined)
+let limit: number; //每页条数，默认 20 (optional) (default to undefined)
+let keyword: string; //关键词（举报内容/备注） (optional) (default to undefined)
+let type: 'article' | 'comment' | 'user'; //类型 (optional) (default to undefined)
+let status: 'pending' | 'approved' | 'rejected'; //状态 (optional) (default to undefined)
+let category: string; //分类 (optional) (default to undefined)
+let reporterId: string; //举报人 ID (optional) (default to undefined)
+let sortBy: 'created_at' | 'updated_at' | 'sort' | 'title'; //排序字段 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.reportControllerFindAll(
+    page,
+    limit,
+    keyword,
+    type,
+    status,
+    category,
+    reporterId,
+    sortBy,
+    sortOrder,
     authorization,
     deviceId,
     deviceName,
@@ -15675,6 +15888,15 @@ const { status, data } = await apiInstance.reportControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数，默认 20 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键词（举报内容/备注） | (optional) defaults to undefined|
+| **type** | [**&#39;article&#39; | &#39;comment&#39; | &#39;user&#39;**]**Array<&#39;article&#39; &#124; &#39;comment&#39; &#124; &#39;user&#39;>** | 类型 | (optional) defaults to undefined|
+| **status** | [**&#39;pending&#39; | &#39;approved&#39; | &#39;rejected&#39;**]**Array<&#39;pending&#39; &#124; &#39;approved&#39; &#124; &#39;rejected&#39;>** | 状态 | (optional) defaults to undefined|
+| **category** | [**string**] | 分类 | (optional) defaults to undefined|
+| **reporterId** | [**string**] | 举报人 ID | (optional) defaults to undefined|
+| **sortBy** | [**&#39;created_at&#39; | &#39;updated_at&#39; | &#39;sort&#39; | &#39;title&#39;**]**Array<&#39;created_at&#39; &#124; &#39;updated_at&#39; &#124; &#39;sort&#39; &#124; &#39;title&#39;>** | 排序字段 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17250,9 +17472,10 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let keyword: string; //用户名/昵称关键字 example(alice) (optional) (default to undefined)
-let page: number; //页码 example(1) (optional) (default to undefined)
-let limit: number; //每页条数 example(10) (optional) (default to undefined)
+let keyword: string; //用户名/昵称关键字 (optional) (default to undefined)
+let page: number; //页码 (optional) (default to undefined)
+let limit: number; //每页条数 (optional) (default to undefined)
+let username: string; //用户名 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17262,6 +17485,7 @@ const { status, data } = await apiInstance.searchControllerSearchUsers(
     keyword,
     page,
     limit,
+    username,
     authorization,
     deviceId,
     deviceName,
@@ -17273,9 +17497,10 @@ const { status, data } = await apiInstance.searchControllerSearchUsers(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **keyword** | [**string**] | 用户名/昵称关键字 example(alice) | (optional) defaults to undefined|
-| **page** | [**number**] | 页码 example(1) | (optional) defaults to undefined|
-| **limit** | [**number**] | 每页条数 example(10) | (optional) defaults to undefined|
+| **keyword** | [**string**] | 用户名/昵称关键字 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码 | (optional) defaults to undefined|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **username** | [**string**] | 用户名 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17466,6 +17691,7 @@ const apiInstance = new DefaultApi(configuration);
 
 let startDate: string; //起始日期 YYYY-MM-DD (optional) (default to undefined)
 let endDate: string; //结束日期 YYYY-MM-DD (optional) (default to undefined)
+let days: number; //统计天数，默认 7 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17474,6 +17700,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.statisticsControllerGetTrends(
     startDate,
     endDate,
+    days,
     authorization,
     deviceId,
     deviceName,
@@ -17487,6 +17714,7 @@ const { status, data } = await apiInstance.statisticsControllerGetTrends(
 |------------- | ------------- | ------------- | -------------|
 | **startDate** | [**string**] | 起始日期 YYYY-MM-DD | (optional) defaults to undefined|
 | **endDate** | [**string**] | 结束日期 YYYY-MM-DD | (optional) defaults to undefined|
+| **days** | [**number**] | 统计天数，默认 7 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -18406,6 +18634,8 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let sortBy: 'created_at' | 'updated_at' | 'size' | 'original_name'; //排序字段 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -18414,6 +18644,8 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.uploadControllerFindAll(
     page,
     limit,
+    sortBy,
+    sortOrder,
     authorization,
     deviceId,
     deviceName,
@@ -18427,6 +18659,8 @@ const { status, data } = await apiInstance.uploadControllerFindAll(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **sortBy** | [**&#39;created_at&#39; | &#39;updated_at&#39; | &#39;size&#39; | &#39;original_name&#39;**]**Array<&#39;created_at&#39; &#124; &#39;updated_at&#39; &#124; &#39;size&#39; &#124; &#39;original_name&#39;>** | 排序字段 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -18753,6 +18987,8 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let limit: number; //每批处理条数，默认 100 (optional) (default to undefined)
+let dryRun: boolean; //只统计不写库 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -18760,6 +18996,8 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 let dtoMigrationProcessRequest: DtoMigrationProcessRequest; // (optional)
 
 const { status, data } = await apiInstance.uploadControllerProcessUncompressedImages(
+    limit,
+    dryRun,
     authorization,
     deviceId,
     deviceName,
@@ -18773,6 +19011,8 @@ const { status, data } = await apiInstance.uploadControllerProcessUncompressedIm
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **dtoMigrationProcessRequest** | **DtoMigrationProcessRequest**|  | |
+| **limit** | [**number**] | 每批处理条数，默认 100 | (optional) defaults to undefined|
+| **dryRun** | [**boolean**] | 只统计不写库 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -18989,7 +19229,7 @@ const { status, data } = await apiInstance.uploadControllerUploadFile(
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
 | **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
-| **scene** | [**string**]**Array<&#39;avatar&#39; &#124; &#39;comment&#39; &#124; &#39;article&#39;>** | 场景：article/avatar/comment | (optional) defaults to undefined|
+| **scene** | [**string**] | 场景：article/avatar/comment | (optional) defaults to undefined|
 
 
 ### Return type
@@ -19668,6 +19908,7 @@ const apiInstance = new DefaultApi(configuration);
 let page: number; //页码，默认 1 (optional) (default to undefined)
 let limit: number; //每页条数，默认 10 (optional) (default to undefined)
 let keyword: string; //用户名关键字 (optional) (default to undefined)
+let username: string; //用户名 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -19677,6 +19918,7 @@ const { status, data } = await apiInstance.userControllerFindAll(
     page,
     limit,
     keyword,
+    username,
     authorization,
     deviceId,
     deviceName,
@@ -19691,6 +19933,7 @@ const { status, data } = await apiInstance.userControllerFindAll(
 | **page** | [**number**] | 页码，默认 1 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数，默认 10 | (optional) defaults to undefined|
 | **keyword** | [**string**] | 用户名关键字 | (optional) defaults to undefined|
+| **username** | [**string**] | 用户名 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -19744,6 +19987,7 @@ const apiInstance = new DefaultApi(configuration);
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
 let status: string; //申请状态 (optional) (default to undefined)
+let type: 'personal' | 'enterprise'; //认证类型 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -19753,6 +19997,7 @@ const { status, data } = await apiInstance.userControllerFindApplications(
     page,
     limit,
     status,
+    type,
     authorization,
     deviceId,
     deviceName,
@@ -19767,6 +20012,7 @@ const { status, data } = await apiInstance.userControllerFindApplications(
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
 | **status** | [**string**] | 申请状态 | (optional) defaults to undefined|
+| **type** | [**&#39;personal&#39; | &#39;enterprise&#39;**]**Array<&#39;personal&#39; &#124; &#39;enterprise&#39;>** | 认证类型 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -20097,6 +20343,7 @@ const apiInstance = new DefaultApi(configuration);
 let id: string; //路径参数（handler 缺 @Param 注解，由转换器补齐） (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let keyword: string; //用户名关键字 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -20106,6 +20353,7 @@ const { status, data } = await apiInstance.userControllerGetFollowers(
     id,
     page,
     limit,
+    keyword,
     authorization,
     deviceId,
     deviceName,
@@ -20120,6 +20368,7 @@ const { status, data } = await apiInstance.userControllerGetFollowers(
 | **id** | [**string**] | 路径参数（handler 缺 @Param 注解，由转换器补齐） | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 用户名关键字 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -20243,6 +20492,7 @@ const apiInstance = new DefaultApi(configuration);
 let id: string; //路径参数（handler 缺 @Param 注解，由转换器补齐） (default to undefined)
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let keyword: string; //用户名关键字 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -20252,6 +20502,7 @@ const { status, data } = await apiInstance.userControllerGetFollowings(
     id,
     page,
     limit,
+    keyword,
     authorization,
     deviceId,
     deviceName,
@@ -20266,6 +20517,7 @@ const { status, data } = await apiInstance.userControllerGetFollowings(
 | **id** | [**string**] | 路径参数（handler 缺 @Param 注解，由转换器补齐） | defaults to undefined|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 用户名关键字 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -20726,6 +20978,7 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let days: number; //统计天数，默认 30 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -20734,6 +20987,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.userControllerGetSignInRecords(
     page,
     limit,
+    days,
     authorization,
     deviceId,
     deviceName,
@@ -20747,6 +21001,7 @@ const { status, data } = await apiInstance.userControllerGetSignInRecords(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **days** | [**number**] | 统计天数，默认 30 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21134,6 +21389,7 @@ const apiInstance = new DefaultApi(configuration);
 
 let page: number; //页码 (optional) (default to undefined)
 let limit: number; //每页条数 (optional) (default to undefined)
+let type: 'earn' | 'spend'; //类型 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -21142,6 +21398,7 @@ let deviceType: string; // (optional) (default to '{{deviceType}}')
 const { status, data } = await apiInstance.userControllerGetWalletTransactions(
     page,
     limit,
+    type,
     authorization,
     deviceId,
     deviceName,
@@ -21155,6 +21412,7 @@ const { status, data } = await apiInstance.userControllerGetWalletTransactions(
 |------------- | ------------- | ------------- | -------------|
 | **page** | [**number**] | 页码 | (optional) defaults to undefined|
 | **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **type** | [**&#39;earn&#39; | &#39;spend&#39;**]**Array<&#39;earn&#39; &#124; &#39;spend&#39;>** | 类型 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21276,12 +21534,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let code: string; //平台授权码 (optional) (default to undefined)
+let state: string; //防 CSRF state（/url 签发） (optional) (default to undefined)
+let error: string; //平台错误码（用户拒绝授权时） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerGithubOAuthRedirectCallback(
+    code,
+    state,
+    error,
     authorization,
     deviceId,
     deviceName,
@@ -21293,6 +21557,9 @@ const { status, data } = await apiInstance.userControllerGithubOAuthRedirectCall
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **code** | [**string**] | 平台授权码 | (optional) defaults to undefined|
+| **state** | [**string**] | 防 CSRF state（/url 签发） | (optional) defaults to undefined|
+| **error** | [**string**] | 平台错误码（用户拒绝授权时） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -23116,12 +23383,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let code: string; //平台授权码 (optional) (default to undefined)
+let state: string; //防 CSRF state（/url 签发） (optional) (default to undefined)
+let error: string; //平台错误码（用户拒绝授权时） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.wechatOAuthControllerWebRedirect(
+    code,
+    state,
+    error,
     authorization,
     deviceId,
     deviceName,
@@ -23133,6 +23406,9 @@ const { status, data } = await apiInstance.wechatOAuthControllerWebRedirect(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **code** | [**string**] | 平台授权码 | (optional) defaults to undefined|
+| **state** | [**string**] | 防 CSRF state（/url 签发） | (optional) defaults to undefined|
+| **error** | [**string**] | 平台错误码（用户拒绝授权时） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|

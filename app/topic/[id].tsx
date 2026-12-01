@@ -19,7 +19,7 @@ import {
   NestedScrollViewHeader,
 } from "@sdcx/nested-scroll";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
@@ -289,10 +289,13 @@ export default function TopicScreen() {
     id: string;
     topic?: string;
   }>();
-  const { theme, colors, isDark } = useTheme();
+  const { theme, colors } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+
+  // 顶部是深色头图，这里只要亮色图标；失焦就卸载，避免和别的页面抢状态栏
+  const isFocused = useIsFocused();
 
   const [tag, setTag] = useState<TagDetail | null>(() => {
     if (!topicParam) return null;
@@ -327,15 +330,6 @@ export default function TopicScreen() {
       { key: "latest", title: t("sortLatest") },
     ],
     [t],
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setStyle("light");
-      return () => {
-        StatusBar.setStyle(isDark ? "light" : "dark");
-      };
-    }, [isDark]),
   );
 
   // 拉取话题详情刷新计数 / isFollowed
@@ -505,6 +499,7 @@ export default function TopicScreen() {
       style={[styles.container, { backgroundColor: theme.background }]}
       edges={["left", "right", "bottom"]}
     >
+      {isFocused ? <StatusBar style="light" /> : null}
       {/* 内容层 */}
       <View
         style={[

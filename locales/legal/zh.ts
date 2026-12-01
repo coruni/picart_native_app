@@ -62,8 +62,10 @@ export const privacyZh = `# 隐私政策
 - **Expo（Expo, Inc.）**：应用运行框架，提供构建、更新与原生能力调用。不用于广告或用户画像。隐私政策：[https://expo.dev/privacy](https://expo.dev/privacy)
 - **Firebase Cloud Messaging（Google LLC）**：消息推送通道，用于下发通知。可能获取推送标识、设备型号与系统版本。隐私政策：[https://firebase.google.com/support/privacy](https://firebase.google.com/support/privacy)
 - **Socket.IO**：与我们的自有服务器建立长连接，用于实时消息。数据仅传输至我们的服务器，不涉及第三方。
+- **微信开放平台 SDK（深圳市腾讯计算机系统有限公司）**：仅在你主动点击「微信登录」时调用，用于拉起微信完成授权并取得授权码，不用于分享、支付或其他用途。隐私政策：[https://privacy.qq.com](https://privacy.qq.com)
+- **QQ 互联 SDK（深圳市腾讯计算机系统有限公司）**：仅在你主动点击「QQ 登录」时调用，用于拉起 QQ 完成授权并取得登录票据，不用于分享或其他用途。隐私政策：[https://privacy.qq.com](https://privacy.qq.com)
 
-本应用**未接入**任何广告 SDK、行为分析 SDK 或社交分享 SDK，不会将你的信息用于广告投放或出售给第三方。
+本应用**未接入**任何广告 SDK 或行为分析 SDK；微信 / QQ SDK 只用于登录，不做社交分享，也不会将你的信息用于广告投放或出售给第三方。
 
 ## 四、信息的存储
 

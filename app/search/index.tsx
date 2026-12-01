@@ -27,7 +27,7 @@ import {
   getSearchHistory,
   removeSearchHistory,
 } from "@/utils/searchHistory";
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
@@ -400,15 +400,9 @@ export default function SearchScreen() {
 
   const isSearchMode = submitted.length > 0;
 
-  // 搜索模式下顶部为 primary 深色背景，状态栏用 light；离开页面还原主题默认
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setStyle(isSearchMode ? "light" : isDark ? "light" : "dark");
-      return () => {
-        StatusBar.setStyle(isDark ? "light" : "dark");
-      };
-    }, [isDark, isSearchMode]),
-  );
+  // 搜索模式下顶部是 primary 深色底，状态栏跟着它走；其余情况跟主题
+  const isFocused = useIsFocused();
+  const statusBarStyle = isSearchMode || isDark ? "light" : "dark";
 
   const categories = getCachedCategories() ?? [];
 
@@ -594,6 +588,7 @@ export default function SearchScreen() {
         { backgroundColor: isSearchMode ? theme.primary : theme.card },
       ]}
     >
+      {isFocused ? <StatusBar style={statusBarStyle} /> : null}
       {/* 顶部搜索栏 */}
       <View style={[styles.searchHeader]}>
         <Pressable

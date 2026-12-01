@@ -67,7 +67,10 @@
           "photosPermission": "选择相册中的图片，用于设置头像、主页封面、发布内容与证照材料。",
           "savePhotosPermission": "保存图片到相册。",
           "isAccessMediaLocationEnabled": false,
-          "granularPermissions": ["photo", "video"]
+          "granularPermissions": [
+            "photo",
+            "video"
+          ]
         }
       ],
       [

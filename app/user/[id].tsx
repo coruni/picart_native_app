@@ -37,10 +37,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import {
   router,
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
   useNavigation,
 } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import {
   useCallback,
   useEffect,
@@ -247,7 +247,7 @@ function UserDetails({
 export default function UserScreen() {
   const { id, user } = useLocalSearchParams<{ id?: string; user?: string }>();
   const userId = Array.isArray(id) ? id[0] : id;
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
   const { t } = useTranslation();
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
@@ -323,16 +323,13 @@ export default function UserScreen() {
     theme.secondaryBackground,
   );
 
+  // 头图顶到状态栏后面，所以既要亮色图标也要 translucent
+  const isFocused = useIsFocused();
+
   useFocusEffect(
     useCallback(() => {
       navigation.setOptions({ headerShown: false });
-      StatusBar.setStyle("light");
-      RNStatusBar.setTranslucent(true);
-      return () => {
-        StatusBar.setStyle(isDark ? "light" : "dark");
-        RNStatusBar.setTranslucent(false);
-      };
-    }, [isDark, navigation]),
+    }, [navigation]),
   );
 
   const refreshUser = useCallback(async () => {
@@ -796,6 +793,7 @@ export default function UserScreen() {
       style={[styles.container, { backgroundColor: theme.secondaryBackground }]}
       onLayout={handleRootLayout}
     >
+      {isFocused ? <RNStatusBar barStyle="light-content" translucent /> : null}
       <View
         style={[
           styles.scrollShell,

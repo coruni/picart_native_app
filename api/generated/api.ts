@@ -8102,6 +8102,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 成就列表
+         * @param {string} [keyword] 关键词（按名称/描述过滤）
+         * @param {AchievementControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {AchievementControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -8109,7 +8112,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        achievementControllerFindAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        achievementControllerFindAll: async (keyword?: string, sortBy?: AchievementControllerFindAllSortByEnum, sortOrder?: AchievementControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/achievement`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -8121,6 +8124,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -8839,6 +8854,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 关键词
+         * @param {string} [categoryId] 分类 ID
+         * @param {ArticleControllerFindByAuthorTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -8846,7 +8864,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        articleControllerFindByAuthor: async (id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        articleControllerFindByAuthor: async (id: string, page?: number, limit?: number, keyword?: string, categoryId?: string, type?: ArticleControllerFindByAuthorTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('articleControllerFindByAuthor', 'id', id)
             const localVarPath = `/article/author/{id}`
@@ -8868,6 +8886,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (categoryId !== undefined) {
+                localVarQueryParameter['category_id'] = categoryId;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -10425,6 +10455,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 轮播位列表（管理端）
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {BannerControllerFindAllStatusEnum} [status] 状态过滤（非管理员强制 active）
+         * @param {BannerControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {BannerControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10432,7 +10467,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        bannerControllerFindAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        bannerControllerFindAll: async (page?: number, limit?: number, status?: BannerControllerFindAllStatusEnum, sortBy?: BannerControllerFindAllSortByEnum, sortOrder?: BannerControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/banners`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -10444,6 +10479,26 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -13404,6 +13459,13 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 装饰品商城列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {DecorationControllerFindAllTypeEnum} [type] 类型
+         * @param {DecorationControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [keyword] 关键词（名称/描述）
+         * @param {DecorationControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {DecorationControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13411,7 +13473,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerFindAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        decorationControllerFindAll: async (page?: number, limit?: number, type?: DecorationControllerFindAllTypeEnum, status?: DecorationControllerFindAllStatusEnum, keyword?: string, sortBy?: DecorationControllerFindAllSortByEnum, sortOrder?: DecorationControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/decoration`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -13423,6 +13485,34 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -13452,6 +13542,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 装饰品活动列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {DecorationControllerFindAllActivitiesStatusEnum} [status] 状态
+         * @param {DecorationControllerFindAllActivitiesTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13459,7 +13551,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerFindAllActivities: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        decorationControllerFindAllActivities: async (page?: number, limit?: number, status?: DecorationControllerFindAllActivitiesStatusEnum, type?: DecorationControllerFindAllActivitiesTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/decoration/activity`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -13478,6 +13570,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -13652,6 +13752,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我的成就徽章
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13659,7 +13761,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerGetMyAchievementBadges: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        decorationControllerGetMyAchievementBadges: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/decoration/achievement-badges/my`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -13671,6 +13773,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -13744,6 +13854,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我的装饰品
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {DecorationControllerGetMyDecorationsTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13751,7 +13864,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerGetMyDecorations: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        decorationControllerGetMyDecorations: async (page?: number, limit?: number, type?: DecorationControllerGetMyDecorationsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/decoration/user/my`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -13763,6 +13876,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -13791,6 +13916,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 指定用户装饰品
          * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {DecorationControllerGetUserDecorationsTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -13798,7 +13926,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        decorationControllerGetUserDecorations: async (userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        decorationControllerGetUserDecorations: async (userId: string, page?: number, limit?: number, type?: DecorationControllerGetUserDecorationsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'userId' is not null or undefined
             assertParamExists('decorationControllerGetUserDecorations', 'userId', userId)
             const localVarPath = `/decoration/user/{user_id}`
@@ -13813,6 +13941,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -14353,6 +14493,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 表情列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词（名称/描述）
+         * @param {string} [category] 分类
+         * @param {boolean} [grouped] 按分类分组
+         * @param {boolean} [isPublic] 是否公开
+         * @param {boolean} [onlyFavorites] 只看收藏
+         * @param {EmojiControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [type] 类型
+         * @param {string} [userId] 用户 ID
+         * @param {EmojiControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {EmojiControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -14360,7 +14512,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emojiControllerFindAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        emojiControllerFindAll: async (page?: number, limit?: number, keyword?: string, category?: string, grouped?: boolean, isPublic?: boolean, onlyFavorites?: boolean, status?: EmojiControllerFindAllStatusEnum, type?: string, userId?: string, sortBy?: EmojiControllerFindAllSortByEnum, sortOrder?: EmojiControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/emoji`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -14372,6 +14524,54 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (category !== undefined) {
+                localVarQueryParameter['category'] = category;
+            }
+
+            if (grouped !== undefined) {
+                localVarQueryParameter['grouped'] = grouped;
+            }
+
+            if (isPublic !== undefined) {
+                localVarQueryParameter['is_public'] = isPublic;
+            }
+
+            if (onlyFavorites !== undefined) {
+                localVarQueryParameter['only_favorites'] = onlyFavorites;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -14495,6 +14695,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我收藏的表情
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -14502,7 +14704,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emojiControllerGetFavorites: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        emojiControllerGetFavorites: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/emoji/favorites/list`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -14514,6 +14716,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -14541,6 +14751,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 热门表情
+         * @param {number} [limit] 返回条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -14548,7 +14759,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emojiControllerGetPopular: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        emojiControllerGetPopular: async (limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/emoji/popular/list`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -14560,6 +14771,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -14587,6 +14802,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我最近使用的表情
+         * @param {number} [limit] 返回条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -14594,7 +14810,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emojiControllerGetRecent: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        emojiControllerGetRecent: async (limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/emoji/recent/list`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -14606,6 +14822,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -15000,6 +15220,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 表情包列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词
+         * @param {EmojiPackControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [userId] 用户 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15007,7 +15232,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emojiPackControllerFindAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        emojiPackControllerFindAll: async (page?: number, limit?: number, keyword?: string, status?: EmojiPackControllerFindAllStatusEnum, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/emoji/packs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15019,6 +15244,26 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -15461,6 +15706,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我的邀请收益
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15468,7 +15715,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        inviteControllerGetMyInviteEarnings: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        inviteControllerGetMyInviteEarnings: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/invite/earnings`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15480,6 +15727,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -15507,6 +15762,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 我的邀请码列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词（邀请码/备注）
+         * @param {InviteControllerGetMyInvitesStatusEnum} [status] 状态
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -15514,7 +15773,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        inviteControllerGetMyInvites: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        inviteControllerGetMyInvites: async (page?: number, limit?: number, keyword?: string, status?: InviteControllerGetMyInvitesStatusEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/invite/my`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -15526,6 +15785,22 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -18310,6 +18585,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 全部积分流水（管理端）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {PointsControllerGetAllTransactionsTypeEnum} [type] 类型
+         * @param {string} [source] 来源
+         * @param {string} [userId] 用户 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -18317,7 +18595,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pointsControllerGetAllTransactions: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointsControllerGetAllTransactions: async (page?: number, limit?: number, type?: PointsControllerGetAllTransactionsTypeEnum, source?: string, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/points/transactions/all`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -18336,6 +18614,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
+
+            if (source !== undefined) {
+                localVarQueryParameter['source'] = source;
+            }
+
+            if (userId !== undefined) {
+                localVarQueryParameter['user_id'] = userId;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -18554,6 +18844,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 我的积分流水
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {PointsControllerGetTransactionsTypeEnum} [type] 类型
+         * @param {string} [source] 来源
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -18561,7 +18853,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pointsControllerGetTransactions: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointsControllerGetTransactions: async (page?: number, limit?: number, type?: PointsControllerGetTransactionsTypeEnum, source?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/points/transactions`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -18580,6 +18872,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
+
+            if (source !== undefined) {
+                localVarQueryParameter['source'] = source;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -18661,6 +18961,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {PointsControllerGetUserTransactionsTypeEnum} [type] 类型
+         * @param {string} [source] 来源
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -18668,7 +18970,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pointsControllerGetUserTransactions: async (userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pointsControllerGetUserTransactions: async (userId: string, page?: number, limit?: number, type?: PointsControllerGetUserTransactionsTypeEnum, source?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'userId' is not null or undefined
             assertParamExists('pointsControllerGetUserTransactions', 'userId', userId)
             const localVarPath = `/points/users/{user_id}/transactions`
@@ -18690,6 +18992,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
+
+            if (source !== undefined) {
+                localVarQueryParameter['source'] = source;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -18976,6 +19286,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary [已删除 2026-11-28] QQ 网页回调（重定向模式，302 回前端带 token）
+         * @param {string} [code] 平台授权码
+         * @param {string} [state] 防 CSRF state（/url 签发）
+         * @param {string} [error] 平台错误码（用户拒绝授权时）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -18983,7 +19296,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqOAuthControllerWebRedirect: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        qqOAuthControllerWebRedirect: async (code?: string, state?: string, error?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/oauth/qq/web/callback`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -18995,6 +19308,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (code !== undefined) {
+                localVarQueryParameter['code'] = code;
+            }
+
+            if (state !== undefined) {
+                localVarQueryParameter['state'] = state;
+            }
+
+            if (error !== undefined) {
+                localVarQueryParameter['error'] = error;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -19125,6 +19450,15 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 举报列表（管理端）
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词（举报内容/备注）
+         * @param {ReportControllerFindAllTypeEnum} [type] 类型
+         * @param {ReportControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [category] 分类
+         * @param {string} [reporterId] 举报人 ID
+         * @param {ReportControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {ReportControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -19132,7 +19466,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        reportControllerFindAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        reportControllerFindAll: async (page?: number, limit?: number, keyword?: string, type?: ReportControllerFindAllTypeEnum, status?: ReportControllerFindAllStatusEnum, category?: string, reporterId?: string, sortBy?: ReportControllerFindAllSortByEnum, sortOrder?: ReportControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/report`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -19144,6 +19478,42 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            if (category !== undefined) {
+                localVarQueryParameter['category'] = category;
+            }
+
+            if (reporterId !== undefined) {
+                localVarQueryParameter['reporter_id'] = reporterId;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -20311,9 +20681,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 搜索用户
-         * @param {string} [keyword] 用户名/昵称关键字 example(alice)
-         * @param {number} [page] 页码 example(1)
-         * @param {number} [limit] 每页条数 example(10)
+         * @param {string} [keyword] 用户名/昵称关键字
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [username] 用户名
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -20321,7 +20692,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchUsers: async (keyword?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchControllerSearchUsers: async (keyword?: string, page?: number, limit?: number, username?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/search/users`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -20344,6 +20715,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (username !== undefined) {
+                localVarQueryParameter['username'] = username;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -20469,6 +20844,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 站点趋势统计
          * @param {string} [startDate] 起始日期 YYYY-MM-DD
          * @param {string} [endDate] 结束日期 YYYY-MM-DD
+         * @param {number} [days] 统计天数，默认 7
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -20476,7 +20852,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        statisticsControllerGetTrends: async (startDate?: string, endDate?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        statisticsControllerGetTrends: async (startDate?: string, endDate?: string, days?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/statistics/trends`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -20495,6 +20871,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (endDate !== undefined) {
                 localVarQueryParameter['end_date'] = endDate;
+            }
+
+            if (days !== undefined) {
+                localVarQueryParameter['days'] = days;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -21172,6 +21552,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 上传记录列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {UploadControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {UploadControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -21179,7 +21561,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerFindAll: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadControllerFindAll: async (page?: number, limit?: number, sortBy?: UploadControllerFindAllSortByEnum, sortOrder?: UploadControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/upload`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -21198,6 +21580,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -21419,6 +21809,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 执行本地→S3 迁移
+         * @param {number} [limit] 每批处理条数，默认 100
+         * @param {boolean} [dryRun] 只统计不写库
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -21427,7 +21819,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerProcessUncompressedImages: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadControllerProcessUncompressedImages: async (limit?: number, dryRun?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/upload/migration/process`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -21439,6 +21831,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
+
+            if (dryRun !== undefined) {
+                localVarQueryParameter['dry_run'] = dryRun;
+            }
 
             localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -21579,11 +21979,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
-         * @param {UploadControllerUploadFileSceneEnum} [scene] 场景：article/avatar/comment
+         * @param {string} [scene] 场景：article/avatar/comment
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        uploadControllerUploadFile: async (file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: UploadControllerUploadFileSceneEnum, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        uploadControllerUploadFile: async (file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'file' is not null or undefined
             assertParamExists('uploadControllerUploadFile', 'file', file)
             const localVarPath = `/upload/file`;
@@ -22085,6 +22485,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
          * @param {string} [keyword] 用户名关键字
+         * @param {string} [username] 用户名
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -22092,7 +22493,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerFindAll: async (page?: number, limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerFindAll: async (page?: number, limit?: number, keyword?: string, username?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -22115,6 +22516,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (keyword !== undefined) {
                 localVarQueryParameter['keyword'] = keyword;
+            }
+
+            if (username !== undefined) {
+                localVarQueryParameter['username'] = username;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -22146,6 +22551,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [status] 申请状态
+         * @param {UserControllerFindApplicationsTypeEnum} [type] 认证类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -22153,7 +22559,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerFindApplications: async (page?: number, limit?: number, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerFindApplications: async (page?: number, limit?: number, status?: string, type?: UserControllerFindApplicationsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/certification/admin/applications`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -22176,6 +22582,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (status !== undefined) {
                 localVarQueryParameter['status'] = status;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -22403,6 +22813,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 用户名关键字
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -22410,7 +22821,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGetFollowers: async (id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerGetFollowers: async (id: string, page?: number, limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('userControllerGetFollowers', 'id', id)
             const localVarPath = `/user/{id}/followers`
@@ -22432,6 +22843,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -22513,6 +22928,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 用户名关键字
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -22520,7 +22936,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGetFollowings: async (id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerGetFollowings: async (id: string, page?: number, limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('userControllerGetFollowings', 'id', id)
             const localVarPath = `/user/{id}/followings`
@@ -22542,6 +22958,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['keyword'] = keyword;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -22858,6 +23278,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 签到记录
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {number} [days] 统计天数，默认 30
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -22865,7 +23286,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGetSignInRecords: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerGetSignInRecords: async (page?: number, limit?: number, days?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/sign-in/records`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -22884,6 +23305,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (days !== undefined) {
+                localVarQueryParameter['days'] = days;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -23144,6 +23569,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @summary 钱包流水
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {UserControllerGetWalletTransactionsTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23151,7 +23577,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGetWalletTransactions: async (page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerGetWalletTransactions: async (page?: number, limit?: number, type?: UserControllerGetWalletTransactionsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/wallet/transactions`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23170,6 +23596,10 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             if (limit !== undefined) {
                 localVarQueryParameter['limit'] = limit;
+            }
+
+            if (type !== undefined) {
+                localVarQueryParameter['type'] = type;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -23249,6 +23679,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary [已删除 2026-11-28] GitHub 回调（重定向模式）
+         * @param {string} [code] 平台授权码
+         * @param {string} [state] 防 CSRF state（/url 签发）
+         * @param {string} [error] 平台错误码（用户拒绝授权时）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23256,7 +23689,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGithubOAuthRedirectCallback: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerGithubOAuthRedirectCallback: async (code?: string, state?: string, error?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/oauth/github/callback`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23268,6 +23701,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (code !== undefined) {
+                localVarQueryParameter['code'] = code;
+            }
+
+            if (state !== undefined) {
+                localVarQueryParameter['state'] = state;
+            }
+
+            if (error !== undefined) {
+                localVarQueryParameter['error'] = error;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -24572,6 +25017,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary [已删除 2026-11-28] 微信扫码回调（重定向模式，302 回前端带 token）
+         * @param {string} [code] 平台授权码
+         * @param {string} [state] 防 CSRF state（/url 签发）
+         * @param {string} [error] 平台错误码（用户拒绝授权时）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24579,7 +25027,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        wechatOAuthControllerWebRedirect: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        wechatOAuthControllerWebRedirect: async (code?: string, state?: string, error?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/oauth/wechat/web/callback`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -24591,6 +25039,18 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (code !== undefined) {
+                localVarQueryParameter['code'] = code;
+            }
+
+            if (state !== undefined) {
+                localVarQueryParameter['state'] = state;
+            }
+
+            if (error !== undefined) {
+                localVarQueryParameter['error'] = error;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -24729,6 +25189,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 成就列表
+         * @param {string} [keyword] 关键词（按名称/描述过滤）
+         * @param {AchievementControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {AchievementControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24736,8 +25199,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async achievementControllerFindAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AchievementControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.achievementControllerFindAll(authorization, deviceId, deviceName, deviceType, options);
+        async achievementControllerFindAll(keyword?: string, sortBy?: AchievementControllerFindAllSortByEnum, sortOrder?: AchievementControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AchievementControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.achievementControllerFindAll(keyword, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.achievementControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -24976,6 +25439,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 关键词
+         * @param {string} [categoryId] 分类 ID
+         * @param {ArticleControllerFindByAuthorTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -24983,8 +25449,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async articleControllerFindByAuthor(id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerFindByAuthor(id, page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async articleControllerFindByAuthor(id: string, page?: number, limit?: number, keyword?: string, categoryId?: string, type?: ArticleControllerFindByAuthorTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ArticleControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.articleControllerFindByAuthor(id, page, limit, keyword, categoryId, type, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.articleControllerFindByAuthor']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25499,6 +25965,11 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 轮播位列表（管理端）
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {BannerControllerFindAllStatusEnum} [status] 状态过滤（非管理员强制 active）
+         * @param {BannerControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {BannerControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25506,8 +25977,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async bannerControllerFindAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BannerControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.bannerControllerFindAll(authorization, deviceId, deviceName, deviceType, options);
+        async bannerControllerFindAll(page?: number, limit?: number, status?: BannerControllerFindAllStatusEnum, sortBy?: BannerControllerFindAllSortByEnum, sortOrder?: BannerControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<BannerControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.bannerControllerFindAll(page, limit, status, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.bannerControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26489,6 +26960,13 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 装饰品商城列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {DecorationControllerFindAllTypeEnum} [type] 类型
+         * @param {DecorationControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [keyword] 关键词（名称/描述）
+         * @param {DecorationControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {DecorationControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26496,8 +26974,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async decorationControllerFindAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerFindAll(authorization, deviceId, deviceName, deviceType, options);
+        async decorationControllerFindAll(page?: number, limit?: number, type?: DecorationControllerFindAllTypeEnum, status?: DecorationControllerFindAllStatusEnum, keyword?: string, sortBy?: DecorationControllerFindAllSortByEnum, sortOrder?: DecorationControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerFindAll(page, limit, type, status, keyword, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.decorationControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26507,6 +26985,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 装饰品活动列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {DecorationControllerFindAllActivitiesStatusEnum} [status] 状态
+         * @param {DecorationControllerFindAllActivitiesTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26514,8 +26994,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async decorationControllerFindAllActivities(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerFindAllActivities200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerFindAllActivities(page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async decorationControllerFindAllActivities(page?: number, limit?: number, status?: DecorationControllerFindAllActivitiesStatusEnum, type?: DecorationControllerFindAllActivitiesTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerFindAllActivities200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerFindAllActivities(page, limit, status, type, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.decorationControllerFindAllActivities']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26573,6 +27053,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我的成就徽章
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26580,8 +27062,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async decorationControllerGetMyAchievementBadges(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerGetMyAchievementBadges200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGetMyAchievementBadges(authorization, deviceId, deviceName, deviceType, options);
+        async decorationControllerGetMyAchievementBadges(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerGetMyAchievementBadges200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGetMyAchievementBadges(page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.decorationControllerGetMyAchievementBadges']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26605,6 +27087,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我的装饰品
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {DecorationControllerGetMyDecorationsTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26612,8 +27097,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async decorationControllerGetMyDecorations(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerGetMyAchievementBadges200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGetMyDecorations(authorization, deviceId, deviceName, deviceType, options);
+        async decorationControllerGetMyDecorations(page?: number, limit?: number, type?: DecorationControllerGetMyDecorationsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerGetMyAchievementBadges200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGetMyDecorations(page, limit, type, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.decorationControllerGetMyDecorations']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26622,6 +27107,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 指定用户装饰品
          * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {DecorationControllerGetUserDecorationsTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26629,8 +27117,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async decorationControllerGetUserDecorations(userId: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerGetMyAchievementBadges200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGetUserDecorations(userId, authorization, deviceId, deviceName, deviceType, options);
+        async decorationControllerGetUserDecorations(userId: string, page?: number, limit?: number, type?: DecorationControllerGetUserDecorationsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DecorationControllerGetMyAchievementBadges200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.decorationControllerGetUserDecorations(userId, page, limit, type, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.decorationControllerGetUserDecorations']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26810,6 +27298,18 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 表情列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词（名称/描述）
+         * @param {string} [category] 分类
+         * @param {boolean} [grouped] 按分类分组
+         * @param {boolean} [isPublic] 是否公开
+         * @param {boolean} [onlyFavorites] 只看收藏
+         * @param {EmojiControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [type] 类型
+         * @param {string} [userId] 用户 ID
+         * @param {EmojiControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {EmojiControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26817,8 +27317,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emojiControllerFindAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerFindAll(authorization, deviceId, deviceName, deviceType, options);
+        async emojiControllerFindAll(page?: number, limit?: number, keyword?: string, category?: string, grouped?: boolean, isPublic?: boolean, onlyFavorites?: boolean, status?: EmojiControllerFindAllStatusEnum, type?: string, userId?: string, sortBy?: EmojiControllerFindAllSortByEnum, sortOrder?: EmojiControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerFindAll(page, limit, keyword, category, grouped, isPublic, onlyFavorites, status, type, userId, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.emojiControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26859,6 +27359,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我收藏的表情
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26866,8 +27368,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emojiControllerGetFavorites(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerGetFavorites(authorization, deviceId, deviceName, deviceType, options);
+        async emojiControllerGetFavorites(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerGetFavorites(page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.emojiControllerGetFavorites']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26875,6 +27377,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 热门表情
+         * @param {number} [limit] 返回条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26882,8 +27385,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emojiControllerGetPopular(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerGetPopular200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerGetPopular(authorization, deviceId, deviceName, deviceType, options);
+        async emojiControllerGetPopular(limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerGetPopular200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerGetPopular(limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.emojiControllerGetPopular']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -26891,6 +27394,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我最近使用的表情
+         * @param {number} [limit] 返回条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26898,8 +27402,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emojiControllerGetRecent(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerGetPopular200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerGetRecent(authorization, deviceId, deviceName, deviceType, options);
+        async emojiControllerGetRecent(limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiControllerGetPopular200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiControllerGetRecent(limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.emojiControllerGetRecent']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -27028,6 +27532,11 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 表情包列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词
+         * @param {EmojiPackControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [userId] 用户 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27035,8 +27544,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emojiPackControllerFindAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiPackControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiPackControllerFindAll(authorization, deviceId, deviceName, deviceType, options);
+        async emojiPackControllerFindAll(page?: number, limit?: number, keyword?: string, status?: EmojiPackControllerFindAllStatusEnum, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmojiPackControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emojiPackControllerFindAll(page, limit, keyword, status, userId, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.emojiPackControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -27183,6 +27692,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我的邀请收益
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27190,8 +27701,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async inviteControllerGetMyInviteEarnings(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InviteControllerGetMyInviteEarnings200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.inviteControllerGetMyInviteEarnings(authorization, deviceId, deviceName, deviceType, options);
+        async inviteControllerGetMyInviteEarnings(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InviteControllerGetMyInviteEarnings200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.inviteControllerGetMyInviteEarnings(page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.inviteControllerGetMyInviteEarnings']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -27199,6 +27710,10 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 我的邀请码列表
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词（邀请码/备注）
+         * @param {InviteControllerGetMyInvitesStatusEnum} [status] 状态
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -27206,8 +27721,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async inviteControllerGetMyInvites(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InviteControllerGetMyInvites200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.inviteControllerGetMyInvites(authorization, deviceId, deviceName, deviceType, options);
+        async inviteControllerGetMyInvites(page?: number, limit?: number, keyword?: string, status?: InviteControllerGetMyInvitesStatusEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InviteControllerGetMyInvites200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.inviteControllerGetMyInvites(page, limit, keyword, status, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.inviteControllerGetMyInvites']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28127,6 +28642,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 全部积分流水（管理端）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {PointsControllerGetAllTransactionsTypeEnum} [type] 类型
+         * @param {string} [source] 来源
+         * @param {string} [userId] 用户 ID
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28134,8 +28652,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async pointsControllerGetAllTransactions(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointsControllerGetAllTransactions(page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async pointsControllerGetAllTransactions(page?: number, limit?: number, type?: PointsControllerGetAllTransactionsTypeEnum, source?: string, userId?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointsControllerGetAllTransactions(page, limit, type, source, userId, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.pointsControllerGetAllTransactions']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28210,6 +28728,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 我的积分流水
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {PointsControllerGetTransactionsTypeEnum} [type] 类型
+         * @param {string} [source] 来源
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28217,8 +28737,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async pointsControllerGetTransactions(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointsControllerGetTransactions(page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async pointsControllerGetTransactions(page?: number, limit?: number, type?: PointsControllerGetTransactionsTypeEnum, source?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointsControllerGetTransactions(page, limit, type, source, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.pointsControllerGetTransactions']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28246,6 +28766,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} userId 用户 ID（路径参数 &#x60;user_id&#x60;）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {PointsControllerGetUserTransactionsTypeEnum} [type] 类型
+         * @param {string} [source] 来源
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28253,8 +28775,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async pointsControllerGetUserTransactions(userId: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pointsControllerGetUserTransactions(userId, page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async pointsControllerGetUserTransactions(userId: string, page?: number, limit?: number, type?: PointsControllerGetUserTransactionsTypeEnum, source?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PointsControllerGetTransactions200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pointsControllerGetUserTransactions(userId, page, limit, type, source, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.pointsControllerGetUserTransactions']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28348,6 +28870,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary [已删除 2026-11-28] QQ 网页回调（重定向模式，302 回前端带 token）
+         * @param {string} [code] 平台授权码
+         * @param {string} [state] 防 CSRF state（/url 签发）
+         * @param {string} [error] 平台错误码（用户拒绝授权时）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28355,8 +28880,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async qqOAuthControllerWebRedirect(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebRedirect200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.qqOAuthControllerWebRedirect(authorization, deviceId, deviceName, deviceType, options);
+        async qqOAuthControllerWebRedirect(code?: string, state?: string, error?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebRedirect200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.qqOAuthControllerWebRedirect(code, state, error, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.qqOAuthControllerWebRedirect']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28398,6 +28923,15 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 举报列表（管理端）
+         * @param {number} [page] 页码，默认 1
+         * @param {number} [limit] 每页条数，默认 20
+         * @param {string} [keyword] 关键词（举报内容/备注）
+         * @param {ReportControllerFindAllTypeEnum} [type] 类型
+         * @param {ReportControllerFindAllStatusEnum} [status] 状态
+         * @param {string} [category] 分类
+         * @param {string} [reporterId] 举报人 ID
+         * @param {ReportControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {ReportControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28405,8 +28939,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async reportControllerFindAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReportControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.reportControllerFindAll(authorization, deviceId, deviceName, deviceType, options);
+        async reportControllerFindAll(page?: number, limit?: number, keyword?: string, type?: ReportControllerFindAllTypeEnum, status?: ReportControllerFindAllStatusEnum, category?: string, reporterId?: string, sortBy?: ReportControllerFindAllSortByEnum, sortOrder?: ReportControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ReportControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.reportControllerFindAll(page, limit, keyword, type, status, category, reporterId, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.reportControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28787,9 +29321,10 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 搜索用户
-         * @param {string} [keyword] 用户名/昵称关键字 example(alice)
-         * @param {number} [page] 页码 example(1)
-         * @param {number} [limit] 每页条数 example(10)
+         * @param {string} [keyword] 用户名/昵称关键字
+         * @param {number} [page] 页码
+         * @param {number} [limit] 每页条数
+         * @param {string} [username] 用户名
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28797,8 +29332,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchControllerSearchUsers(keyword?: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchUsers200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSearchUsers(keyword, page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async searchControllerSearchUsers(keyword?: string, page?: number, limit?: number, username?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchUsers200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSearchUsers(keyword, page, limit, username, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.searchControllerSearchUsers']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28841,6 +29376,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 站点趋势统计
          * @param {string} [startDate] 起始日期 YYYY-MM-DD
          * @param {string} [endDate] 结束日期 YYYY-MM-DD
+         * @param {number} [days] 统计天数，默认 7
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -28848,8 +29384,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async statisticsControllerGetTrends(startDate?: string, endDate?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StatisticsControllerGetTrends200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.statisticsControllerGetTrends(startDate, endDate, authorization, deviceId, deviceName, deviceType, options);
+        async statisticsControllerGetTrends(startDate?: string, endDate?: string, days?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StatisticsControllerGetTrends200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.statisticsControllerGetTrends(startDate, endDate, days, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.statisticsControllerGetTrends']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29071,6 +29607,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 上传记录列表
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {UploadControllerFindAllSortByEnum} [sortBy] 排序字段
+         * @param {UploadControllerFindAllSortOrderEnum} [sortOrder] 排序方向
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29078,8 +29616,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadControllerFindAll(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerFindAll(page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async uploadControllerFindAll(page?: number, limit?: number, sortBy?: UploadControllerFindAllSortByEnum, sortOrder?: UploadControllerFindAllSortOrderEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerFindAll(page, limit, sortBy, sortOrder, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29153,6 +29691,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 执行本地→S3 迁移
+         * @param {number} [limit] 每批处理条数，默认 100
+         * @param {boolean} [dryRun] 只统计不写库
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29161,8 +29701,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadControllerProcessUncompressedImages(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerProcessUncompressedImages200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerProcessUncompressedImages(authorization, deviceId, deviceName, deviceType, dtoMigrationProcessRequest, options);
+        async uploadControllerProcessUncompressedImages(limit?: number, dryRun?: boolean, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, dtoMigrationProcessRequest?: DtoMigrationProcessRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerProcessUncompressedImages200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerProcessUncompressedImages(limit, dryRun, authorization, deviceId, deviceName, deviceType, dtoMigrationProcessRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadControllerProcessUncompressedImages']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29209,11 +29749,11 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
-         * @param {UploadControllerUploadFileSceneEnum} [scene] 场景：article/avatar/comment
+         * @param {string} [scene] 场景：article/avatar/comment
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async uploadControllerUploadFile(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: UploadControllerUploadFileSceneEnum, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerUploadAvatar200Response>> {
+        async uploadControllerUploadFile(file: File, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, scene?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UploadControllerUploadAvatar200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.uploadControllerUploadFile(file, authorization, deviceId, deviceName, deviceType, scene, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.uploadControllerUploadFile']?.[localVarOperationServerIndex]?.url;
@@ -29376,6 +29916,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {number} [page] 页码，默认 1
          * @param {number} [limit] 每页条数，默认 10
          * @param {string} [keyword] 用户名关键字
+         * @param {string} [username] 用户名
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29383,8 +29924,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerFindAll(page?: number, limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindAll(page, limit, keyword, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerFindAll(page?: number, limit?: number, keyword?: string, username?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindAll(page, limit, keyword, username, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29395,6 +29936,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
          * @param {string} [status] 申请状态
+         * @param {UserControllerFindApplicationsTypeEnum} [type] 认证类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29402,8 +29944,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerFindApplications(page?: number, limit?: number, status?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindApplications200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindApplications(page, limit, status, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerFindApplications(page?: number, limit?: number, status?: string, type?: UserControllerFindApplicationsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindApplications200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindApplications(page, limit, status, type, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerFindApplications']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29481,6 +30023,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 用户名关键字
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29488,8 +30031,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerGetFollowers(id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetFollowers(id, page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerGetFollowers(id: string, page?: number, limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetFollowers(id, page, limit, keyword, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerGetFollowers']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29517,6 +30060,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} id 路径参数（handler 缺 @Param 注解，由转换器补齐）
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {string} [keyword] 用户名关键字
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29524,8 +30068,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerGetFollowings(id: string, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetFollowings(id, page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerGetFollowings(id: string, page?: number, limit?: number, keyword?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetFollowings(id, page, limit, keyword, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerGetFollowings']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29633,6 +30177,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 签到记录
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {number} [days] 统计天数，默认 30
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29640,8 +30185,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerGetSignInRecords(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetSignInRecords200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetSignInRecords(page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerGetSignInRecords(page?: number, limit?: number, days?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetSignInRecords200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetSignInRecords(page, limit, days, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerGetSignInRecords']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29731,6 +30276,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @summary 钱包流水
          * @param {number} [page] 页码
          * @param {number} [limit] 每页条数
+         * @param {UserControllerGetWalletTransactionsTypeEnum} [type] 类型
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29738,8 +30284,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerGetWalletTransactions(page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetWalletTransactions200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetWalletTransactions(page, limit, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerGetWalletTransactions(page?: number, limit?: number, type?: UserControllerGetWalletTransactionsTypeEnum, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetWalletTransactions200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetWalletTransactions(page, limit, type, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerGetWalletTransactions']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29764,6 +30310,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary [已删除 2026-11-28] GitHub 回调（重定向模式）
+         * @param {string} [code] 平台授权码
+         * @param {string} [state] 防 CSRF state（/url 签发）
+         * @param {string} [error] 平台错误码（用户拒绝授权时）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29771,8 +30320,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerGithubOAuthRedirectCallback(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebRedirect200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGithubOAuthRedirectCallback(authorization, deviceId, deviceName, deviceType, options);
+        async userControllerGithubOAuthRedirectCallback(code?: string, state?: string, error?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebRedirect200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGithubOAuthRedirectCallback(code, state, error, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerGithubOAuthRedirectCallback']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -30206,6 +30755,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary [已删除 2026-11-28] 微信扫码回调（重定向模式，302 回前端带 token）
+         * @param {string} [code] 平台授权码
+         * @param {string} [state] 防 CSRF state（/url 签发）
+         * @param {string} [error] 平台错误码（用户拒绝授权时）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30213,8 +30765,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async wechatOAuthControllerWebRedirect(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebRedirect200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.wechatOAuthControllerWebRedirect(authorization, deviceId, deviceName, deviceType, options);
+        async wechatOAuthControllerWebRedirect(code?: string, state?: string, error?: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebRedirect200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.wechatOAuthControllerWebRedirect(code, state, error, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.wechatOAuthControllerWebRedirect']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -30283,7 +30835,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         achievementControllerFindAll(requestParameters: DefaultApiAchievementControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<AchievementControllerFindAll200Response> {
-            return localVarFp.achievementControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.achievementControllerFindAll(requestParameters.keyword, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30423,7 +30975,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         articleControllerFindByAuthor(requestParameters: DefaultApiArticleControllerFindByAuthorRequest, options?: RawAxiosRequestConfig): AxiosPromise<ArticleControllerFindAll200Response> {
-            return localVarFp.articleControllerFindByAuthor(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.articleControllerFindByAuthor(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.categoryId, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -30723,7 +31275,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         bannerControllerFindAll(requestParameters: DefaultApiBannerControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<BannerControllerFindAll200Response> {
-            return localVarFp.bannerControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.bannerControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31293,7 +31845,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         decorationControllerFindAll(requestParameters: DefaultApiDecorationControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerFindAll200Response> {
-            return localVarFp.decorationControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.decorationControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.status, requestParameters.keyword, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31303,7 +31855,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         decorationControllerFindAllActivities(requestParameters: DefaultApiDecorationControllerFindAllActivitiesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerFindAllActivities200Response> {
-            return localVarFp.decorationControllerFindAllActivities(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.decorationControllerFindAllActivities(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31343,7 +31895,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         decorationControllerGetMyAchievementBadges(requestParameters: DefaultApiDecorationControllerGetMyAchievementBadgesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerGetMyAchievementBadges200Response> {
-            return localVarFp.decorationControllerGetMyAchievementBadges(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.decorationControllerGetMyAchievementBadges(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31363,7 +31915,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         decorationControllerGetMyDecorations(requestParameters: DefaultApiDecorationControllerGetMyDecorationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerGetMyAchievementBadges200Response> {
-            return localVarFp.decorationControllerGetMyDecorations(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.decorationControllerGetMyDecorations(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31373,7 +31925,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         decorationControllerGetUserDecorations(requestParameters: DefaultApiDecorationControllerGetUserDecorationsRequest, options?: RawAxiosRequestConfig): AxiosPromise<DecorationControllerGetMyAchievementBadges200Response> {
-            return localVarFp.decorationControllerGetUserDecorations(requestParameters.userId, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.decorationControllerGetUserDecorations(requestParameters.userId, requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31483,7 +32035,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         emojiControllerFindAll(requestParameters: DefaultApiEmojiControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<EmojiControllerFindAll200Response> {
-            return localVarFp.emojiControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.emojiControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.category, requestParameters.grouped, requestParameters.isPublic, requestParameters.onlyFavorites, requestParameters.status, requestParameters.type, requestParameters.userId, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31513,7 +32065,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         emojiControllerGetFavorites(requestParameters: DefaultApiEmojiControllerGetFavoritesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<EmojiControllerFindAll200Response> {
-            return localVarFp.emojiControllerGetFavorites(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.emojiControllerGetFavorites(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31523,7 +32075,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         emojiControllerGetPopular(requestParameters: DefaultApiEmojiControllerGetPopularRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<EmojiControllerGetPopular200Response> {
-            return localVarFp.emojiControllerGetPopular(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.emojiControllerGetPopular(requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31533,7 +32085,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         emojiControllerGetRecent(requestParameters: DefaultApiEmojiControllerGetRecentRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<EmojiControllerGetPopular200Response> {
-            return localVarFp.emojiControllerGetRecent(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.emojiControllerGetRecent(requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31613,7 +32165,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         emojiPackControllerFindAll(requestParameters: DefaultApiEmojiPackControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<EmojiPackControllerFindAll200Response> {
-            return localVarFp.emojiPackControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.emojiPackControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.status, requestParameters.userId, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31703,7 +32255,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         inviteControllerGetMyInviteEarnings(requestParameters: DefaultApiInviteControllerGetMyInviteEarningsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<InviteControllerGetMyInviteEarnings200Response> {
-            return localVarFp.inviteControllerGetMyInviteEarnings(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.inviteControllerGetMyInviteEarnings(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -31713,7 +32265,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         inviteControllerGetMyInvites(requestParameters: DefaultApiInviteControllerGetMyInvitesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<InviteControllerGetMyInvites200Response> {
-            return localVarFp.inviteControllerGetMyInvites(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.inviteControllerGetMyInvites(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.status, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32243,7 +32795,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         pointsControllerGetAllTransactions(requestParameters: DefaultApiPointsControllerGetAllTransactionsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<PointsControllerGetTransactions200Response> {
-            return localVarFp.pointsControllerGetAllTransactions(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.pointsControllerGetAllTransactions(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.source, requestParameters.userId, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32293,7 +32845,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         pointsControllerGetTransactions(requestParameters: DefaultApiPointsControllerGetTransactionsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<PointsControllerGetTransactions200Response> {
-            return localVarFp.pointsControllerGetTransactions(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.pointsControllerGetTransactions(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.source, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32313,7 +32865,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         pointsControllerGetUserTransactions(requestParameters: DefaultApiPointsControllerGetUserTransactionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<PointsControllerGetTransactions200Response> {
-            return localVarFp.pointsControllerGetUserTransactions(requestParameters.userId, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.pointsControllerGetUserTransactions(requestParameters.userId, requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.source, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32373,7 +32925,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         qqOAuthControllerWebRedirect(requestParameters: DefaultApiQqOAuthControllerWebRedirectRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebRedirect200Response> {
-            return localVarFp.qqOAuthControllerWebRedirect(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.qqOAuthControllerWebRedirect(requestParameters.code, requestParameters.state, requestParameters.error, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32403,7 +32955,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         reportControllerFindAll(requestParameters: DefaultApiReportControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ReportControllerFindAll200Response> {
-            return localVarFp.reportControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.reportControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.type, requestParameters.status, requestParameters.category, requestParameters.reporterId, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32623,7 +33175,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         searchControllerSearchUsers(requestParameters: DefaultApiSearchControllerSearchUsersRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchUsers200Response> {
-            return localVarFp.searchControllerSearchUsers(requestParameters.keyword, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.searchControllerSearchUsers(requestParameters.keyword, requestParameters.page, requestParameters.limit, requestParameters.username, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32653,7 +33205,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         statisticsControllerGetTrends(requestParameters: DefaultApiStatisticsControllerGetTrendsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<StatisticsControllerGetTrends200Response> {
-            return localVarFp.statisticsControllerGetTrends(requestParameters.startDate, requestParameters.endDate, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.statisticsControllerGetTrends(requestParameters.startDate, requestParameters.endDate, requestParameters.days, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32783,7 +33335,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         uploadControllerFindAll(requestParameters: DefaultApiUploadControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerFindAll200Response> {
-            return localVarFp.uploadControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.uploadControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32833,7 +33385,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         uploadControllerProcessUncompressedImages(requestParameters: DefaultApiUploadControllerProcessUncompressedImagesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UploadControllerProcessUncompressedImages200Response> {
-            return localVarFp.uploadControllerProcessUncompressedImages(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, requestParameters.dtoMigrationProcessRequest, options).then((request) => request(axios, basePath));
+            return localVarFp.uploadControllerProcessUncompressedImages(requestParameters.limit, requestParameters.dryRun, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, requestParameters.dtoMigrationProcessRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32963,7 +33515,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerFindAll(requestParameters: DefaultApiUserControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerFindAll200Response> {
-            return localVarFp.userControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.username, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -32973,7 +33525,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerFindApplications(requestParameters: DefaultApiUserControllerFindApplicationsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerFindApplications200Response> {
-            return localVarFp.userControllerFindApplications(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerFindApplications(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33023,7 +33575,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerGetFollowers(requestParameters: DefaultApiUserControllerGetFollowersRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerFindAll200Response> {
-            return localVarFp.userControllerGetFollowers(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerGetFollowers(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33043,7 +33595,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerGetFollowings(requestParameters: DefaultApiUserControllerGetFollowingsRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerFindAll200Response> {
-            return localVarFp.userControllerGetFollowings(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerGetFollowings(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33113,7 +33665,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerGetSignInRecords(requestParameters: DefaultApiUserControllerGetSignInRecordsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetSignInRecords200Response> {
-            return localVarFp.userControllerGetSignInRecords(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerGetSignInRecords(requestParameters.page, requestParameters.limit, requestParameters.days, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33173,7 +33725,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerGetWalletTransactions(requestParameters: DefaultApiUserControllerGetWalletTransactionsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetWalletTransactions200Response> {
-            return localVarFp.userControllerGetWalletTransactions(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerGetWalletTransactions(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33193,7 +33745,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerGithubOAuthRedirectCallback(requestParameters: DefaultApiUserControllerGithubOAuthRedirectCallbackRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebRedirect200Response> {
-            return localVarFp.userControllerGithubOAuthRedirectCallback(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerGithubOAuthRedirectCallback(requestParameters.code, requestParameters.state, requestParameters.error, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33453,7 +34005,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         wechatOAuthControllerWebRedirect(requestParameters: DefaultApiWechatOAuthControllerWebRedirectRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebRedirect200Response> {
-            return localVarFp.wechatOAuthControllerWebRedirect(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.wechatOAuthControllerWebRedirect(requestParameters.code, requestParameters.state, requestParameters.error, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33554,6 +34106,21 @@ export interface DefaultApiAchievementControllerCreateRequest {
  * Request parameters for achievementControllerFindAll operation in DefaultApi.
  */
 export interface DefaultApiAchievementControllerFindAllRequest {
+    /**
+     * 关键词（按名称/描述过滤）
+     */
+    readonly keyword?: string
+
+    /**
+     * 排序字段
+     */
+    readonly sortBy?: AchievementControllerFindAllSortByEnum
+
+    /**
+     * 排序方向
+     */
+    readonly sortOrder?: AchievementControllerFindAllSortOrderEnum
+
     /**
      * 
      */
@@ -34006,6 +34573,21 @@ export interface DefaultApiArticleControllerFindByAuthorRequest {
      * 每页条数
      */
     readonly limit?: number
+
+    /**
+     * 关键词
+     */
+    readonly keyword?: string
+
+    /**
+     * 分类 ID
+     */
+    readonly categoryId?: string
+
+    /**
+     * 类型
+     */
+    readonly type?: ArticleControllerFindByAuthorTypeEnum
 
     /**
      * 
@@ -34945,6 +35527,31 @@ export interface DefaultApiBannerControllerFindActiveRequest {
  * Request parameters for bannerControllerFindAll operation in DefaultApi.
  */
 export interface DefaultApiBannerControllerFindAllRequest {
+    /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 状态过滤（非管理员强制 active）
+     */
+    readonly status?: BannerControllerFindAllStatusEnum
+
+    /**
+     * 排序字段
+     */
+    readonly sortBy?: BannerControllerFindAllSortByEnum
+
+    /**
+     * 排序方向
+     */
+    readonly sortOrder?: BannerControllerFindAllSortOrderEnum
+
     /**
      * 
      */
@@ -36695,6 +37302,41 @@ export interface DefaultApiDecorationControllerCreateActivityRequest {
  */
 export interface DefaultApiDecorationControllerFindAllRequest {
     /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 类型
+     */
+    readonly type?: DecorationControllerFindAllTypeEnum
+
+    /**
+     * 状态
+     */
+    readonly status?: DecorationControllerFindAllStatusEnum
+
+    /**
+     * 关键词（名称/描述）
+     */
+    readonly keyword?: string
+
+    /**
+     * 排序字段
+     */
+    readonly sortBy?: DecorationControllerFindAllSortByEnum
+
+    /**
+     * 排序方向
+     */
+    readonly sortOrder?: DecorationControllerFindAllSortOrderEnum
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -36728,6 +37370,16 @@ export interface DefaultApiDecorationControllerFindAllActivitiesRequest {
      * 每页条数
      */
     readonly limit?: number
+
+    /**
+     * 状态
+     */
+    readonly status?: DecorationControllerFindAllActivitiesStatusEnum
+
+    /**
+     * 类型
+     */
+    readonly type?: DecorationControllerFindAllActivitiesTypeEnum
 
     /**
      * 
@@ -36840,6 +37492,16 @@ export interface DefaultApiDecorationControllerGetCurrentDecorationsRequest {
  */
 export interface DefaultApiDecorationControllerGetMyAchievementBadgesRequest {
     /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -36890,6 +37552,21 @@ export interface DefaultApiDecorationControllerGetMyActivityProgressRequest {
  */
 export interface DefaultApiDecorationControllerGetMyDecorationsRequest {
     /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 类型
+     */
+    readonly type?: DecorationControllerGetMyDecorationsTypeEnum
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -36918,6 +37595,21 @@ export interface DefaultApiDecorationControllerGetUserDecorationsRequest {
      * 用户 ID（路径参数 &#x60;user_id&#x60;）
      */
     readonly userId: string
+
+    /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 类型
+     */
+    readonly type?: DecorationControllerGetUserDecorationsTypeEnum
 
     /**
      * 
@@ -37240,6 +37932,66 @@ export interface DefaultApiEmojiControllerCreateRequest {
  */
 export interface DefaultApiEmojiControllerFindAllRequest {
     /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 关键词（名称/描述）
+     */
+    readonly keyword?: string
+
+    /**
+     * 分类
+     */
+    readonly category?: string
+
+    /**
+     * 按分类分组
+     */
+    readonly grouped?: boolean
+
+    /**
+     * 是否公开
+     */
+    readonly isPublic?: boolean
+
+    /**
+     * 只看收藏
+     */
+    readonly onlyFavorites?: boolean
+
+    /**
+     * 状态
+     */
+    readonly status?: EmojiControllerFindAllStatusEnum
+
+    /**
+     * 类型
+     */
+    readonly type?: string
+
+    /**
+     * 用户 ID
+     */
+    readonly userId?: string
+
+    /**
+     * 排序字段
+     */
+    readonly sortBy?: EmojiControllerFindAllSortByEnum
+
+    /**
+     * 排序方向
+     */
+    readonly sortOrder?: EmojiControllerFindAllSortOrderEnum
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -37320,6 +38072,16 @@ export interface DefaultApiEmojiControllerGetCategoriesRequest {
  */
 export interface DefaultApiEmojiControllerGetFavoritesRequest {
     /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -37345,6 +38107,11 @@ export interface DefaultApiEmojiControllerGetFavoritesRequest {
  */
 export interface DefaultApiEmojiControllerGetPopularRequest {
     /**
+     * 返回条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -37369,6 +38136,11 @@ export interface DefaultApiEmojiControllerGetPopularRequest {
  * Request parameters for emojiControllerGetRecent operation in DefaultApi.
  */
 export interface DefaultApiEmojiControllerGetRecentRequest {
+    /**
+     * 返回条数，默认 20
+     */
+    readonly limit?: number
+
     /**
      * 
      */
@@ -37605,6 +38377,31 @@ export interface DefaultApiEmojiPackControllerCreateRequest {
  * Request parameters for emojiPackControllerFindAll operation in DefaultApi.
  */
 export interface DefaultApiEmojiPackControllerFindAllRequest {
+    /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 关键词
+     */
+    readonly keyword?: string
+
+    /**
+     * 状态
+     */
+    readonly status?: EmojiPackControllerFindAllStatusEnum
+
+    /**
+     * 用户 ID
+     */
+    readonly userId?: string
+
     /**
      * 
      */
@@ -37877,6 +38674,16 @@ export interface DefaultApiInviteControllerGetInviteStatsRequest {
  */
 export interface DefaultApiInviteControllerGetMyInviteEarningsRequest {
     /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -37901,6 +38708,26 @@ export interface DefaultApiInviteControllerGetMyInviteEarningsRequest {
  * Request parameters for inviteControllerGetMyInvites operation in DefaultApi.
  */
 export interface DefaultApiInviteControllerGetMyInvitesRequest {
+    /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 关键词（邀请码/备注）
+     */
+    readonly keyword?: string
+
+    /**
+     * 状态
+     */
+    readonly status?: InviteControllerGetMyInvitesStatusEnum
+
     /**
      * 
      */
@@ -39561,6 +40388,21 @@ export interface DefaultApiPointsControllerGetAllTransactionsRequest {
     readonly limit?: number
 
     /**
+     * 类型
+     */
+    readonly type?: PointsControllerGetAllTransactionsTypeEnum
+
+    /**
+     * 来源
+     */
+    readonly source?: string
+
+    /**
+     * 用户 ID
+     */
+    readonly userId?: string
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -39701,6 +40543,16 @@ export interface DefaultApiPointsControllerGetTransactionsRequest {
     readonly limit?: number
 
     /**
+     * 类型
+     */
+    readonly type?: PointsControllerGetTransactionsTypeEnum
+
+    /**
+     * 来源
+     */
+    readonly source?: string
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -39769,6 +40621,16 @@ export interface DefaultApiPointsControllerGetUserTransactionsRequest {
      * 每页条数
      */
     readonly limit?: number
+
+    /**
+     * 类型
+     */
+    readonly type?: PointsControllerGetUserTransactionsTypeEnum
+
+    /**
+     * 来源
+     */
+    readonly source?: string
 
     /**
      * 
@@ -39939,6 +40801,21 @@ export interface DefaultApiQqOAuthControllerWebCallbackRequest {
  */
 export interface DefaultApiQqOAuthControllerWebRedirectRequest {
     /**
+     * 平台授权码
+     */
+    readonly code?: string
+
+    /**
+     * 防 CSRF state（/url 签发）
+     */
+    readonly state?: string
+
+    /**
+     * 平台错误码（用户拒绝授权时）
+     */
+    readonly error?: string
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -40020,6 +40897,51 @@ export interface DefaultApiReportControllerCreateRequest {
  * Request parameters for reportControllerFindAll operation in DefaultApi.
  */
 export interface DefaultApiReportControllerFindAllRequest {
+    /**
+     * 页码，默认 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数，默认 20
+     */
+    readonly limit?: number
+
+    /**
+     * 关键词（举报内容/备注）
+     */
+    readonly keyword?: string
+
+    /**
+     * 类型
+     */
+    readonly type?: ReportControllerFindAllTypeEnum
+
+    /**
+     * 状态
+     */
+    readonly status?: ReportControllerFindAllStatusEnum
+
+    /**
+     * 分类
+     */
+    readonly category?: string
+
+    /**
+     * 举报人 ID
+     */
+    readonly reporterId?: string
+
+    /**
+     * 排序字段
+     */
+    readonly sortBy?: ReportControllerFindAllSortByEnum
+
+    /**
+     * 排序方向
+     */
+    readonly sortOrder?: ReportControllerFindAllSortOrderEnum
+
     /**
      * 
      */
@@ -40735,19 +41657,24 @@ export interface DefaultApiSearchControllerSearchTagsRequest {
  */
 export interface DefaultApiSearchControllerSearchUsersRequest {
     /**
-     * 用户名/昵称关键字 example(alice)
+     * 用户名/昵称关键字
      */
     readonly keyword?: string
 
     /**
-     * 页码 example(1)
+     * 页码
      */
     readonly page?: number
 
     /**
-     * 每页条数 example(10)
+     * 每页条数
      */
     readonly limit?: number
+
+    /**
+     * 用户名
+     */
+    readonly username?: string
 
     /**
      * 
@@ -40835,6 +41762,11 @@ export interface DefaultApiStatisticsControllerGetTrendsRequest {
      * 结束日期 YYYY-MM-DD
      */
     readonly endDate?: string
+
+    /**
+     * 统计天数，默认 7
+     */
+    readonly days?: number
 
     /**
      * 
@@ -41263,6 +42195,16 @@ export interface DefaultApiUploadControllerFindAllRequest {
     readonly limit?: number
 
     /**
+     * 排序字段
+     */
+    readonly sortBy?: UploadControllerFindAllSortByEnum
+
+    /**
+     * 排序方向
+     */
+    readonly sortOrder?: UploadControllerFindAllSortOrderEnum
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -41395,6 +42337,16 @@ export interface DefaultApiUploadControllerGetUploadConfigRequest {
  */
 export interface DefaultApiUploadControllerProcessUncompressedImagesRequest {
     /**
+     * 每批处理条数，默认 100
+     */
+    readonly limit?: number
+
+    /**
+     * 只统计不写库
+     */
+    readonly dryRun?: boolean
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -41509,7 +42461,7 @@ export interface DefaultApiUploadControllerUploadFileRequest {
     /**
      * 场景：article/avatar/comment
      */
-    readonly scene?: UploadControllerUploadFileSceneEnum
+    readonly scene?: string
 }
 
 /**
@@ -41777,6 +42729,11 @@ export interface DefaultApiUserControllerFindAllRequest {
     readonly keyword?: string
 
     /**
+     * 用户名
+     */
+    readonly username?: string
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -41815,6 +42772,11 @@ export interface DefaultApiUserControllerFindApplicationsRequest {
      * 申请状态
      */
     readonly status?: string
+
+    /**
+     * 认证类型
+     */
+    readonly type?: UserControllerFindApplicationsTypeEnum
 
     /**
      * 
@@ -41972,6 +42934,11 @@ export interface DefaultApiUserControllerGetFollowersRequest {
     readonly limit?: number
 
     /**
+     * 用户名关键字
+     */
+    readonly keyword?: string
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -42040,6 +43007,11 @@ export interface DefaultApiUserControllerGetFollowingsRequest {
      * 每页条数
      */
     readonly limit?: number
+
+    /**
+     * 用户名关键字
+     */
+    readonly keyword?: string
 
     /**
      * 
@@ -42237,6 +43209,11 @@ export interface DefaultApiUserControllerGetSignInRecordsRequest {
     readonly limit?: number
 
     /**
+     * 统计天数，默认 30
+     */
+    readonly days?: number
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -42397,6 +43374,11 @@ export interface DefaultApiUserControllerGetWalletTransactionsRequest {
     readonly limit?: number
 
     /**
+     * 类型
+     */
+    readonly type?: UserControllerGetWalletTransactionsTypeEnum
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -42448,6 +43430,21 @@ export interface DefaultApiUserControllerGithubOAuthCallbackRequest {
  * Request parameters for userControllerGithubOAuthRedirectCallback operation in DefaultApi.
  */
 export interface DefaultApiUserControllerGithubOAuthRedirectCallbackRequest {
+    /**
+     * 平台授权码
+     */
+    readonly code?: string
+
+    /**
+     * 防 CSRF state（/url 签发）
+     */
+    readonly state?: string
+
+    /**
+     * 平台错误码（用户拒绝授权时）
+     */
+    readonly error?: string
+
     /**
      * 
      */
@@ -43172,6 +44169,21 @@ export interface DefaultApiWechatOAuthControllerWebCallbackRequest {
  */
 export interface DefaultApiWechatOAuthControllerWebRedirectRequest {
     /**
+     * 平台授权码
+     */
+    readonly code?: string
+
+    /**
+     * 防 CSRF state（/url 签发）
+     */
+    readonly state?: string
+
+    /**
+     * 平台错误码（用户拒绝授权时）
+     */
+    readonly error?: string
+
+    /**
      * 
      */
     readonly authorization?: string
@@ -43267,7 +44279,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public achievementControllerFindAll(requestParameters: DefaultApiAchievementControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).achievementControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).achievementControllerFindAll(requestParameters.keyword, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -43421,7 +44433,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public articleControllerFindByAuthor(requestParameters: DefaultApiArticleControllerFindByAuthorRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).articleControllerFindByAuthor(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).articleControllerFindByAuthor(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.categoryId, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -43751,7 +44763,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public bannerControllerFindAll(requestParameters: DefaultApiBannerControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).bannerControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).bannerControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44378,7 +45390,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public decorationControllerFindAll(requestParameters: DefaultApiDecorationControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).decorationControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).decorationControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.status, requestParameters.keyword, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44389,7 +45401,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public decorationControllerFindAllActivities(requestParameters: DefaultApiDecorationControllerFindAllActivitiesRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).decorationControllerFindAllActivities(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).decorationControllerFindAllActivities(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44433,7 +45445,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public decorationControllerGetMyAchievementBadges(requestParameters: DefaultApiDecorationControllerGetMyAchievementBadgesRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).decorationControllerGetMyAchievementBadges(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).decorationControllerGetMyAchievementBadges(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44455,7 +45467,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public decorationControllerGetMyDecorations(requestParameters: DefaultApiDecorationControllerGetMyDecorationsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).decorationControllerGetMyDecorations(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).decorationControllerGetMyDecorations(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44466,7 +45478,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public decorationControllerGetUserDecorations(requestParameters: DefaultApiDecorationControllerGetUserDecorationsRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).decorationControllerGetUserDecorations(requestParameters.userId, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).decorationControllerGetUserDecorations(requestParameters.userId, requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44587,7 +45599,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public emojiControllerFindAll(requestParameters: DefaultApiEmojiControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).emojiControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).emojiControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.category, requestParameters.grouped, requestParameters.isPublic, requestParameters.onlyFavorites, requestParameters.status, requestParameters.type, requestParameters.userId, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44620,7 +45632,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public emojiControllerGetFavorites(requestParameters: DefaultApiEmojiControllerGetFavoritesRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).emojiControllerGetFavorites(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).emojiControllerGetFavorites(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44631,7 +45643,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public emojiControllerGetPopular(requestParameters: DefaultApiEmojiControllerGetPopularRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).emojiControllerGetPopular(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).emojiControllerGetPopular(requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44642,7 +45654,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public emojiControllerGetRecent(requestParameters: DefaultApiEmojiControllerGetRecentRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).emojiControllerGetRecent(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).emojiControllerGetRecent(requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44730,7 +45742,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public emojiPackControllerFindAll(requestParameters: DefaultApiEmojiPackControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).emojiPackControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).emojiPackControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.status, requestParameters.userId, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44829,7 +45841,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public inviteControllerGetMyInviteEarnings(requestParameters: DefaultApiInviteControllerGetMyInviteEarningsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).inviteControllerGetMyInviteEarnings(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).inviteControllerGetMyInviteEarnings(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -44840,7 +45852,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public inviteControllerGetMyInvites(requestParameters: DefaultApiInviteControllerGetMyInvitesRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).inviteControllerGetMyInvites(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).inviteControllerGetMyInvites(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.status, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -45423,7 +46435,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public pointsControllerGetAllTransactions(requestParameters: DefaultApiPointsControllerGetAllTransactionsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).pointsControllerGetAllTransactions(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).pointsControllerGetAllTransactions(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.source, requestParameters.userId, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -45478,7 +46490,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public pointsControllerGetTransactions(requestParameters: DefaultApiPointsControllerGetTransactionsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).pointsControllerGetTransactions(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).pointsControllerGetTransactions(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.source, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -45500,7 +46512,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public pointsControllerGetUserTransactions(requestParameters: DefaultApiPointsControllerGetUserTransactionsRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).pointsControllerGetUserTransactions(requestParameters.userId, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).pointsControllerGetUserTransactions(requestParameters.userId, requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.source, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -45566,7 +46578,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public qqOAuthControllerWebRedirect(requestParameters: DefaultApiQqOAuthControllerWebRedirectRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).qqOAuthControllerWebRedirect(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).qqOAuthControllerWebRedirect(requestParameters.code, requestParameters.state, requestParameters.error, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -45599,7 +46611,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public reportControllerFindAll(requestParameters: DefaultApiReportControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).reportControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).reportControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.type, requestParameters.status, requestParameters.category, requestParameters.reporterId, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -45841,7 +46853,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public searchControllerSearchUsers(requestParameters: DefaultApiSearchControllerSearchUsersRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).searchControllerSearchUsers(requestParameters.keyword, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).searchControllerSearchUsers(requestParameters.keyword, requestParameters.page, requestParameters.limit, requestParameters.username, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -45874,7 +46886,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public statisticsControllerGetTrends(requestParameters: DefaultApiStatisticsControllerGetTrendsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).statisticsControllerGetTrends(requestParameters.startDate, requestParameters.endDate, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).statisticsControllerGetTrends(requestParameters.startDate, requestParameters.endDate, requestParameters.days, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46017,7 +47029,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public uploadControllerFindAll(requestParameters: DefaultApiUploadControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).uploadControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).uploadControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46072,7 +47084,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public uploadControllerProcessUncompressedImages(requestParameters: DefaultApiUploadControllerProcessUncompressedImagesRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).uploadControllerProcessUncompressedImages(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, requestParameters.dtoMigrationProcessRequest, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).uploadControllerProcessUncompressedImages(requestParameters.limit, requestParameters.dryRun, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, requestParameters.dtoMigrationProcessRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46215,7 +47227,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerFindAll(requestParameters: DefaultApiUserControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerFindAll(requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.username, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46226,7 +47238,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerFindApplications(requestParameters: DefaultApiUserControllerFindApplicationsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerFindApplications(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerFindApplications(requestParameters.page, requestParameters.limit, requestParameters.status, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46281,7 +47293,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerGetFollowers(requestParameters: DefaultApiUserControllerGetFollowersRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerGetFollowers(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerGetFollowers(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46303,7 +47315,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerGetFollowings(requestParameters: DefaultApiUserControllerGetFollowingsRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerGetFollowings(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerGetFollowings(requestParameters.id, requestParameters.page, requestParameters.limit, requestParameters.keyword, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46380,7 +47392,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerGetSignInRecords(requestParameters: DefaultApiUserControllerGetSignInRecordsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerGetSignInRecords(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerGetSignInRecords(requestParameters.page, requestParameters.limit, requestParameters.days, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46446,7 +47458,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerGetWalletTransactions(requestParameters: DefaultApiUserControllerGetWalletTransactionsRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerGetWalletTransactions(requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerGetWalletTransactions(requestParameters.page, requestParameters.limit, requestParameters.type, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46468,7 +47480,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerGithubOAuthRedirectCallback(requestParameters: DefaultApiUserControllerGithubOAuthRedirectCallbackRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerGithubOAuthRedirectCallback(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerGithubOAuthRedirectCallback(requestParameters.code, requestParameters.state, requestParameters.error, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46754,7 +47766,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public wechatOAuthControllerWebRedirect(requestParameters: DefaultApiWechatOAuthControllerWebRedirectRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).wechatOAuthControllerWebRedirect(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).wechatOAuthControllerWebRedirect(requestParameters.code, requestParameters.state, requestParameters.error, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46769,11 +47781,29 @@ export class DefaultApi extends BaseAPI {
     }
 }
 
+export const AchievementControllerFindAllSortByEnum = {
+    CreatedAt: 'created_at',
+    UpdatedAt: 'updated_at',
+    Sort: 'sort',
+    Name: 'name',
+} as const;
+export type AchievementControllerFindAllSortByEnum = typeof AchievementControllerFindAllSortByEnum[keyof typeof AchievementControllerFindAllSortByEnum];
+export const AchievementControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type AchievementControllerFindAllSortOrderEnum = typeof AchievementControllerFindAllSortOrderEnum[keyof typeof AchievementControllerFindAllSortOrderEnum];
 export const ArticleControllerFindAllSortEnum = {
     Latest: 'latest',
     Popular: 'popular',
 } as const;
 export type ArticleControllerFindAllSortEnum = typeof ArticleControllerFindAllSortEnum[keyof typeof ArticleControllerFindAllSortEnum];
+export const ArticleControllerFindByAuthorTypeEnum = {
+    All: 'all',
+    Image: 'image',
+    Video: 'video',
+} as const;
+export type ArticleControllerFindByAuthorTypeEnum = typeof ArticleControllerFindByAuthorTypeEnum[keyof typeof ArticleControllerFindByAuthorTypeEnum];
 export const ArticleControllerGetUserBrowseHistoryOrderEnum = {
     Newest: 'newest',
     Oldest: 'oldest',
@@ -46786,6 +47816,23 @@ export const ArticleControllerSearchSortByEnum = {
     Likes: 'likes',
 } as const;
 export type ArticleControllerSearchSortByEnum = typeof ArticleControllerSearchSortByEnum[keyof typeof ArticleControllerSearchSortByEnum];
+export const BannerControllerFindAllStatusEnum = {
+    Active: 'active',
+    Inactive: 'inactive',
+} as const;
+export type BannerControllerFindAllStatusEnum = typeof BannerControllerFindAllStatusEnum[keyof typeof BannerControllerFindAllStatusEnum];
+export const BannerControllerFindAllSortByEnum = {
+    CreatedAt: 'created_at',
+    UpdatedAt: 'updated_at',
+    Sort: 'sort',
+    Title: 'title',
+} as const;
+export type BannerControllerFindAllSortByEnum = typeof BannerControllerFindAllSortByEnum[keyof typeof BannerControllerFindAllSortByEnum];
+export const BannerControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type BannerControllerFindAllSortOrderEnum = typeof BannerControllerFindAllSortOrderEnum[keyof typeof BannerControllerFindAllSortOrderEnum];
 export const CollectionControllerFindAllSortEnum = {
     Sort: 'sort',
     Latest: 'latest',
@@ -46817,6 +47864,80 @@ export const CommentControllerFindAllCommentsSortByEnum = {
     Oldest: 'oldest',
 } as const;
 export type CommentControllerFindAllCommentsSortByEnum = typeof CommentControllerFindAllCommentsSortByEnum[keyof typeof CommentControllerFindAllCommentsSortByEnum];
+export const DecorationControllerFindAllTypeEnum = {
+    AvatarFrame: 'avatar_frame',
+    CommentBubble: 'comment_bubble',
+    AchievementBadge: 'achievement_badge',
+} as const;
+export type DecorationControllerFindAllTypeEnum = typeof DecorationControllerFindAllTypeEnum[keyof typeof DecorationControllerFindAllTypeEnum];
+export const DecorationControllerFindAllStatusEnum = {
+    Active: 'active',
+    Inactive: 'inactive',
+} as const;
+export type DecorationControllerFindAllStatusEnum = typeof DecorationControllerFindAllStatusEnum[keyof typeof DecorationControllerFindAllStatusEnum];
+export const DecorationControllerFindAllSortByEnum = {
+    CreatedAt: 'created_at',
+    UpdatedAt: 'updated_at',
+    Sort: 'sort',
+    Name: 'name',
+} as const;
+export type DecorationControllerFindAllSortByEnum = typeof DecorationControllerFindAllSortByEnum[keyof typeof DecorationControllerFindAllSortByEnum];
+export const DecorationControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type DecorationControllerFindAllSortOrderEnum = typeof DecorationControllerFindAllSortOrderEnum[keyof typeof DecorationControllerFindAllSortOrderEnum];
+export const DecorationControllerFindAllActivitiesStatusEnum = {
+    Active: 'active',
+    Inactive: 'inactive',
+} as const;
+export type DecorationControllerFindAllActivitiesStatusEnum = typeof DecorationControllerFindAllActivitiesStatusEnum[keyof typeof DecorationControllerFindAllActivitiesStatusEnum];
+export const DecorationControllerFindAllActivitiesTypeEnum = {
+    AvatarFrame: 'avatar_frame',
+    CommentBubble: 'comment_bubble',
+    AchievementBadge: 'achievement_badge',
+} as const;
+export type DecorationControllerFindAllActivitiesTypeEnum = typeof DecorationControllerFindAllActivitiesTypeEnum[keyof typeof DecorationControllerFindAllActivitiesTypeEnum];
+export const DecorationControllerGetMyDecorationsTypeEnum = {
+    AvatarFrame: 'avatar_frame',
+    CommentBubble: 'comment_bubble',
+    AchievementBadge: 'achievement_badge',
+} as const;
+export type DecorationControllerGetMyDecorationsTypeEnum = typeof DecorationControllerGetMyDecorationsTypeEnum[keyof typeof DecorationControllerGetMyDecorationsTypeEnum];
+export const DecorationControllerGetUserDecorationsTypeEnum = {
+    AvatarFrame: 'avatar_frame',
+    CommentBubble: 'comment_bubble',
+    AchievementBadge: 'achievement_badge',
+} as const;
+export type DecorationControllerGetUserDecorationsTypeEnum = typeof DecorationControllerGetUserDecorationsTypeEnum[keyof typeof DecorationControllerGetUserDecorationsTypeEnum];
+export const EmojiControllerFindAllStatusEnum = {
+    Active: 'active',
+    Inactive: 'inactive',
+} as const;
+export type EmojiControllerFindAllStatusEnum = typeof EmojiControllerFindAllStatusEnum[keyof typeof EmojiControllerFindAllStatusEnum];
+export const EmojiControllerFindAllSortByEnum = {
+    CreatedAt: 'created_at',
+    UpdatedAt: 'updated_at',
+    Sort: 'sort',
+    Name: 'name',
+} as const;
+export type EmojiControllerFindAllSortByEnum = typeof EmojiControllerFindAllSortByEnum[keyof typeof EmojiControllerFindAllSortByEnum];
+export const EmojiControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type EmojiControllerFindAllSortOrderEnum = typeof EmojiControllerFindAllSortOrderEnum[keyof typeof EmojiControllerFindAllSortOrderEnum];
+export const EmojiPackControllerFindAllStatusEnum = {
+    Active: 'active',
+    Inactive: 'inactive',
+} as const;
+export type EmojiPackControllerFindAllStatusEnum = typeof EmojiPackControllerFindAllStatusEnum[keyof typeof EmojiPackControllerFindAllStatusEnum];
+export const InviteControllerGetMyInvitesStatusEnum = {
+    Active: 'active',
+    Inactive: 'inactive',
+    Used: 'used',
+} as const;
+export type InviteControllerGetMyInvitesStatusEnum = typeof InviteControllerGetMyInvitesStatusEnum[keyof typeof InviteControllerGetMyInvitesStatusEnum];
 export const MessageControllerFindAllTypeEnum = {
     Private: 'private',
     System: 'system',
@@ -46835,6 +47956,45 @@ export const MessageControllerSearchTypeEnum = {
     Notification: 'notification',
 } as const;
 export type MessageControllerSearchTypeEnum = typeof MessageControllerSearchTypeEnum[keyof typeof MessageControllerSearchTypeEnum];
+export const PointsControllerGetAllTransactionsTypeEnum = {
+    Earn: 'earn',
+    Spend: 'spend',
+} as const;
+export type PointsControllerGetAllTransactionsTypeEnum = typeof PointsControllerGetAllTransactionsTypeEnum[keyof typeof PointsControllerGetAllTransactionsTypeEnum];
+export const PointsControllerGetTransactionsTypeEnum = {
+    Earn: 'earn',
+    Spend: 'spend',
+} as const;
+export type PointsControllerGetTransactionsTypeEnum = typeof PointsControllerGetTransactionsTypeEnum[keyof typeof PointsControllerGetTransactionsTypeEnum];
+export const PointsControllerGetUserTransactionsTypeEnum = {
+    Earn: 'earn',
+    Spend: 'spend',
+} as const;
+export type PointsControllerGetUserTransactionsTypeEnum = typeof PointsControllerGetUserTransactionsTypeEnum[keyof typeof PointsControllerGetUserTransactionsTypeEnum];
+export const ReportControllerFindAllTypeEnum = {
+    Article: 'article',
+    Comment: 'comment',
+    User: 'user',
+} as const;
+export type ReportControllerFindAllTypeEnum = typeof ReportControllerFindAllTypeEnum[keyof typeof ReportControllerFindAllTypeEnum];
+export const ReportControllerFindAllStatusEnum = {
+    Pending: 'pending',
+    Approved: 'approved',
+    Rejected: 'rejected',
+} as const;
+export type ReportControllerFindAllStatusEnum = typeof ReportControllerFindAllStatusEnum[keyof typeof ReportControllerFindAllStatusEnum];
+export const ReportControllerFindAllSortByEnum = {
+    CreatedAt: 'created_at',
+    UpdatedAt: 'updated_at',
+    Sort: 'sort',
+    Title: 'title',
+} as const;
+export type ReportControllerFindAllSortByEnum = typeof ReportControllerFindAllSortByEnum[keyof typeof ReportControllerFindAllSortByEnum];
+export const ReportControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type ReportControllerFindAllSortOrderEnum = typeof ReportControllerFindAllSortOrderEnum[keyof typeof ReportControllerFindAllSortOrderEnum];
 export const SearchControllerGetHotKeywordsSceneEnum = {
     Article: 'article',
     Global: 'global',
@@ -46873,12 +48033,28 @@ export const TagControllerFindAllSortOrderEnum = {
     Desc: 'desc',
 } as const;
 export type TagControllerFindAllSortOrderEnum = typeof TagControllerFindAllSortOrderEnum[keyof typeof TagControllerFindAllSortOrderEnum];
-export const UploadControllerUploadFileSceneEnum = {
-    Avatar: 'avatar',
-    Comment: 'comment',
-    Article: 'article',
+export const UploadControllerFindAllSortByEnum = {
+    CreatedAt: 'created_at',
+    UpdatedAt: 'updated_at',
+    Size: 'size',
+    OriginalName: 'original_name',
 } as const;
-export type UploadControllerUploadFileSceneEnum = typeof UploadControllerUploadFileSceneEnum[keyof typeof UploadControllerUploadFileSceneEnum];
+export type UploadControllerFindAllSortByEnum = typeof UploadControllerFindAllSortByEnum[keyof typeof UploadControllerFindAllSortByEnum];
+export const UploadControllerFindAllSortOrderEnum = {
+    Asc: 'asc',
+    Desc: 'desc',
+} as const;
+export type UploadControllerFindAllSortOrderEnum = typeof UploadControllerFindAllSortOrderEnum[keyof typeof UploadControllerFindAllSortOrderEnum];
+export const UserControllerFindApplicationsTypeEnum = {
+    Personal: 'personal',
+    Enterprise: 'enterprise',
+} as const;
+export type UserControllerFindApplicationsTypeEnum = typeof UserControllerFindApplicationsTypeEnum[keyof typeof UserControllerFindApplicationsTypeEnum];
+export const UserControllerGetWalletTransactionsTypeEnum = {
+    Earn: 'earn',
+    Spend: 'spend',
+} as const;
+export type UserControllerGetWalletTransactionsTypeEnum = typeof UserControllerGetWalletTransactionsTypeEnum[keyof typeof UserControllerGetWalletTransactionsTypeEnum];
 
 
 /**

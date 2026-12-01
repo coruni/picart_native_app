@@ -17,6 +17,11 @@ import { useForm } from "@/hooks/useForm";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
 import { getApiErrorMessage } from "@/lib/apiMessage";
+import {
+  loginWithOAuth,
+  OAuthFlowError,
+  type OAuthProvider,
+} from "@/lib/oauth";
 import { setAuth, setProfile, type AuthUser } from "@/store/authStore";
 import { useConfigStore } from "@/store/configStore";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
@@ -948,6 +953,7 @@ export default function AuthScreen() {
   const [screen, setScreen] = useState<Screen>("providers");
   const [agreed1, setAgreed1] = useState(false);
   const [agreed2, setAgreed2] = useState(false);
+  const [oauthPending, setOauthPending] = useState<OAuthProvider | null>(null);
   const agreements = {
     agreed1,
     agreed2,
@@ -1036,11 +1042,32 @@ export default function AuthScreen() {
   }, [agreed1, agreed2, showToast, t]);
 
   const handleProviderPress = useCallback(
-    (provider: string) => {
-      if (!ensureConsent()) return;
-      showToast(t("auth.providerComingSoon", { provider }));
+    async (provider: OAuthProvider) => {
+      if (!ensureConsent() || oauthPending) return;
+      setOauthPending(provider);
+      try {
+        const user = await loginWithOAuth(provider);
+        await finishAuth(user.token, user.refresh_token ?? "", user);
+        router.replace("/");
+      } catch (error) {
+        // 用户自己关掉授权页不算失败，不弹提示
+        if (error instanceof OAuthFlowError) {
+          if (error.reason === "cancelled") return;
+          if (error.reason === "not_installed") {
+            showToast(t("auth.oauthAppNotInstalled"));
+            return;
+          }
+          if (error.reason === "not_configured") {
+            showToast(t("auth.oauthNotConfigured"));
+            return;
+          }
+        }
+        showToast(getApiErrorMessage(error, t("auth.oauthLoginFailed")));
+      } finally {
+        setOauthPending(null);
+      }
     },
-    [ensureConsent, showToast, t],
+    [ensureConsent, oauthPending, router, showToast, t],
   );
 
   const canRegister = config?.user_registration_enabled ?? true;
@@ -1130,12 +1157,12 @@ export default function AuthScreen() {
                   <ProviderButton
                     provider="qq"
                     label={t("auth.qqLogin")}
-                    onPress={() => handleProviderPress("QQ")}
+                    onPress={() => void handleProviderPress("qq")}
                   />
                   <ProviderButton
                     provider="wechat"
                     label={t("auth.wechatLogin")}
-                    onPress={() => handleProviderPress(t("auth.wechatName"))}
+                    onPress={() => void handleProviderPress("wechat")}
                   />
                 </View>
                 <AgreementFields {...agreements} />

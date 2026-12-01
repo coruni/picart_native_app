@@ -3,7 +3,23 @@
 > 对应仓库根目录 `openapi.json`。第五版后端补齐了最后 7 个 `requestBody`、统一了 `page`/`limit` 类型、给排序加了枚举、删掉了重复的 `device-id` header。
 > **`scripts/patch-openapi.mjs` 已删除**，`npm run openapi` 现在直接用后端原始 `openapi.json` 生成；`npx tsc --noEmit` 0 错误。
 > **2026-11-30 追加**：生成参数开了 `useSingleRequestParameter=true`，所有生成方法改成**单个对象入参**（见第零节）。
+> **2026-12-01 追加**：后端又导出一份 spec，主要补齐 32 个接口的 query 参数；`api/generated` 已重新生成，`tsc` 0 错误。见「零之前」。
 > 本文分三块：**① 本轮补齐了什么**、**② 还缺什么（要后端补）**、**③ spec 自身的结构问题**。
+
+---
+
+## 零之前、12-01 版 spec 修订
+
+| 变更 | 前端处理 |
+| --- | --- |
+| 32 个接口补齐 query 参数（列表筛选 / 排序 / 分页 / keyword / type / status），没有新增或删除接口 | 生成产物已更新，native `tsc` 0 错误；App 侧暂未使用这些新参数，无调用点改动 |
+| `GET /user/oauth/{qq,wechat,github}/web/callback` 补上 `code` / `state` / `error` query 参数 | 这三个是「[已删除] 重定向模式」的遗留 GET，native 仍走 `POST .../web/callback`，未改链路 |
+| `POST /user/register` 一度又出现必填小写 `device-id` header，导致 `DefaultApiUserControllerRegisterUserRequest.deviceId` 变必填 | **后端已撤回**，当前 spec 只留可选的 `Device-Id`；设备号仍由 `api/client.ts` 的 `buildDefaultHeaders` 统一带 |
+
+> 这一版**没有改动任何 OAuth 相关 schema**（`dto.OAuthURLDto` 仍只有 `url` + `state`，
+> 没有 `redirect_uri` / App 深链字段），所以二.4 的两个真机前提仍然存在。
+> web 侧同一份 spec 已重新生成，补丁表清掉 81 个过时定义、21 处枚举取值按新 spec 对齐，
+> 详见 `picart_next/docs/api-compat.md` 第七节。
 
 ---
 
@@ -102,6 +118,41 @@ header 占位参数，现在纯粹是集中放默认值（点赞的 `reaction_ty
 ### 3. `/config/public` 仍是分组结构
 
 `{ site: {...}, upload: {...} }`。前端在 `store/configStore.ts` 摊平一层，能用；如果以后要改扁平，提前说一声，两边一起改。
+
+### 4. native 第三方登录已改走 App 端接口（需要 appid）
+
+`lib/oauth.ts` 现在接的是 App 端两个接口：
+
+- 微信：原生 SDK 拿 `code` → `POST /user/oauth/wechat/app/login`（`dto.OAuthCodeRequest`）
+- QQ：原生 SDK 拿 `access_token` + `open_id` → `POST /user/oauth/qq/app/login`（`dto.QqAppLoginRequest`）
+
+之前的 web 那套（`/web/url` + `expo-web-browser` + `/web/callback`）已废弃：微信 `web/url`
+是扫码登录，手机浏览器里还得找另一台设备扫，等于不可用。
+
+需要后端确认的三件事：
+
+1. **`dto.QqAppLoginRequest.payload` 到底要什么**。spec 里是可选 string，example 写
+   `callback-payload-json`。native 目前**不传**这个字段，只交 `access_token` + `open_id`。
+   如果后端要靠 `payload` 校验回调来源，请说明格式（QQ SDK 的 `onLoginFinished` 只回
+   `openId` / `accessToken` / `expirationDate`，没有原始回调 JSON）。
+2. **微信 appid 必须和开放平台「移动应用」一致**，不能复用公众号/网站应用的 appid，
+   否则 SDK 授权拿到的 `code` 后端换不出 `openid`。
+3. **QQ access_token 的有效期**。SDK 给的 token 大约 90 天，如果后端拿它去查
+   `get_user_info` 时已过期，接口应该回一个可识别的错误码，客户端好提示重新登录。
+
+### 5. 第三方 SDK 的原生配置
+
+appid / 通用链接走环境变量，`app.config.js` 和 `lib/oauth.ts` 读同一份：
+
+| 变量 | 说明 |
+| --- | --- |
+| `EXPO_PUBLIC_WECHAT_APP_ID` | 微信开放平台移动应用 appid，形如 `wx1234567890ab` |
+| `EXPO_PUBLIC_QQ_APP_ID` | QQ 互联移动应用 appid，纯数字 |
+| `EXPO_PUBLIC_OAUTH_UNIVERSAL_LINK` | iOS 通用链接，形如 `https://xxx.com/app/` |
+
+缺值时 `loginWithOAuth` 抛 `not_configured`，界面提示「第三方登录暂未配置」，
+不会因为空 appid 调 SDK 而崩。改动这三个值之后必须重跑 `npx expo prebuild`，
+清单里的 scheme / activity 才会跟着变。
 
 ---
 

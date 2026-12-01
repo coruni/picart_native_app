@@ -16,7 +16,7 @@ import {
   NestedScrollViewHeader,
 } from "@sdcx/nested-scroll";
 import { LinearGradient } from "expo-linear-gradient";
-import { Slot, router, useFocusEffect } from "expo-router";
+import { Slot, router, useFocusEffect, useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import ArrowUpDownIcon from "@hugeicons/core-free-icons/ArrowUpDownIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
@@ -132,7 +132,7 @@ export function useCircleContext(): CircleContextType {
 }
 
 export default function CircleLayout() {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const initialParentCategories = useMemo(
@@ -140,16 +140,8 @@ export default function CircleLayout() {
     [],
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setStyle("light");
-      // setStatusBarTranslucent(true);
-      return () => {
-        StatusBar.setStyle(isDark ? "light" : "dark");
-        // setStatusBarTranslucent(false);
-      };
-    }, [isDark]),
-  );
+  // 顶部是深色头图，这里只要亮色图标；失焦就卸载，避免和别的页面抢状态栏
+  const isFocused = useIsFocused();
 
   // 每次进入圈子页重新拉取分类，确保获取最新数据
   useFocusEffect(
@@ -445,6 +437,7 @@ export default function CircleLayout() {
 
   return (
     <CircleContext.Provider value={contextValue}>
+      {isFocused ? <StatusBar style="light" /> : null}
       <SafeAreaView
         style={[styles.container, { backgroundColor: theme.card }]}
         edges={["left", "right", "bottom"]}

@@ -60,8 +60,10 @@ The App does **not** request microphone, contacts, SMS, call logs, precise locat
 - **Expo (Expo, Inc.)**: application runtime and native capabilities. Not used for advertising or profiling. [https://expo.dev/privacy](https://expo.dev/privacy)
 - **Firebase Cloud Messaging (Google LLC)**: push delivery channel; may receive the push token, device model and OS version. [https://firebase.google.com/support/privacy](https://firebase.google.com/support/privacy)
 - **Socket.IO**: maintains a long-lived connection to our own servers for real-time messaging. Data goes only to our servers.
+- **WeChat Open Platform SDK (Tencent Technology (Shenzhen) Company Limited)**: invoked only when you tap "Sign in with WeChat", to open WeChat, complete authorization and obtain the authorization code. Not used for sharing, payment or any other purpose. [https://privacy.qq.com](https://privacy.qq.com)
+- **QQ Connect SDK (Tencent Technology (Shenzhen) Company Limited)**: invoked only when you tap "Sign in with QQ", to open QQ, complete authorization and obtain the login ticket. Not used for sharing or any other purpose. [https://privacy.qq.com](https://privacy.qq.com)
 
-The App includes **no** advertising, behavioral analytics or social sharing SDK, and we never sell your information.
+The App includes **no** advertising or behavioral analytics SDK. The WeChat / QQ SDKs are used for sign-in only, not for social sharing, and we never sell your information.
 
 ## 4. Storage
 
