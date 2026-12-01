@@ -253,7 +253,7 @@ const SectionPickerSheet = forwardRef<
                   />
                   <View style={styles.sectionText}>
                     <ThemedText
-                      size={16}
+                      size={14}
                       fontWeight="600"
                       color={active ? "#ffffff" : theme.foreground}
                       numberOfLines={2}
@@ -262,7 +262,7 @@ const SectionPickerSheet = forwardRef<
                     </ThemedText>
                     {section.description ? (
                       <ThemedText
-                        size={12}
+                        size={11}
                         color={
                           active ? "rgba(255,255,255,0.78)" : theme.secondary
                         }
@@ -350,14 +350,14 @@ const styles = StyleSheet.create({
   railAvatarWrap: {
     width: 52,
     height: 52,
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
     padding: 4,
   },
   railAvatar: {
     width: "100%",
     height: "100%",
-    borderRadius: 12,
+    borderRadius: 8,
   },
   railCaret: {
     position: "absolute",
@@ -384,14 +384,14 @@ const styles = StyleSheet.create({
   sectionItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    padding: 12,
-    borderRadius: 14,
+    gap: 10,
+    padding: 10,
+    borderRadius: 10,
   },
   sectionAvatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
   },
   sectionText: {
     flex: 1,

@@ -689,6 +689,8 @@
     "topicSheetTitle": "Add topics",
     "topicSearchPlaceholder": "Search topics",
     "topicArticleCount": "{{count}} posts",
+    "topicCreate": "Create new topic",
+    "topicEmptyHint": "No topics yet — type a name to create one",
     "done": "Done",
     "failed": "Failed to publish, please try again later",
     "videoTooLarge": "This video is {{size}}, over the {{limit}} limit. Please pick a smaller one",

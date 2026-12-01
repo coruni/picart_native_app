@@ -13,6 +13,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import HashtagIcon from "@hugeicons/core-free-icons/HashtagIcon";
+import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import {
@@ -20,6 +21,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -34,7 +36,18 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+/** 手动输入的话题还没有 id，后端靠 tag_names 现建 */
 export type PublishTopic = DtoTagDto;
+
+// 有 id 就比 id，没有就比名字
+export function isSameTopic(a: PublishTopic, b: PublishTopic) {
+  if (a.id && b.id) return a.id === b.id;
+  return (a.name ?? "").toLowerCase() === (b.name ?? "").toLowerCase();
+}
+
+export function getTopicKey(topic: PublishTopic) {
+  return topic.id ?? topic.name ?? "";
+}
 
 export interface TopicPickerSheetRef {
   present(): void;
@@ -46,17 +59,22 @@ interface TopicPickerSheetProps {
   onConfirm: (topics: PublishTopic[]) => void;
 }
 
+const SEARCH_DEBOUNCE_MS = 300;
+const PAGE_SIZE = 50;
+/** 和创建标签接口的 maxLength 对齐 */
+const MAX_TOPIC_NAME_LENGTH = 50;
+const HANDLE_HEIGHT = 28;
+/** 留出键盘的高度：键盘弹出时面板是贴着键盘上沿的，太高会顶出屏幕 */
+const SHEET_HEIGHT_RATIO = 0.55;
+
 function SheetHandle() {
   const { theme } = useTheme();
   return (
-    <View style={[styles.sheetHandle, { backgroundColor: theme.border }]} />
+    <View style={[styles.handleContainer, { backgroundColor: theme.card }]}>
+      <View style={[styles.sheetHandle, { backgroundColor: theme.border }]} />
+    </View>
   );
 }
-
-const SEARCH_DEBOUNCE_MS = 300;
-const PAGE_SIZE = 50;
-/** 面板最高占屏幕高度的比例，超出后列表内部滚动 */
-const MAX_SHEET_HEIGHT_RATIO = 0.5;
 
 const TopicPickerSheet = forwardRef<
   TopicPickerSheetRef,
@@ -66,8 +84,15 @@ const TopicPickerSheet = forwardRef<
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const maxSheetHeight = Math.round(windowHeight * MAX_SHEET_HEIGHT_RATIO);
+  // 面板高度写死：搜索结果多一条少一条都不改尺寸，否则每敲一个字面板就上下弹一下
+  const sheetHeight = useMemo(
+    () => Math.max(360, Math.round(windowHeight * SHEET_HEIGHT_RATIO)),
+    [windowHeight],
+  );
+  const sheetContentHeight = Math.max(280, sheetHeight - HANDLE_HEIGHT);
+  const snapPoints = useMemo(() => [sheetHeight], [sheetHeight]);
   const sheetRef = useRef<BottomSheetModal>(null);
+  const listRef = useRef<ScrollView>(null);
   const sheetBack = useSheetBackHandler(sheetRef);
 
   const [query, setQuery] = useState("");
@@ -103,6 +128,8 @@ const TopicPickerSheet = forwardRef<
           .then((res) => {
             if (cancelled) return;
             setResults(res.data?.data?.list ?? []);
+            // 新结果比旧的短时，留在原偏移会被强行拉回底部，看着像列表自己跳
+            listRef.current?.scrollTo({ y: 0, animated: false });
           })
           .catch(() => {
             if (!cancelled) setResults([]);
@@ -143,11 +170,49 @@ const TopicPickerSheet = forwardRef<
 
   const toggleTopic = useCallback((topic: PublishTopic) => {
     setDraftTopics((prev) =>
-      prev.some((item) => item.id === topic.id)
-        ? prev.filter((item) => item.id !== topic.id)
+      prev.some((item) => isSameTopic(item, topic))
+        ? prev.filter((item) => !isSameTopic(item, topic))
         : [...prev, topic],
     );
   }, []);
+
+  // 手动输入的名字先留在草稿里，发布时交给后端按 tag_names 自动建标签
+  const addTypedTopic = useCallback((name: string) => {
+    const value = name.trim();
+    if (!value) return;
+    setDraftTopics((prev) =>
+      prev.some(
+        (item) => (item.name ?? "").toLowerCase() === value.toLowerCase(),
+      )
+        ? prev
+        : [...prev, { name: value }],
+    );
+    setQuery("");
+  }, []);
+
+  const trimmedQuery = query.trim();
+  const exactMatch = results.find(
+    (item) => (item.name ?? "").toLowerCase() === trimmedQuery.toLowerCase(),
+  );
+  // 既不在搜索结果里、也没被选过，才给「创建」入口
+  const canCreate =
+    trimmedQuery.length > 0 &&
+    !exactMatch &&
+    !draftTopics.some(
+      (item) => (item.name ?? "").toLowerCase() === trimmedQuery.toLowerCase(),
+    );
+
+  const handleSubmitEditing = useCallback(() => {
+    if (!trimmedQuery) return;
+    if (!exactMatch) {
+      addTypedTopic(trimmedQuery);
+      return;
+    }
+    // 回车等价于点第一行精确匹配
+    if (!draftTopics.some((item) => isSameTopic(item, exactMatch))) {
+      toggleTopic(exactMatch);
+    }
+  }, [addTypedTopic, draftTopics, exactMatch, toggleTopic, trimmedQuery]);
 
   const handleConfirm = useCallback(() => {
     onConfirm(draftTopics);
@@ -155,11 +220,11 @@ const TopicPickerSheet = forwardRef<
   }, [draftTopics, onConfirm]);
 
   const handleRemove = useCallback((topic: PublishTopic) => {
-    setDraftTopics((prev) => prev.filter((item) => item.id !== topic.id));
+    setDraftTopics((prev) => prev.filter((item) => !isSameTopic(item, topic)));
   }, []);
 
   const listHeader = (
-    <View>
+    <View style={styles.headerWrap}>
       <View style={styles.titleRow}>
         <ThemedText fontWeight="600" size={16}>
           {t("publish.topicSheetTitle")}
@@ -182,10 +247,12 @@ const TopicPickerSheet = forwardRef<
         <BottomSheetTextInput
           value={query}
           onChangeText={setQuery}
+          onSubmitEditing={handleSubmitEditing}
           placeholder={t("publish.topicSearchPlaceholder")}
           placeholderTextColor={theme.mutedForeground}
           style={[styles.searchInput, { color: theme.foreground }]}
           returnKeyType="search"
+          maxLength={MAX_TOPIC_NAME_LENGTH}
           cursorColor={colors.primary}
           selectionColor={colors.primary}
         />
@@ -195,7 +262,7 @@ const TopicPickerSheet = forwardRef<
         <View style={styles.selectedRow}>
           {draftTopics.map((topic) => (
             <Pressable
-              key={topic.id}
+              key={getTopicKey(topic)}
               onPress={() => handleRemove(topic)}
               style={[
                 styles.selectedChip,
@@ -233,16 +300,18 @@ const TopicPickerSheet = forwardRef<
     </View>
   );
 
-  // 滚动区上限：面板上限扣掉底部按钮和把手，保证「完成」永远在可视区内
-  const scrollMaxHeight = Math.max(160, maxSheetHeight - 130);
-
   return (
     <BottomSheetModal
       ref={sheetRef}
       onAnimate={sheetBack.onAnimate}
-      // 高度跟着内容走（和 share 面板一致）：话题少时整块露出来，超过上限才让列表自己滚动，底部「完成」永远可见。
-      enableDynamicSizing
-      maxDynamicContentSize={maxSheetHeight}
+      snapPoints={snapPoints}
+      enableDynamicSizing={false}
+      // 抬起时最多顶到状态栏下面，不把手把和标题切掉
+      topInset={insets.top}
+      // 键盘跟着面板一起上移；收起时必须 restore，默认 none 会让面板停在半空
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       // 列表自己滚动，纵向手势不交给面板
       enableContentPanningGesture={false}
       enablePanDownToClose
@@ -250,31 +319,62 @@ const TopicPickerSheet = forwardRef<
       backdropComponent={renderBackdrop}
       backgroundStyle={[styles.sheetBg, { backgroundColor: theme.card }]}
     >
-      <BottomSheetView>
-        <ScrollView
-          style={{ maxHeight: scrollMaxHeight }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-        >
-          {listHeader}
+      <BottomSheetView
+        style={[
+          styles.content,
+          { height: sheetContentHeight, backgroundColor: theme.card },
+        ]}
+      >
+        {listHeader}
 
-          {results.length === 0 ? (
-            <View style={styles.stateWrap}>
-              {loading ? (
-                <ActivityIndicator color={colors.primary} />
-              ) : (
-                <ThemedText size={13} color={theme.secondary}>
-                  {t("noContent")}
-                </ThemedText>
-              )}
-            </View>
-          ) : (
-            results.map((item, index) => {
-              const active = draftTopics.some((topic) => topic.id === item.id);
+        <View style={styles.body}>
+          <ScrollView
+            ref={listRef}
+            style={styles.list}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.listContent}
+          >
+            {canCreate ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => addTypedTopic(trimmedQuery)}
+                style={styles.row}
+              >
+                <View
+                  style={[styles.topicIcon, { backgroundColor: theme.muted }]}
+                >
+                  <HugeIcon
+                    icon={PlusSignIcon}
+                    size={16}
+                    color={colors.primary}
+                  />
+                </View>
+                <View style={styles.rowBody}>
+                  <ThemedText
+                    size={15}
+                    color={theme.primary}
+                    fontWeight="600"
+                    numberOfLines={1}
+                  >
+                    #{trimmedQuery}
+                  </ThemedText>
+                  <ThemedText size={12} color={theme.secondary}>
+                    {t("publish.topicCreate")}
+                  </ThemedText>
+                </View>
+              </Pressable>
+            ) : null}
+
+            {canCreate && results.length > 0 ? renderSeparator() : null}
+
+            {results.map((item, index) => {
+              const active = draftTopics.some((topic) =>
+                isSameTopic(topic, item),
+              );
 
               return (
-                <View key={item.id}>
+                <View key={getTopicKey(item)}>
                   {index > 0 ? renderSeparator() : null}
                   <Pressable
                     accessibilityRole="button"
@@ -283,7 +383,10 @@ const TopicPickerSheet = forwardRef<
                     style={styles.row}
                   >
                     <View
-                      style={[styles.topicIcon, { backgroundColor: theme.muted }]}
+                      style={[
+                        styles.topicIcon,
+                        { backgroundColor: theme.muted },
+                      ]}
                     >
                       <HugeIcon
                         icon={HashtagIcon}
@@ -322,9 +425,21 @@ const TopicPickerSheet = forwardRef<
                   </Pressable>
                 </View>
               );
-            })
-          )}
-        </ScrollView>
+            })}
+
+            {results.length === 0 && (loading || !trimmedQuery) ? (
+              <View style={styles.stateWrap}>
+                {loading ? (
+                  <ActivityIndicator color={colors.primary} />
+                ) : (
+                  <ThemedText size={13} color={theme.secondary}>
+                    {t("publish.topicEmptyHint")}
+                  </ThemedText>
+                )}
+              </View>
+            ) : null}
+          </ScrollView>
+        </View>
 
         {listFooter}
       </BottomSheetView>
@@ -344,13 +459,36 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 16,
   },
+  handleContainer: {
+    height: HANDLE_HEIGHT,
+    alignItems: "center",
+    justifyContent: "center",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
   sheetHandle: {
     width: 36,
     height: 4,
     borderRadius: 2,
     alignSelf: "center",
-    marginTop: 10,
-    marginBottom: 4,
+  },
+  content: {
+    flexGrow: 0,
+    flexShrink: 0,
+    overflow: "hidden",
+  },
+  headerWrap: {
+    flexShrink: 0,
+    paddingHorizontal: 16,
+  },
+  body: {
+    flex: 1,
+    flexShrink: 1,
+    minHeight: 0,
+  },
+  list: {
+    flex: 1,
+    minHeight: 0,
   },
   titleRow: {
     flexDirection: "row",

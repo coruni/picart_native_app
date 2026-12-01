@@ -689,6 +689,8 @@
     "topicSheetTitle": "添加话题",
     "topicSearchPlaceholder": "搜索话题",
     "topicArticleCount": "{{count}} 篇投稿",
+    "topicCreate": "创建新话题",
+    "topicEmptyHint": "还没有话题，输入名称即可创建",
     "done": "完成",
     "failed": "发布失败，请稍后重试",
     "videoTooLarge": "视频 {{size}}，超过 {{limit}} 上限，请换一个更小的视频",

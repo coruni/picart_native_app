@@ -17,6 +17,8 @@ import SectionPickerSheet, {
   type SectionPickerSheetRef,
 } from "@/components/publish/SectionPickerSheet";
 import TopicPickerSheet, {
+  getTopicKey,
+  isSameTopic,
   type PublishTopic,
   type TopicPickerSheetRef,
 } from "@/components/publish/TopicPickerSheet";
@@ -577,8 +579,8 @@ export default function PublishScreen() {
     };
   }, [editId, resetRichTextHistory, t]);
 
-  const removeTopic = useCallback((id: string) => {
-    setTopics((prev) => prev.filter((topic) => topic.id !== id));
+  const removeTopic = useCallback((target: PublishTopic) => {
+    setTopics((prev) => prev.filter((topic) => !isSameTopic(topic, target)));
   }, []);
 
   const trimmedTitle = title.trim();
@@ -657,6 +659,15 @@ export default function PublishScreen() {
             : "";
       }
 
+      // 已选的走 tag_ids，手动输入的名字没有 id，走 tag_names 让后端现建
+      const tag_ids = topics
+        .map((topic) => topic.id)
+        .filter((id): id is string => !!id);
+      const tag_names = topics
+        .filter((topic) => !topic.id)
+        .map((topic) => (topic.name ?? "").trim())
+        .filter(Boolean);
+
       const payload = {
         title: trimmedTitle,
         content,
@@ -666,9 +677,8 @@ export default function PublishScreen() {
         video_url: videoUrl,
         sort: 0,
         category_id: categoryId,
-        tag_ids: topics
-          .map((topic) => topic.id)
-          .filter((id): id is string => !!id),
+        tag_ids,
+        tag_names,
         status: "PUBLISHED" as const,
         require_login: settings.require_login,
         require_follow: settings.require_follow,
@@ -1174,12 +1184,12 @@ export default function PublishScreen() {
                 <View style={styles.topicChips}>
                   {topics.map((topic) => (
                     <Chip
-                      key={topic.id}
+                      key={getTopicKey(topic)}
                       size="sm"
                       selected
                       label={`#${topic.name}`}
                       style={styles.topicChip}
-                      onClose={() => topic.id && removeTopic(topic.id)}
+                      onClose={() => removeTopic(topic)}
                     />
                   ))}
                 </View>

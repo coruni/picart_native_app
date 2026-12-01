@@ -97,7 +97,9 @@ function ArticleResults({
         setLoadingMore(true);
       }
       try {
-        const { data: res } = await api.searchControllerSearchArticles({
+        // 走 /article/search 而不是 /search：后者只回 author_id / cover 这些窄字段，
+        // 没有 author 和 images，卡片头像、配图都拿不到
+        const { data: res } = await api.articleControllerSearch({
           keyword: keyword,
           categoryId: categoryId,
           sortBy: sort,

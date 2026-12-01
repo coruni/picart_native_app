@@ -71,39 +71,32 @@ function withStart<T>(started: Promise<unknown>, waiting: Promise<T>): Promise<T
   return Promise.race([waiting, started.then(() => waiting)]);
 }
 
-let wechatReady: Promise<void> | null = null;
-// 初始化失败不缓存，用户重试时还能再试一次
-function ensureWeChat(): Promise<void> {
-  if (!wechatReady) {
-    wechatReady = (async () => {
-      if (!WECHAT_APP_ID) throw new OAuthFlowError("not_configured");
-      const ok = await ExpoWeChat.registerApp(WECHAT_APP_ID, UNIVERSAL_LINK);
-      if (!ok) throw new OAuthFlowError("not_configured");
-    })().catch((error) => {
-      wechatReady = null;
-      throw error;
-    });
+// 微信 SDK 重复 registerApp 会返回 false，所以先看原生那边的注册状态
+async function ensureWeChat(): Promise<void> {
+  if (!WECHAT_APP_ID) throw new OAuthFlowError("not_configured");
+  if (ExpoWeChat.isRegistered === true) return;
+  try {
+    const ok = await ExpoWeChat.registerApp(WECHAT_APP_ID, UNIVERSAL_LINK);
+    if (!ok) throw new OAuthFlowError("not_configured");
+  } catch (error) {
+    throw error instanceof OAuthFlowError
+      ? error
+      : new OAuthFlowError("not_configured");
   }
-  return wechatReady;
 }
 
-let qqReady: Promise<void> | null = null;
-
-function ensureQQ(): Promise<void> {
-  if (!qqReady) {
-    qqReady = (async () => {
-      if (!QQ_APP_ID) throw new OAuthFlowError("not_configured");
-      // 安卓侧这个参数是非空 String，别传 null
-      await ExpoQQ.init(QQ_APP_ID, UNIVERSAL_LINK);
-    })().catch((error) => {
-      qqReady = null;
-      // 原生模块没编译进去时是 TypeError，同样按「没配好」提示，别抛给用户看类型错误
-      throw error instanceof OAuthFlowError
-        ? error
-        : new OAuthFlowError("not_configured");
-    });
+// 每次登录前都重建 QQ 实例：上一次授权失败会把 Tencent 留在半登录状态，
+// 复用同一个实例再拉起就是「点了没反应」，重建是唯一干净的复位方式
+async function initQQ(): Promise<void> {
+  if (!QQ_APP_ID) throw new OAuthFlowError("not_configured");
+  try {
+    // 安卓侧这个参数是非空 String，别传 null
+    await ExpoQQ.init(QQ_APP_ID, UNIVERSAL_LINK);
+  } catch (error) {
+    throw error instanceof OAuthFlowError
+      ? error
+      : new OAuthFlowError("not_configured");
   }
-  return qqReady;
 }
 
 async function requestWeChatCode(): Promise<string> {
@@ -149,7 +142,7 @@ async function requestQQCredential(): Promise<{
   accessToken: string;
   openId: string;
 }> {
-  await ensureQQ();
+  await initQQ();
 
   const waiting = awaitEvent<
     LoginAccessTokenInfo,
