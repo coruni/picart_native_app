@@ -219,17 +219,25 @@ export async function markCachedMessageRecalled(
   }
 }
 
-// Wipe the current user's cache.
-export async function clearChatCache(): Promise<void> {
+// Wipe a user's cache. 传 viewerId 就能删掉没打开过的那个账号的库文件。
+export async function clearChatCache(viewerId?: string): Promise<void> {
   const handle = current;
   current = null;
-  if (!handle) return;
-  try {
-    handle.db.closeSync();
-  } catch {}
-  try {
-    await deleteDatabaseAsync(dbNameFor(handle.viewerId));
-  } catch (e) {
-    console.warn("chat-cache: delete failed", e);
+
+  const targets = new Set<string>();
+  if (handle) {
+    try {
+      handle.db.closeSync();
+    } catch {}
+    targets.add(handle.viewerId);
+  }
+  if (viewerId) targets.add(viewerId);
+
+  for (const id of targets) {
+    try {
+      await deleteDatabaseAsync(dbNameFor(id));
+    } catch (e) {
+      console.warn("chat-cache: delete failed", e);
+    }
   }
 }

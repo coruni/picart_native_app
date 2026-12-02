@@ -55,6 +55,7 @@
   "expireInDays": "Expires in {{days}} days",
   "noContent": "No content",
   "uploadFailed": "Image upload failed, please try again",
+  "networkError": "Network connection error. Check your network and try again",
   "loginToViewFollow": "Login to see following feed",
   "goLogin": "Login",
   "followTopics": {
@@ -674,6 +675,9 @@
     "title": "Publish",
     "submit": "Post",
     "back": "Back",
+    "exitTitle": "Exit the editor?",
+    "exitMessage": "Your content has not been saved and will be lost if you exit.",
+    "exitConfirm": "Exit",
     "image": "Image",
     "article": "Article",
     "video": "Video",

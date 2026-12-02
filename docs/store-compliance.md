@@ -117,6 +117,16 @@
 
 设置 → 隐私设置 → 底部「撤回隐私政策同意」。确认后删本地同意记录，并通过 `subscribeConsentCleared` 通知根布局，**当场退回隐私弹窗**（不是下次启动才生效），符合「提供撤回同意途径」的要求。
 
+### 9. 正式包放行 http 资源（`app.config.js`）
+
+后端仍有 http 图片 / 资源，Android 9+ 默认只放行 https，正式包会白图（debug 清单自带放行，所以只有正式包暴露）。
+配置写在 `app.config.js`，prebuild 时由 `expo-build-properties` 落到清单：
+
+- Android：`android.usesCleartextTraffic: true` → 清单 `<application android:usesCleartextTraffic="true">`
+- iOS：`ios.infoPlist.NSAppTransportSecurity.NSAllowsArbitraryLoads: true`（只留这一个键，加 `InWebContent` / `ForMedia` 会让它在 iOS 10+ 被忽略）
+
+> 商店提示「应用允许明文流量」是预期的，说明原因是后端资源暂为 http，全量切 https 后把这两处删掉即可。
+
 ---
 
 ## 五、上架前自检（照着走一遍）
@@ -128,7 +138,9 @@
 5. **撤回同意**：设置 → 隐私设置 → 撤回隐私政策同意 → 应立刻回到隐私弹窗，且后台不再发请求。
 6. **协议**：断网状态下打开「设置 → 关于 → 用户协议/隐私政策」，应显示本地正文而不是空白。
 7. **打包产物核对权限**：`aapt dump permissions app-release.apk`，对照第二节列表。
-8. **文案核对**：`LEGAL_OPERATOR` 已换成真实主体与邮箱；隐私政策正文里的第三方 SDK 清单与实际依赖一致。
+8. **正式包访问 http**：拿 `app-release.apk` 打开首页 / 文章详情，确认 http 图片、视频能加载（debug 包正常不代表正式包正常）。
+9. **签名一致**：`android/gradlew :app:signingReport` 里 `Variant: debug` 与 `Variant: release` 的 Store / SHA1 必须相同；debug 包上微信 / QQ 登录能正常授权（两边指纹不一致时 SDK 直接失败）。
+10. **文案核对**：`LEGAL_OPERATOR` 已换成真实主体与邮箱；隐私政策正文里的第三方 SDK 清单与实际依赖一致。
 
 ---
 

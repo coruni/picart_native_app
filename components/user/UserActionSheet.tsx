@@ -12,7 +12,9 @@ import {
 } from "@gorhom/bottom-sheet";
 import BanIcon from "@hugeicons/core-free-icons/BanIcon";
 import Flag01Icon from "@hugeicons/core-free-icons/Flag01Icon";
+import Message02Icon from "@hugeicons/core-free-icons/Message02Icon";
 import HugeIcon from "@/components/ui/HugeIcon";
+import { router } from "expo-router";
 import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -25,6 +27,10 @@ export interface UserActionSheetRef {
 interface Props {
   title?: string;
   userId?: string | number;
+  /** 已关注才给「私信」入口：陌生人之间只能靠关注建立联系 */
+  isFollowed?: boolean;
+  /** 私信页顶部要显示对方的昵称和头像 */
+  peer?: { nickname?: string; username?: string; avatar?: string };
   onClosed?: () => void;
 }
 
@@ -36,7 +42,7 @@ function SheetHandle() {
 }
 
 const UserActionSheet = forwardRef<UserActionSheetRef, Props>(
-  function UserActionSheet({ title, userId, onClosed }, ref) {
+  function UserActionSheet({ title, userId, isFollowed, peer, onClosed }, ref) {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const { confirm } = useConfirm();
@@ -107,7 +113,32 @@ const UserActionSheet = forwardRef<UserActionSheetRef, Props>(
       });
     }, [userId, dismiss, report]);
 
+    const handleMessage = useCallback(() => {
+      if (!userId) return;
+      dismiss();
+      // 和消息列表进会话带的是同一组参数，聊天页靠它们先画出顶部栏再拉历史
+      router.navigate({
+        pathname: "/chat/[id]",
+        params: {
+          id: String(userId),
+          nickname: peer?.nickname ?? "",
+          username: peer?.username ?? "",
+          avatar: peer?.avatar ?? "",
+        },
+      });
+    }, [userId, peer, dismiss]);
+
     const items = [
+      ...(isFollowed
+        ? [
+            {
+              key: "message",
+              label: t("chat.privateMessage"),
+              icon: <HugeIcon icon={Message02Icon} size={20} />,
+              onPress: handleMessage,
+            },
+          ]
+        : []),
       {
         key: "block",
         label: t("article.blockUser"),

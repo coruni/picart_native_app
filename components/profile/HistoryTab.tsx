@@ -7,6 +7,7 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
 import { formatDateYMD, toDate } from "@/lib/time";
+import { useAuthStore } from "@/store/authStore";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import HugeIcon from "@/components/ui/HugeIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -57,6 +58,8 @@ export default function HistoryTab({
   const { theme } = useTheme();
   const { t } = useTranslation();
   const { confirm } = useConfirm();
+  // 浏览历史同样属于当前账号，换号要重新拉，否则列表还停在上一个人的记录上
+  const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
 
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
@@ -82,7 +85,7 @@ export default function HistoryTab({
 
   const fetchData = useCallback(
     async (isRefresh = false) => {
-      if (loadingRef.current) return;
+      if (!currentUserId || loadingRef.current) return;
       loadingRef.current = true;
 
       if (isRefresh) {
@@ -124,7 +127,7 @@ export default function HistoryTab({
         setInitialLoading(false);
       }
     },
-    [updateHasMore],
+    [updateHasMore, currentUserId],
   );
 
   useEffect(() => {

@@ -55,6 +55,7 @@
   "expireInDays": "{{days}}天后过期",
   "noContent": "暂无内容",
   "uploadFailed": "图片上传失败，请重试",
+  "networkError": "网络连接异常，请检查网络后重试",
   "loginToViewFollow": "登录后查看关注动态",
   "goLogin": "去登录",
   "followTopics": {
@@ -674,6 +675,9 @@
     "title": "发布",
     "submit": "发布",
     "back": "返回",
+    "exitTitle": "是否确定退出？",
+    "exitMessage": "当前编辑的内容尚未保存，退出后将丢失。",
+    "exitConfirm": "确定退出",
     "image": "图片",
     "article": "文章",
     "video": "视频",

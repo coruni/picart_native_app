@@ -3,10 +3,13 @@ const path = require("path");
 const { withAppBuildGradle, WarningAggregator } = require("expo/config-plugins");
 
 /**
- * 给 release 包挂上项目自带的正式签名证书。
+ * 给 release / debug 包挂上项目自带的正式签名证书。
  *
  * 证书和密码在 <项目根>/keystore/signing.properties（该目录已 gitignore），
  * 而 android/ 每次 prebuild 都会重新生成、手改的 signingConfigs 会丢，所以由这个插件注入。
+ *
+ * debug 也挂同一张证书：微信 / QQ 开放平台按签名指纹校验，调试包用 debug.keystore
+ * 时第三方 SDK 直接返回失败，且两个包签名不同没法互相覆盖安装。
  *
  * 注入的是一段**追加在 app/build.gradle 末尾**的 `android { }`：Gradle 允许重复打开
  * 同一个 extension，后写的配置覆盖前面模板里的 `signingConfig signingConfigs.debug`，
@@ -37,6 +40,10 @@ if (releaseSigningPropsFile.exists()) {
             }
         }
         buildTypes {
+            // debug 也用同一张证书：微信 / QQ 登录和分享按签名指纹校验，两边不一致时调试包永远调不起 SDK
+            debug {
+                signingConfig signingConfigs.release
+            }
             release {
                 signingConfig signingConfigs.release
             }

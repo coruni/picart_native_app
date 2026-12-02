@@ -28,6 +28,9 @@ const AUTH_TIMEOUT = 5 * 60 * 1000;
 
 type Subscription = { remove: () => void };
 
+// 安卓原生只把带下划线的 key 转驼峰，openid 原样透传，iOS 侧给的是 openId，两个都得认
+type QQLoginEvent = LoginAccessTokenInfo & { openid?: string };
+
 type EventRead<R> =
   | { kind: "pending" }
   | { kind: "value"; value: R }
@@ -145,7 +148,7 @@ async function requestQQCredential(): Promise<{
   await initQQ();
 
   const waiting = awaitEvent<
-    LoginAccessTokenInfo,
+    QQLoginEvent,
     { accessToken: string; openId: string }
   >(
     (handler) => ExpoQQ.addListener("onLoginFinished", handler),
@@ -154,11 +157,16 @@ async function requestQQCredential(): Promise<{
       if (payload.userCancalled) {
         return { kind: "error", error: new OAuthFlowError("cancelled") };
       }
-      if (payload.success && payload.accessToken && payload.openId) {
+      const openId = payload.openId ?? payload.openid;
+      if (payload.success && payload.accessToken && openId) {
         return {
           kind: "value",
-          value: { accessToken: payload.accessToken, openId: payload.openId },
+          value: { accessToken: payload.accessToken, openId },
         };
+      }
+      // 授权成功却缺字段时把回来的 key 打出来，否则只剩一句「登录失败」没法查
+      if (payload.success) {
+        console.warn("[oauth] QQ 授权成功但缺少凭据字段:", Object.keys(payload));
       }
       return { kind: "error", error: new OAuthFlowError("failed") };
     },
@@ -199,6 +207,7 @@ async function requestWeChatLogin() {
 export async function loginWithOAuth(
   provider: OAuthProvider,
 ): Promise<OAuthLoginResult> {
+  console.log(`Starting OAuth login with provider: ${provider}`);
   const { data } = await (provider === "qq"
     ? requestQQLogin()
     : requestWeChatLogin());

@@ -5,6 +5,7 @@ import ArticleCardSkeletonList from "@/components/article/ArticleCardSkeleton";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuthStore } from "@/store/authStore";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,6 +31,9 @@ export default function FavoritesTab({
 }: FavoritesTabProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  // 收藏是「当前账号」的数据，换号必须重新拉：这份列表是组件内 state，
+  // 只依赖 refreshSignal 的话换号后会一直显示上一个人的收藏
+  const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
 
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
@@ -48,7 +52,7 @@ export default function FavoritesTab({
 
   const fetchData = useCallback(
     async (isRefresh = false) => {
-      if (loadingRef.current) return;
+      if (!currentUserId || loadingRef.current) return;
       loadingRef.current = true;
 
       if (isRefresh) {
@@ -89,7 +93,7 @@ export default function FavoritesTab({
         setInitialLoading(false);
       }
     },
-    [updateHasMore],
+    [updateHasMore, currentUserId],
   );
 
   useEffect(() => {

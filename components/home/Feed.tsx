@@ -8,6 +8,7 @@ import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { getCachedArticles, setCachedArticles } from "@/store/articleStore";
+import { useAuthStore } from "@/store/authStore";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -26,6 +27,7 @@ const CACHE_KEY = "home";
 export default function HomeScreen() {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const viewerId = useAuthStore((s) => s.user?.id);
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
   const limit = 20;
@@ -100,6 +102,18 @@ export default function HomeScreen() {
     fetchArticleData(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 换号后把上一个人的列表丢掉重拉：卡片里的 is_liked / is_followed 都是当前账号的视角
+  const viewerIdRef = useRef(viewerId);
+  useEffect(() => {
+    if (viewerIdRef.current === viewerId) return;
+    viewerIdRef.current = viewerId;
+    pageRef.current = 1;
+    hasMoreRef.current = true;
+    setData([]);
+    setInitialLoading(true);
+    fetchArticleData(true);
+  }, [fetchArticleData, viewerId]);
 
   const onRefresh = useCallback(() => {
     setBannerRefreshSignal((value) => value + 1);

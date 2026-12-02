@@ -6,6 +6,7 @@ import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { getCachedArticles, setCachedArticles } from "@/store/articleStore";
+import { useAuthStore } from "@/store/authStore";
 import React, {
   useCallback,
   useEffect,
@@ -133,6 +134,20 @@ const ArticleList = React.memo(function ArticleList({
     }, 0);
     return () => clearTimeout(task);
   }, [fetchArticles]);
+
+  // 换号后列表里的 is_liked / is_followed 都是上一个人的，整份丢掉重拉
+  const viewerId = useAuthStore((s) => s.user?.id);
+  const viewerIdRef = useRef(viewerId);
+  useEffect(() => {
+    if (viewerIdRef.current === viewerId) return;
+    viewerIdRef.current = viewerId;
+    pageRef.current = 1;
+    hasMoreRef.current = true;
+    initialLoadingRef.current = true;
+    setArticles([]);
+    setInitialLoading(true);
+    fetchArticles(true);
+  }, [fetchArticles, viewerId]);
 
   useEffect(() => {
     registerScrollToTop(categoryId, () => {

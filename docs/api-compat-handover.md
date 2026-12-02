@@ -201,6 +201,12 @@ appid / 通用链接走环境变量，`app.config.js` 和 `lib/oauth.ts` 读同�
 
 - 建议：在 `components/responses` 里抽一个具名响应（如 `LoginResultResponse`），八个接口统一 `$ref` 过去。这样生成出来是 `LoginResultResponse`，前端 `res.data.data` 的类型一眼能对上。
 
+### 7. `GET /banners/active` 的 `data` 被声明成单个对象，实际是数组
+
+spec 里 `data` 是 `$ref: dto.BannerDto`，但 example 写的是 `{ list, total }`，线上实际回 `data: []`（数组）。
+首页 `HomeBanner` 已按数组取值，用一处断言收口（`components/home/HomeBanner.tsx`）。
+建议把 `data` 改成 `array<dto.BannerDto>`，前端就能去掉断言。
+
 ---
 
 ## 四、前端兼容层位置（就剩这些）

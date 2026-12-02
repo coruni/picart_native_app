@@ -18,6 +18,7 @@ import {
   setToken,
   useAuthStore,
 } from "../store/authStore";
+import { isNetworkError, notifyNetworkError } from "../lib/apiMessage";
 import { isAuthRoute } from "../lib/routeState";
 import { DefaultApi } from "./generated/api";
 import { Configuration } from "./generated/configuration";
@@ -159,12 +160,29 @@ async function resolveClientContext(): Promise<ClientContext> {
 function updateAxiosAuthorization(token: string | null): void {
   if (!axiosInstance) return;
 
+  const defaults = axiosInstance.defaults.headers as unknown as Record<
+    string,
+    unknown
+  >;
+
+  // 实例创建时带的 token 会落在 defaults.headers 顶层，后续赋值写的却是 common；
+  // axios 合并请求头时顶层在 common 之后（优先级更高），所以只删 common 清不掉旧 token，
+  // 刷新 token、退出登录后都会继续用上一个人的身份发请求。
+  delete defaults.Authorization;
+  delete defaults.authorization;
+
+  const common =
+    defaults.common && typeof defaults.common === "object"
+      ? (defaults.common as Record<string, unknown>)
+      : ((defaults.common = {}) as Record<string, unknown>);
+
   if (token) {
-    axiosInstance.defaults.headers.common.Authorization = `Bearer ${token}`;
+    common.Authorization = `Bearer ${token}`;
     return;
   }
 
-  delete axiosInstance.defaults.headers.common.Authorization;
+  delete common.Authorization;
+  delete common.authorization;
 }
 
 async function redirectToLogin(error: AxiosError): Promise<void> {
@@ -282,6 +300,10 @@ export function createAxiosInstance(context: ClientContext): AxiosInstance {
       const originalConfig = error.config as RetriableRequestConfig | undefined;
       const status = error.response?.status;
 
+      // 断网 / 超时没有响应，说明不了是哪个业务动作失败：统一在这里提示一次，
+      // 页面各自再弹就会连成好几条（冷却与去重见 lib/apiMessage.ts / hooks/useToast.tsx）。
+      if (isNetworkError(error)) notifyNetworkError();
+
       /*
        * 401 只在「本来就带着 token 的请求」上才意味着会话失效。
        *
@@ -383,12 +405,31 @@ export function getDefaultApi(): DefaultApi {
 
 
 // 重置所有 API 实例 (用于 token 变更或退出登录后)
-// 注意：不重置 axiosInstance 本身——它无状态可复用，仅 Authorization
-// 头需要随 token 变化。直接清空会导致已挂载（含 offscreen 复用）的组件
-// 在下一次 useEffect 时撞上 "API client has not been initialized" 错误。
 export function resetApiInstances(): void {
   defaultApiInstance = null;
+  // 上一轮刷新还挂在 Promise 上，换号后它会拿旧 refreshToken 换回旧 token 再写进 store
+  refreshTokenPromise = null;
+  authRedirectInFlight = false;
+
+  if (!axiosInstance) return;
+
+  // 真正重建 axios：旧实例的 defaults 里可能残留创建时注入的 Authorization，
+  // 只清 common 清不干净，换号后就会带着上一个人的 token 继续请求。
+  // 不直接置空是因为已经挂载的页面（上传图片走 getAxiosInstance）会撞上「未初始化」。
   updateAxiosAuthorization(null);
+
+  const deviceId =
+    cachedDeviceId ??
+    String(
+      (axiosInstance.defaults.headers as unknown as Record<string, unknown>)[
+        "device-id"
+      ] ?? "",
+    );
+
+  if (!deviceId) return;
+
+  axiosInstance = createAxiosInstance({ token: null, deviceId });
+  axiosInitializationPromise = null;
 }
 
 useAuthStore.subscribe((state, previousState) => {

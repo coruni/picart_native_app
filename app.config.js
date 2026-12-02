@@ -1,7 +1,7 @@
 const base = require("./app.json");
 
-// 微信 / QQ 的 appid 都从这里读，和 lib/oauth.ts 用的是同一份环境变量
-const WECHAT_APP_ID = process.env.EXPO_PUBLIC_WECHAT_APP_ID ?? "";
+// QQ 插件的 appid 从这里读，和 lib/oauth.ts 用的是同一份环境变量；
+// 微信 appid 只在运行时交给 SDK，不用进 config
 const QQ_APP_ID = process.env.EXPO_PUBLIC_QQ_APP_ID ?? "";
 const UNIVERSAL_LINK = process.env.EXPO_PUBLIC_OAUTH_UNIVERSAL_LINK ?? "";
 
@@ -21,10 +21,24 @@ const universalLinkDomain = (() => {
   }
 })();
 
+// ATS 默认只放行 https，http 图片 / 视频正式包会直接白图。
+// 只留 NSAllowsArbitraryLoads 一个键：再声明 InWebContent / ForMedia 会让它在 iOS 10+ 被忽略。
+const IOS_ATS = {
+  NSAppTransportSecurity: {
+    NSAllowsArbitraryLoads: true,
+  },
+};
+
 const sdkPlugins = [
   [
     "expo-build-properties",
-    { android: { extraProguardRules: WECHAT_PROGUARD_RULES } },
+    {
+      android: {
+        extraProguardRules: WECHAT_PROGUARD_RULES,
+        // debug 清单自己放行了明文，正式包没有这层兜底，http 资源全靠这个开关
+        usesCleartextTraffic: true,
+      },
+    },
   ],
   // 不接微信支付，关掉可以少一堆 iOS 审核麻烦
   ["expo-wechat", { enablePay: false }],
@@ -35,17 +49,15 @@ const sdkPlugins = [
 module.exports = {
   expo: {
     ...base.expo,
-    // schema 里 QQ 要求 tencent<appid>，微信就是 appid 本身
-    scheme: [
-      base.expo.scheme,
-      WECHAT_APP_ID,
-      QQ_APP_ID ? `tencent${QQ_APP_ID}` : "",
-    ].filter(Boolean),
+    // 微信 / QQ 的 App 端登录走 SDK 回调（code / access_token），不经过 URL scheme，
+    // scheme 只留 app.json 里那一个，多了会让 expo-linking 每次解析都 warn 找不到首选
+    scheme: base.expo.scheme,
     ios: {
       ...base.expo.ios,
       associatedDomains: universalLinkDomain
         ? [`applinks:${universalLinkDomain}`]
         : [],
+      infoPlist: { ...base.expo.ios.infoPlist, ...IOS_ATS },
     },
     plugins: [...base.expo.plugins, ...sdkPlugins],
   },

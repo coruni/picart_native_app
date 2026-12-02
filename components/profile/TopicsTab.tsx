@@ -6,6 +6,7 @@ import TopicListItem, {
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuthStore } from "@/store/authStore";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,6 +29,8 @@ export default function TopicsTab({
 }: TopicsTabProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  // 关注的话题是当前账号的数据，换号要重新拉
+  const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
@@ -46,7 +49,7 @@ export default function TopicsTab({
 
   const fetchTopics = useCallback(
     async (isRefresh = false) => {
-      if (loadingRef.current) return;
+      if (!currentUserId || loadingRef.current) return;
       loadingRef.current = true;
 
       if (isRefresh) {
@@ -84,7 +87,7 @@ export default function TopicsTab({
         setInitialLoading(false);
       }
     },
-    [updateHasMore],
+    [updateHasMore, currentUserId],
   );
 
   useEffect(() => {

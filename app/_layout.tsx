@@ -10,6 +10,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { readConsent, saveConsent, subscribeConsentCleared } from "@/lib/privacyConsent";
 import { configurePushNotifications } from "@/lib/push";
 import { setCurrentPathname } from "@/lib/routeState";
+import { bindSessionSideEffects } from "@/lib/session";
 import { ToastProvider } from "@/hooks/useToast";
 import { prefetchCircleFeed, prefetchHomeFeed } from "@/store/articleStore";
 import { useAuthStore } from "@/store/authStore";
@@ -17,13 +18,14 @@ import { getCachedCategories, prefetchCategories } from "@/store/categoryStore";
 import { useConfigStore } from "@/store/configStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { getFocusedRouteNameFromRoute } from "expo-router/build/react-navigation";
 import { Stack, ThemeProvider, usePathname, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { useEffect, useState } from "react";
 
-import { InteractionManager, Pressable, StyleSheet } from "react-native";
+import { Platform, Pressable, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -90,6 +92,9 @@ function ConsentedApp() {
     setCurrentPathname(pathname);
   }, [pathname]);
 
+  // token 被清掉时（退出登录或 401 踢下线）统一清掉跟账号绑定的进程内缓存
+  useEffect(() => bindSessionSideEffects(), []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -127,7 +132,8 @@ function ConsentedApp() {
       await SplashScreen.hideAsync();
 
       // 首帧之后再占用 JS 线程与网络：表情缓存是一次文件读 + 一次请求，打开表情面板时也会自行预热，这里只是预热，可以晚一点。
-      InteractionManager.runAfterInteractions(() => {
+      // InteractionManager 在 RN 0.85 已废弃，空闲调度换 requestIdleCallback（RN 全局注入，有原生实现）
+      requestIdleCallback(() => {
         void primeEmojiCache().catch(() => undefined);
       });
 
@@ -155,8 +161,15 @@ function ConsentedApp() {
           <ThemeProvider value={navTheme}>
             <ConfirmProvider>
               <ReportProvider>
+                {/* 兜底先挂载，页面的状态栏配置才能压在它上面。 */}
+                {Platform.OS !== "android" ? (
+                  <StatusBar style={isDark ? "light" : "dark"} animated={false} />
+                ) : null}
                 <Stack
                   screenOptions={{
+                    // Android 统一交给原生导航，避免与 JS 状态栏栈争抢颜色。
+                    statusBarStyle: isDark ? "light" : "dark",
+                    statusBarAnimation: "none",
                     contentStyle: { backgroundColor: theme.background },
                     headerTitleAlign: "center",
                     headerStyle: { backgroundColor: theme.card },
@@ -184,7 +197,17 @@ function ConsentedApp() {
                 >
                   <Stack.Screen
                     name="(tabs)"
-                    options={{ headerShown: false }}
+                    options={({ route }) => {
+                      // 打开其他页面后 pathname 会变，但底下选中的 tab 没变。
+                      const activeTab = getFocusedRouteNameFromRoute(route);
+                      return {
+                        headerShown: false,
+                        statusBarStyle:
+                          activeTab === "profile" || activeTab === "circle" || isDark
+                            ? "light"
+                            : "dark",
+                      };
+                    }}
                     dangerouslySingular
                   />
                   <Stack.Screen
@@ -195,7 +218,8 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="user/[id]"
                     dangerouslySingular
-                    options={{ headerShown: false }}
+                    // 入场前就告诉原生用亮色，避免页面挂载后再切一次颜色。
+                    options={{ headerShown: false, statusBarStyle: "light" }}
                   />
                   <Stack.Screen
                     name="article/[id]"
@@ -205,7 +229,7 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="topic/[id]"
                     dangerouslySingular
-                    options={{ headerShown: false }}
+                    options={{ headerShown: false, statusBarStyle: "light" }}
                   />
                   <Stack.Screen
                     name="search/index"
@@ -330,7 +354,6 @@ function ConsentedApp() {
                     options={{ headerShown: true }}
                   />
                 </Stack>
-                <StatusBar style={isDark ? "light" : "dark"} animated />
               </ReportProvider>
             </ConfirmProvider>
           </ThemeProvider>

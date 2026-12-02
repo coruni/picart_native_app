@@ -56,6 +56,7 @@ import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   StatusBar as RNStatusBar,
   StyleSheet,
@@ -793,7 +794,9 @@ export default function UserScreen() {
       style={[styles.container, { backgroundColor: theme.secondaryBackground }]}
       onLayout={handleRootLayout}
     >
-      {isFocused ? <RNStatusBar barStyle="light-content" translucent /> : null}
+      {Platform.OS !== "android" && isFocused ? (
+        <RNStatusBar barStyle="light-content" translucent animated={false} />
+      ) : null}
       <View
         style={[
           styles.scrollShell,
@@ -940,6 +943,9 @@ export default function UserScreen() {
             >
               {profile ? (
                 <TabView
+                  // 同一个路由切到另一个用户时组件是复用的，tab 内的列表 state 不会自己清，
+                  // 按 userId 换 key 让它们整体重挂，避免短暂显示上一个人的内容
+                  key={`user-tabs-${String(userId ?? "")}`}
                   style={styles.flex1}
                   navigationState={{ index: tabIndex, routes: tabRoutes }}
                   renderScene={renderScene}
@@ -1101,6 +1107,12 @@ export default function UserScreen() {
         ref={actionSheetRef}
         title={t("article.moreActions")}
         userId={userId}
+        isFollowed={profile?.is_followed}
+        peer={{
+          nickname: profile?.nickname,
+          username: profile?.username,
+          avatar: profile?.avatar,
+        }}
       />
     </View>
   );

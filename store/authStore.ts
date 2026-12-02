@@ -1,5 +1,4 @@
-import type { DtoLoginResultDto } from "@/api/generated";
-import type { DtoUserProfileDto } from "@/api/generated";
+import type { DtoLoginResultDto, DtoUserProfileDto } from "@/api/generated";
 import { clearChatCache } from "@/lib/chat-cache";
 import * as SecureStore from "expo-secure-store";
 import { create } from "zustand";
@@ -17,6 +16,16 @@ const KEYS = {
 const SECURE_STORE_CHUNK_SIZE = 1800;
 let hydratePromise: Promise<void> | null = null;
 let authMutationVersion = 0;
+
+// SecureStore 的写入按调用顺序串行：401 清理和手动登录可能撞在一起，
+// 并发落盘会出现「后完成的旧操作把新会话的 token 删掉」，重启后就掉登录。
+let storageQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueStorage<T>(task: () => Promise<T>): Promise<T> {
+  const next = storageQueue.then(task, task);
+  storageQueue = next.catch(() => undefined);
+  return next;
+}
 
 // SecureStore 单 key 最大 2048 字节，逐字段存储规避限制
 async function secureRead<T>(key: string): Promise<T | null> {
@@ -105,7 +114,7 @@ interface AuthState {
   hydrate: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>()((set) => ({
+export const useAuthStore = create<AuthState>()((set, get) => ({
   token: null,
   refreshToken: null,
   user: null,
@@ -115,6 +124,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   setAuth: async (token, refreshToken, user) => {
     authMutationVersion += 1;
+    const version = authMutationVersion;
     const profile = profileFromUser(user);
     set({
       token,
@@ -124,31 +134,48 @@ export const useAuthStore = create<AuthState>()((set) => ({
       isLoggedIn: true,
       hasHydrated: true,
     });
-    await Promise.all([
-      secureWrite(KEYS.token, token),
-      secureWrite(KEYS.refreshToken, refreshToken),
-      secureWrite(KEYS.user, user),
-      secureWriteChunked(KEYS.profile, profile),
-    ]);
+    await enqueueStorage(async () => {
+      // 排队期间又被登出/换号了，这次落盘作废，否则会把旧会话写回去
+      if (version !== authMutationVersion) return;
+      await Promise.all([
+        secureWrite(KEYS.token, token),
+        secureWrite(KEYS.refreshToken, refreshToken),
+        secureWrite(KEYS.user, user),
+        secureWriteChunked(KEYS.profile, profile),
+      ]);
+    });
   },
 
   setToken: async (token) => {
+    // 刷新结果可能在登出之后才回来，此时不能再写，否则磁盘上又留下一份已作废的 token
+    if (!get().isLoggedIn) return;
     set({
       token,
       isLoggedIn: true,
       hasHydrated: true,
     });
-    await secureWrite(KEYS.token, token);
+    // 刷新 token 也走队列：和登出的删除动作交错时会写回一个已作废的 token
+    await enqueueStorage(() => secureWrite(KEYS.token, token));
   },
 
   setProfile: async (profile) => {
+    const state = get();
+    // 资料是异步回填的：上一个人的请求可能在换号之后才回来，
+    // 直接写会把旧用户盖回状态和磁盘（重启后也还是旧用户）。
+    if (!state.isLoggedIn) return;
+    const currentId = state.user?.id;
+    const nextId = profile?.id;
+    if (currentId && nextId && String(currentId) !== String(nextId)) return;
+
     set({ profile });
-    await secureWriteChunked(KEYS.profile, profile);
     // profile 数据较大，使用分片写入 SecureStore。
+    await enqueueStorage(() => secureWriteChunked(KEYS.profile, profile));
   },
 
   clearAuth: async () => {
     authMutationVersion += 1;
+    const version = authMutationVersion;
+    const viewerId = get().user?.id;
     set({
       token: null,
       refreshToken: null,
@@ -157,13 +184,19 @@ export const useAuthStore = create<AuthState>()((set) => ({
       isLoggedIn: false,
       hasHydrated: true,
     });
-    await Promise.all([
-      secureDelete(KEYS.token),
-      secureDelete(KEYS.refreshToken),
-      secureDelete(KEYS.user),
-      secureDeleteChunked(KEYS.profile),
-      clearChatCache(),
-    ]);
+    // 聊天库按 viewerId 分文件，登出必须立刻删，不能排进落盘队列。
+    // 带上 id 是为了连「这次没打开过会话」的库文件一起删，否则别人的聊天记录会留在沙盒里。
+    void clearChatCache(viewerId == null ? undefined : String(viewerId));
+    await enqueueStorage(async () => {
+      // 期间已经登录了新账号：旧会话的删除动作作废，别把新 token 删了
+      if (version !== authMutationVersion) return;
+      await Promise.all([
+        secureDelete(KEYS.token),
+        secureDelete(KEYS.refreshToken),
+        secureDelete(KEYS.user),
+        secureDeleteChunked(KEYS.profile),
+      ]);
+    });
   },
 
   hydrate: async () => {

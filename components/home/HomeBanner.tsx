@@ -111,9 +111,10 @@ export default function HomeBanner({
     if (!shouldRender) return;
 
     api
-      .bannerControllerFindAll()
+      .bannerControllerFindActive()
       .then(({ data }) => {
-        const list = data.data?.list ?? [];
+        // 这个接口后端回的是数组，spec 里写成了单个 BannerDto（见 docs/api-compat-handover.md）
+        const list = (data.data as unknown as DtoBannerDto[] | undefined) ?? [];
         if (list.length > 0) setBanners(shuffle(list));
       })
       .catch(() => {});

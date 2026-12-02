@@ -27,7 +27,7 @@ import {
   getSearchHistory,
   removeSearchHistory,
 } from "@/utils/searchHistory";
-import { router, useIsFocused, useLocalSearchParams } from "expo-router";
+import { Stack, router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
@@ -44,6 +44,7 @@ import {
   Animated,
   FlatList,
   Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -590,7 +591,10 @@ export default function SearchScreen() {
         { backgroundColor: isSearchMode ? theme.primary : theme.card },
       ]}
     >
-      {isFocused ? <StatusBar style={statusBarStyle} /> : null}
+      <Stack.Screen options={{ statusBarStyle }} />
+      {Platform.OS !== "android" && isFocused ? (
+        <StatusBar style={statusBarStyle} animated={false} />
+      ) : null}
       {/* 顶部搜索栏 */}
       <View style={[styles.searchHeader]}>
         <Pressable

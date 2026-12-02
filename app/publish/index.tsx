@@ -29,6 +29,7 @@ import Chip from "@/components/ui/Chip";
 import HugeIcon, { TOPIC_STROKE_WIDTH } from "@/components/ui/HugeIcon";
 import ThemedText from "@/components/ui/ThemedText";
 import { useAuth } from "@/hooks/useAuth";
+import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
 import {
@@ -71,6 +72,7 @@ import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import Video01Icon from "@hugeicons/core-free-icons/Video01Icon";
+import { useNavigation, usePreventRemove } from "expo-router/build/react-navigation";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -161,6 +163,10 @@ export default function PublishScreen() {
   const { theme, colors } = useTheme();
   const { t } = useTranslation();
   const { isLoggedIn, hasHydrated } = useAuth();
+  const { confirm } = useConfirm();
+  const navigation = useNavigation();
+  const exitCheckPendingRef = useRef(false);
+  const publishedRef = useRef(false);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   // 带 id 进来就是编辑已有文章
@@ -216,6 +222,48 @@ export default function PublishScreen() {
     getHTML: getRichTextHTML,
     resetHistory: resetRichTextHistory,
   } = richText;
+
+  // 富文本插图不一定触发纯文本更新，离开时再读一次 HTML，避免漏掉只有图片的正文。
+  usePreventRemove(isLoggedIn && !loadingArticle, ({ data }) => {
+    if (publishedRef.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
+    if (exitCheckPendingRef.current) return;
+    exitCheckPendingRef.current = true;
+
+    void (async () => {
+      const richHtml = type === "mixed" ? await getRichTextHTML() : mixedHtmlRef.current;
+      const hasContent =
+        title.trim().length > 0 ||
+        body.trim().length > 0 ||
+        richTextPlainRef.current.trim().length > 0 ||
+        htmlHasContent(richHtml) ||
+        images.length > 0 ||
+        video !== null ||
+        cover.length > 0 ||
+        inlineImageUploading;
+
+      if (!hasContent) {
+        exitCheckPendingRef.current = false;
+        navigation.dispatch(data.action);
+        return;
+      }
+
+      confirm({
+        title: t("publish.exitTitle"),
+        message: t("publish.exitMessage"),
+        confirmText: t("publish.exitConfirm"),
+        onConfirm: () => {
+          exitCheckPendingRef.current = false;
+          navigation.dispatch(data.action);
+        },
+        onCancel: () => {
+          exitCheckPendingRef.current = false;
+        },
+      });
+    })();
+  });
 
   const sectionSheetRef = useRef<SectionPickerSheetRef>(null);
   const topicSheetRef = useRef<TopicPickerSheetRef>(null);
@@ -696,7 +744,8 @@ export default function PublishScreen() {
         await api.articleControllerCreate({ dtoCreateArticleRequest: payload });
       }
 
-      // 发布成功直接退回列表，新帖就在眼前，不用再弹提示
+      // 已经保存成功，不再提示放弃编辑。
+      publishedRef.current = true;
       router.back();
     } catch (error) {
       if (isAuthRedirectedError(error)) return;

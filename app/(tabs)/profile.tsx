@@ -41,6 +41,7 @@ import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -167,9 +168,12 @@ export default function ProfileScreen() {
   const displayProfile: DtoUserProfileDto | null = profile ?? user;
 
   const backgroundCropperRef = useRef<ImageCropperSheetRef>(null);
-  const [localBackground, setLocalBackground] = useState<string | undefined>(
-    undefined,
-  );
+  // 刚换上、还没被服务端回填的背景图，连带记下它属于哪个账号：
+  // tab 页组件常驻，这份 state 不会跟着 profile 一起刷新，只按 state 判断会让新账号看到旧账号的图
+  const [localBackground, setLocalBackground] = useState<{
+    ownerId?: string;
+    uri: string;
+  } | null>(null);
   const [uploadingBackground, setUploadingBackground] = useState(false);
 
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -180,6 +184,7 @@ export default function ProfileScreen() {
   const avatarOpacity = useRef(new Animated.Value(1)).current;
   // 头像当前的可见状态，只在真正切换时下发，避免每帧无意义的 setNativeProps
   const avatarVisibleRef = useRef(true);
+  const [avatarVisible, setAvatarVisibleState] = useState(true);
 
   // 下拉距离（px，>=0）。
   const pullDistance = useRef(new Animated.Value(0)).current;
@@ -210,10 +215,7 @@ export default function ProfileScreen() {
     theme.secondaryBackground,
   );
 
-  // hero 顶部固定有 48% 黑色遮罩，状态栏只能是亮色图标。
-  // 必须用声明式组件压栈：根布局那个常驻的 <StatusBar> 在每次切换页面
-  // （usePathname 变化导致重渲染，componentDidUpdate → 重算栈）时都会把
-  // 原生状态栏写回主题色；命令式 setStatusBarStyle 绕开栈，会被它盖掉。
+  // Android 的亮色由根导航统一配置，其他平台只在聚焦时覆盖主题兜底。
   const isFocused = useIsFocused();
 
   const refreshProfile = useCallback(async () => {
@@ -245,7 +247,10 @@ export default function ProfileScreen() {
           },
         });
 
-        setLocalBackground(uploadedUrl);
+        setLocalBackground({
+          ownerId: String(displayProfile.id),
+          uri: uploadedUrl,
+        });
         await refreshProfile();
       } catch (error) {
         showToast(getApiErrorMessage(error, t("uploadFailed")));
@@ -276,7 +281,13 @@ export default function ProfileScreen() {
     t("profilePage.defaultUser");
   const description =
     displayProfile?.description?.trim() || t("profilePage.defaultBio");
-  const background = localBackground || displayProfile?.background;
+  const profileOwnerId = displayProfile?.id
+    ? String(displayProfile.id)
+    : undefined;
+  const background =
+    (localBackground && localBackground.ownerId === profileOwnerId
+      ? localBackground.uri
+      : undefined) || displayProfile?.background;
   const cover = background || backgroundPlaceholder;
   const coverRecyclingKey = getImageRecyclingKey(
     cover,
@@ -461,6 +472,7 @@ export default function ProfileScreen() {
     (visible: boolean) => {
       if (avatarVisibleRef.current === visible) return;
       avatarVisibleRef.current = visible;
+      setAvatarVisibleState(visible);
       avatarOpacity.setValue(visible ? 1 : 0);
     },
     [avatarOpacity],
@@ -642,7 +654,7 @@ export default function ProfileScreen() {
       style={[styles.container, { backgroundColor: theme.secondaryBackground }]}
       onLayout={handleRootLayout}
     >
-      {isFocused ? <StatusBar style="light" /> : null}
+      {Platform.OS !== "android" && isFocused ? <StatusBar style="light" animated={false} /> : null}
       <View
         style={[
           styles.scrollShell,
@@ -791,6 +803,9 @@ export default function ProfileScreen() {
               ]}
             >
               <TabView
+                // 换号后整组 tab 重挂：收藏、历史这些列表的 state 是组件内的，
+                // 不重挂就会一直显示上一个账号的数据
+                key={`profile-tabs-${profileOwnerId ?? "guest"}`}
                 style={styles.flex1}
                 navigationState={{ index: tabIndex, routes: tabRoutes }}
                 renderScene={renderScene}
@@ -815,7 +830,9 @@ export default function ProfileScreen() {
       
       {/* 单一 avatarOpacity 控制，上滑和下拉共用，无竞争无闪烁 */}
       <Animated.View
-        pointerEvents="none"
+        // 可见时拦住背景点击，隐藏后不能留一块透明命中区。
+        pointerEvents={avatarVisible ? "box-only" : "none"}
+        onStartShouldSetResponder={() => true}
         style={[styles.avatarAbsolute, { opacity: avatarOpacity }]}
       >
         <Avatar

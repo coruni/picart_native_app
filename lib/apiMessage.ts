@@ -1,3 +1,4 @@
+import { toast } from "@/hooks/useToast";
 import i18n from "@/locales/i18n";
 
 /** 语言包里后端文案都挂在 api 下，避免和界面自己的 key 撞名 */
@@ -44,8 +45,46 @@ export function translateApiMessage(
   return fill(i18n.t(PREFIX + key), values);
 }
 
+/**
+ * 没拿到响应就失败 = 断网 / 超时 / 服务不可达。
+ * 有 response 的是业务错误，交给后端文案；主动取消（页面卸载、请求被替换）也不该提示。
+ */
+export function isNetworkError(error: unknown): boolean {
+  const typed = error as
+    | { code?: string; message?: string; response?: unknown }
+    | null
+    | undefined;
+  if (!typed || typeof typed !== "object") return false;
+  if (typed.response) return false;
+  if (typed.code === "ERR_CANCELED" || typed.code === "ERR_CANCEL") return false;
+  if (
+    typed.code === "ERR_NETWORK" ||
+    typed.code === "ECONNABORTED" ||
+    typed.code === "ETIMEDOUT" ||
+    typed.code === "ECONNREFUSED" ||
+    typed.code === "ENOTFOUND"
+  ) {
+    return true;
+  }
+  return /network error|timeout|failed to fetch|network request failed/i.test(
+    typed.message ?? "",
+  );
+}
+
+/** 断网提示的唯一出口：请求拦截器和各页面都走这里，冷却期内只弹一条 */
+export function notifyNetworkError(): void {
+  toast.showNetwork(i18n.t("networkError"));
+}
+
 /** 从 axios 错误里取后端说明；没有就回退到本地文案 */
 export function getApiErrorMessage(error: unknown, fallback: string): string {
+  // 断网已经统一提示过（见 notifyNetworkError），这里返回空串，
+  // 页面 toast 到空串会被吞掉，不会再多弹一条自己的失败文案。
+  if (isNetworkError(error)) {
+    notifyNetworkError();
+    return "";
+  }
+
   const data = (
     error as { response?: { data?: { message?: string | string[] } } } | null
   )?.response?.data;
