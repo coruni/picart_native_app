@@ -25,6 +25,7 @@ import {
   BottomSheetModalProvider,
 } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
+import { StatusBar } from "expo-status-bar";
 import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
@@ -1137,11 +1138,13 @@ function ViewerModal({
       <Modal
         transparent
         visible
-        animationType="fade"
+        animationType="none"
         statusBarTranslucent
         presentationStyle="overFullScreen"
         onRequestClose={handleRequestClose}
       >
+        {/* 跟查看器一起挂载，别等图片加载或弹窗动画完成才切白色图标。 */}
+        <StatusBar style="light" animated={false} />
         {/* Android 原生 Modal 会切断根节点 GestureHandlerRootView，必须在这里补一层 */}
         <GestureHandlerRootView style={styles.modalRoot}>
           <BottomSheetModalProvider>

@@ -24,7 +24,7 @@ import { StatusBar } from "expo-status-bar";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import { useEffect, useState } from "react";
 
-import { Platform, Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -78,6 +78,14 @@ function ConsentedApp() {
   const navTheme = isDark ? DarkTheme : LightTheme;
   const router = useRouter();
   const pathname = usePathname();
+  // 头图页在路由切换时就确定颜色，不等页面请求、取色或焦点 effect。
+  const hasDarkHeader =
+    pathname === "/profile" ||
+    pathname === "/circle" ||
+    pathname.startsWith("/circle/") ||
+    pathname.startsWith("/user/") ||
+    pathname.startsWith("/topic/");
+  const statusBarStyle = hasDarkHeader || isDark ? "light" : "dark";
   const hydrate = useAuthStore((s) => s.hydrate);
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
   const fetchConfig = useConfigStore((s) => s.fetchConfig);
@@ -160,10 +168,8 @@ function ConsentedApp() {
           <ThemeProvider value={navTheme}>
             <ConfirmProvider>
               <ReportProvider>
-                {/* 兜底先挂载，页面的状态栏配置才能压在它上面。 */}
-                {Platform.OS !== "android" ? (
-                  <StatusBar style={isDark ? "light" : "dark"} animated={false} />
-                ) : null}
+                {/* 查看器卸载后需要恢复页面颜色，Android 也要保留声明式栈底。 */}
+                <StatusBar style={statusBarStyle} animated={false} />
                 <Stack
                   screenOptions={{
                     // Android 统一交给原生导航，避免与 JS 状态栏栈争抢颜色。
@@ -196,7 +202,7 @@ function ConsentedApp() {
                 >
                   <Stack.Screen
                     name="(tabs)"
-                    options={{ headerShown: false }}
+                    options={{ headerShown: false, statusBarStyle }}
                     dangerouslySingular
                   />
                   <Stack.Screen
@@ -207,7 +213,7 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="user/[id]"
                     dangerouslySingular
-                    options={{ headerShown: false }}
+                    options={{ headerShown: false, statusBarStyle: "light" }}
                   />
                   <Stack.Screen
                     name="article/[id]"
@@ -217,7 +223,7 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="topic/[id]"
                     dangerouslySingular
-                    options={{ headerShown: false }}
+                    options={{ headerShown: false, statusBarStyle: "light" }}
                   />
                   <Stack.Screen
                     name="search/index"
