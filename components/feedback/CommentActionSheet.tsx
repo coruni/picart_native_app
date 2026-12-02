@@ -4,7 +4,6 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { useReport } from "@/hooks/useReport";
 import { useSheetBackHandler } from "@/hooks/useSheetBackHandler";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import Clipboard from "@react-native-clipboard/clipboard";
 import {
   BottomSheetBackdrop,
@@ -190,7 +189,6 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
             onBlocked?.(authorId);
           } catch (error) {
             if (isAuthRedirectedError(error)) return;
-            toast.show(t("commentCard.blockFailed"));
           }
         },
       });
@@ -210,7 +208,6 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
             onDeleted?.(commentId);
           } catch (error) {
             if (isAuthRedirectedError(error)) return;
-            toast.show(t("commentCard.deleteFailed"));
           }
         },
       });

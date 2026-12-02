@@ -69,7 +69,7 @@ export default function AccountEmailScreen() {
       });
       setCodeSent(true);
     } catch {
-      setEmailError(t("accountSettingPage.emailActions.codeSendError"));
+      // 请求失败由拦截器提示。
     } finally {
       setSending(false);
     }
@@ -100,7 +100,7 @@ export default function AccountEmailScreen() {
       // 改完直接返回，设置页会显示新邮箱
       navigation.goBack();
     } catch {
-      setCodeError(t("accountSettingPage.emailActions.updateError"));
+      // 请求失败由拦截器提示。
     } finally {
       setSubmitting(false);
     }

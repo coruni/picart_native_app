@@ -139,8 +139,7 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
           await api.articleControllerDislikeArticle({ id: String(data.id) });
         } catch (error) {
           if (isAuthRedirectedError(error)) return;
-          notifyError(t("article.actionFailed"));
-        }
+            }
       },
     });
   }, [confirm, data, dismiss, notifyError, t]);
@@ -178,8 +177,7 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
           });
         } catch (error) {
           if (isAuthRedirectedError(error)) return;
-          notifyError(t("article.actionFailed"));
-        }
+            }
       },
     });
   }, [data, dismiss, confirm, notifyError, t]);
@@ -209,7 +207,6 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
       onFollowChange?.(nextFollowed);
     } catch (error) {
       if (isAuthRedirectedError(error)) return;
-      notifyError(t("article.actionFailed"));
     } finally {
       setFollowLoading(false);
     }

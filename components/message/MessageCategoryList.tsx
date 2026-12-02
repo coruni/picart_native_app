@@ -6,7 +6,6 @@ import MessageItemRow, {
 } from "@/components/message/MessageItemRow";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { router, useNavigation } from "expo-router";
 import {
   useCallback,
@@ -79,8 +78,7 @@ export default function MessageCategoryList({
         setHasMore(nextPage < (meta?.total_pages ?? nextPage));
       } catch (error) {
         if (!isAuthRedirectedError(error)) {
-          toast.show(t("article.actionFailed"));
-        }
+            }
       } finally {
         loadingRef.current = false;
         setLoading(false);
@@ -113,8 +111,7 @@ export default function MessageCategoryList({
       setItems((prev) => prev.map((it) => ({ ...it, isRead: true })));
     } catch (error) {
       if (!isAuthRedirectedError(error)) {
-        toast.show(t("article.actionFailed"));
-      }
+        }
     } finally {
       setMarkingAll(false);
     }

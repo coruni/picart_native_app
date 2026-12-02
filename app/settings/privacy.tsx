@@ -13,7 +13,6 @@ import {
   SettingsSwitchRow,
 } from "@/components/settings/SettingsRows";
 import { useConfirm } from "@/hooks/useConfirm";
-import { toast } from "@/hooks/useToast";
 import { clearConsent } from "@/lib/privacyConsent";
 import { useAuthStore } from "@/store/authStore";
 import { useNavigation } from "expo-router";
@@ -133,7 +132,6 @@ export default function PrivacySettingsScreen() {
         persistToStore(next);
       } catch {
         setConfig((prev) => ({ ...prev, [key]: previousValue }));
-        toast.show(t("privacySettingPage.saveFailed"));
       } finally {
         setSavingKey(null);
       }

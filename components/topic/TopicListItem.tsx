@@ -4,7 +4,6 @@ import AsyncImage from "@/components/ui/AsyncImage";
 import Button from "@/components/ui/Button";
 import HugeIcon, { TOPIC_STROKE_WIDTH } from "@/components/ui/HugeIcon";
 import ThemedText from "@/components/ui/ThemedText";
-import { toast } from "@/hooks/useToast";
 import { useTheme } from "@/hooks/useTheme";
 import { getImageUrl } from "@/lib/image";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
@@ -97,7 +96,6 @@ function TopicListItem({
     } catch (error) {
       if (isAuthRedirectedError(error)) return;
       setOptimistic({ is_followed: prevFollowed, follow_count: prevCount });
-      toast.show(t("topic.followFailed"));
     } finally {
       setFollowLoading(false);
     }

@@ -18,7 +18,7 @@ import {
   setToken,
   useAuthStore,
 } from "../store/authStore";
-import { isNetworkError, notifyNetworkError } from "../lib/apiMessage";
+import { notifyApiError, translateApiMessage } from "../lib/apiMessage";
 import { isAuthRoute } from "../lib/routeState";
 import { DefaultApi } from "./generated/api";
 import { Configuration } from "./generated/configuration";
@@ -291,18 +291,48 @@ export function createAxiosInstance(context: ClientContext): AxiosInstance {
     },
   );
 
-  // 响应拦截器
+  // 业务失败先转成 AxiosError，再交给下一层统一处理。
   instance.interceptors.response.use(
     (response: AxiosResponse) => {
+      const data = response.data;
+      // HTTP 成功不代表业务成功，非零业务码也要进入页面的失败处理。
+      if (
+        data &&
+        typeof data === "object" &&
+        typeof data.status_code === "number" &&
+        data.status_code !== 0
+      ) {
+        const message = translateApiMessage(data.message);
+        return Promise.reject(
+          new AxiosError(
+            message || "Request failed",
+            AxiosError.ERR_BAD_RESPONSE,
+            response.config,
+            response.request,
+            { ...response, data: { ...data, message: message || data.message } },
+          ),
+        );
+      }
       return response;
     },
+  );
+
+  instance.interceptors.response.use(
+    (response: AxiosResponse) => response,
     async (error: AxiosError) => {
+      const data = error.response?.data as
+        | { message?: string | string[] }
+        | undefined;
+      const message = translateApiMessage(data?.message);
+      if (message) {
+        error.message = message;
+        // 保留业务码和追踪信息，让直接读取 response.data.message 的页面也拿到译文。
+        if (error.response) {
+          error.response.data = { ...data, message };
+        }
+      }
       const originalConfig = error.config as RetriableRequestConfig | undefined;
       const status = error.response?.status;
-
-      // 断网 / 超时没有响应，说明不了是哪个业务动作失败：统一在这里提示一次，
-      // 页面各自再弹就会连成好几条（冷却与去重见 lib/apiMessage.ts / hooks/useToast.tsx）。
-      if (isNetworkError(error)) notifyNetworkError();
 
       /*
        * 401 只在「本来就带着 token 的请求」上才意味着会话失效。
@@ -328,17 +358,19 @@ export function createAxiosInstance(context: ClientContext): AxiosInstance {
           } catch {
             // refreshToken 也失效了，清理会话并回登录页
             await redirectToLogin(error);
+            notifyApiError(error);
             return Promise.reject(error);
           }
         }
 
         // 刷新后仍然是 401（或本就是刷新请求）：会话确实失效
         await redirectToLogin(error);
+        notifyApiError(error);
         return Promise.reject(error);
       }
 
-      // 403 是「没有权限」，不是「没登录」。贸然清会话会让人莫名其妙掉登录，
-      // 而且被禁用的账号每次请求都 403 时会和登录页来回弹。
+      // 403 只提示权限问题，不清会话。
+      notifyApiError(error);
       return Promise.reject(error);
     },
   );

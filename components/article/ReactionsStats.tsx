@@ -260,7 +260,6 @@ function ReactionsStats({ article, onArticleInteractionChange }: Props) {
         });
       } catch (error) {
         console.error("Failed to toggle reaction:", error);
-        showToast("操作失败");
       } finally {
         setLoading(false);
         setPendingReaction(null);

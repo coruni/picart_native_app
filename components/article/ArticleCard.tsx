@@ -1,4 +1,3 @@
-import { ArticleData } from "@/types/article";
 import angry from "@/assets/images/reaction/angry.png";
 import dislike from "@/assets/images/reaction/dislike.png";
 import haha from "@/assets/images/reaction/haha.png";
@@ -7,26 +6,27 @@ import love from "@/assets/images/reaction/love.png";
 import sad from "@/assets/images/reaction/sad.png";
 import wow from "@/assets/images/reaction/wow.png";
 import ShareModal from "@/components/article/ShareModal";
-import CertificationBadge from "@/components/user/CertificationBadge";
+import GestureImageViewer from "@/components/media/GestureImageViewer";
 import AsyncImage from "@/components/ui/AsyncImage";
 import { Avatar } from "@/components/ui/Avatar";
-import GestureImageViewer from "@/components/media/GestureImageViewer";
+import HugeIcon from "@/components/ui/HugeIcon";
 import ThemedIcon from "@/components/ui/ThemedIcon";
 import ThemedText from "@/components/ui/ThemedText";
+import CertificationBadge from "@/components/user/CertificationBadge";
 import { useTheme } from "@/hooks/useTheme";
 import { useTranslate } from "@/hooks/useTranslate";
 import { getImageUrl } from "@/lib/image";
 import { formatRelativeTime } from "@/lib/time";
+import { ArticleData } from "@/types/article";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
 import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
-import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
-import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
-import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import MessageCircleMoreIcon from "@hugeicons/core-free-icons/MessageCircleMoreIcon";
+import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
+import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
-import HugeIcon from "@/components/ui/HugeIcon";
+import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
+import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
@@ -374,7 +374,7 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
             />
             <View style={styles.headerInfo}>
               <View style={styles.headerInfoUser}>
-                <ThemedText variant="body" fontWeight="500">
+                <ThemedText variant="bodySmall" fontWeight="500">
                   {data?.author?.nickname || data?.author?.username}
                 </ThemedText>
                 <CertificationBadge

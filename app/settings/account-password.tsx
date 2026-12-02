@@ -5,7 +5,6 @@ import { FloatInput } from "@/components/ui/FloatInput";
 import ThemedText from "@/components/ui/ThemedText";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
-import { translateApiMessage } from "@/lib/apiMessage";
 import { clearAuth } from "@/store/authStore";
 import { router, useNavigation } from "expo-router";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -76,12 +75,8 @@ export default function AccountPasswordScreen() {
           router.replace("/auth");
         },
       });
-    } catch (raw) {
-      const message = (raw as { response?: { data?: { message?: string } } })
-        ?.response?.data?.message;
-      setError(
-        translateApiMessage(message) || t("accountSettingPage.changeFailed"),
-      );
+    } catch {
+      // 请求失败由拦截器提示。
     } finally {
       submittingRef.current = false;
       setSubmitting(false);

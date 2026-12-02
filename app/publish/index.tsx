@@ -1,4 +1,5 @@
 import { api, isAuthRedirectedError } from "@/api";
+import { isHandledApiError } from "@/lib/apiMessage";
 import type { CreateArticleDtoTypeEnum } from "@/api/generated";
 import ArticleRichTextInput from "@/components/publish/ArticleRichTextInput";
 import ArticleRichTextToolbar from "@/components/publish/ArticleRichTextToolbar";
@@ -46,11 +47,7 @@ import { getImageUrl, normalizeImageUrl } from "@/lib/image";
 import { formatVideoSize, formatVideoTime } from "@/lib/video";
 import {
   FileTooLargeError,
-  getServerErrorMessage,
   getUploadSizeLimit,
-  hasServerResponse,
-  isTimeoutError,
-  isTooLargeRejection,
   prepareContentImage,
   uploadSingleImage,
   uploadSingleVideo,
@@ -621,7 +618,7 @@ export default function PublishScreen() {
       } catch (error) {
         if (isAuthRedirectedError(error)) return;
         console.error("Failed to load article for editing:", error);
-        toast.show(t("article.actionFailed"));
+        if (!isHandledApiError(error)) toast.show(t("article.actionFailed"));
       } finally {
         if (!cancelled) setLoadingArticle(false);
       }
@@ -762,31 +759,7 @@ export default function PublishScreen() {
         return;
       }
 
-      // 服务端以「文件太大」拒绝（本地拿不到上限时走这条），只能给通用说明
-      if (isTooLargeRejection(error)) {
-        toast.show({ message: t("publish.fileTooLarge"), duration: 3200 });
-        return;
-      }
-
-      // 没有响应 = 断网 / 超时 / 服务不可达。
-      if (!hasServerResponse(error)) {
-        toast.show({
-          message: isTimeoutError(error)
-            ? t("publish.uploadTimeout")
-            : t("publish.networkError"),
-          duration: 3200,
-        });
-        return;
-      }
-
-      // 服务端给了具体原因（版区不存在、正文违规等）就直接展示，别再吞掉
-      const serverMessage = getServerErrorMessage(error);
-      if (serverMessage) {
-        toast.show({ message: serverMessage, duration: 3200 });
-        return;
-      }
-
-      toast.show(t("publish.failed"));
+      if (!isHandledApiError(error)) toast.show(t("publish.failed"));
     } finally {
       setSubmitting(false);
     }

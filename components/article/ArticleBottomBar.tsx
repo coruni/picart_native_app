@@ -18,7 +18,6 @@ import {
   type ReactionType,
 } from "@/constants/reactions";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { ensureLoggedInForAction } from "@/lib/authGate";
 import { applyReaction, type ReactionCounts } from "@/lib/articleReaction";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -166,8 +165,7 @@ function ArticleBottomBar({
         pushReactionState(before);
         if (!isAuthRedirectedError(error)) {
           // toast 而不是系统 Alert：和全站提示保持一致
-          toast.show(t("article.actionFailed"));
-        }
+            }
       } finally {
         reactionPendingRef.current = false;
       }

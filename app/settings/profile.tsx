@@ -50,7 +50,7 @@ export default function ShippingAddressScreen() {
       }
       setAddressValue("");
     } catch {
-      setAddressError(t("infoManagementPage.address.updateError"));
+      // 请求失败由拦截器提示。
     } finally {
       setSubmittingAddress(false);
     }

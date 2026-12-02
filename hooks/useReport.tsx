@@ -2,7 +2,7 @@ import { CreateReportDtoCategoryEnum, isAuthRedirectedError } from "@/api";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { ensureLoggedInForAction } from "@/lib/authGate";
-import { translateApiMessage } from "@/lib/apiMessage";
+import { isHandledApiError, translateApiMessage } from "@/lib/apiMessage";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -385,7 +385,8 @@ export function ReportProvider({
         dismiss();
         return;
       }
-      // 优先用后端业务错误码的本地文案（如重复举报），其次服务端 message，最后兜底
+      if (isHandledApiError(error)) return;
+      // 本地回调异常仍在面板内提示，保留选项以便重试。
       const code = getErrorCode(error);
       const codeMessage = code
         ? t(`response.error.${code}`, { defaultValue: "" })

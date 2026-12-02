@@ -10,7 +10,6 @@ import AsyncImage from "@/components/ui/AsyncImage";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { getImageUrl, normalizeImageUrl } from "@/lib/image";
 import { getCachedArticles, setCachedArticles } from "@/store/articleStore";
 import { useAuthStore } from "@/store/authStore";
@@ -485,7 +484,6 @@ export default function TopicScreen() {
             }
           : cur,
       );
-      toast.show(t("topic.followFailed"));
     } finally {
       setFollowLoading(false);
     }

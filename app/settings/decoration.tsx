@@ -9,7 +9,6 @@ import VerticalTabs, {
 import Button from "@/components/ui/Button";
 import Loading from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
-import { toast } from "@/hooks/useToast";
 import { useTheme } from "@/hooks/useTheme";
 import { getImageUrl } from "@/lib/image";
 import {
@@ -167,7 +166,7 @@ export default function DecorationSettingsScreen() {
         await api.decorationControllerUseDecoration({ decorationId: String(item.id) });
         patch(type, item.id);
       } catch {
-        toast.show(t("decorationPage.equipFailed"));
+        // 请求失败由拦截器提示，保留当前装备。
       } finally {
         setBusyId(null);
       }
@@ -184,7 +183,7 @@ export default function DecorationSettingsScreen() {
         await api.decorationControllerUnuseDecoration({ decorationId: String(item.id) });
         patch(type, null);
       } catch {
-        toast.show(t("decorationPage.unequipFailed"));
+        // 请求失败由拦截器提示，保留当前装备。
       } finally {
         setBusyId(null);
       }

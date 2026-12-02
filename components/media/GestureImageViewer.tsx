@@ -854,7 +854,6 @@ function ViewerModal({
         return;
       }
 
-      showHint(t("article.actionFailed"));
     } finally {
       setArticleAuthorFollowLoading(false);
     }
@@ -913,7 +912,6 @@ function ViewerModal({
       if (isAuthRedirectedError(error)) {
         return;
       }
-      showHint(t("article.actionFailed"));
     } finally {
       setArticleLikeLoading(false);
     }
@@ -973,7 +971,6 @@ function ViewerModal({
       if (isAuthRedirectedError(error)) {
         return;
       }
-      showHint(t("article.actionFailed"));
     } finally {
       setArticleFavoriteLoading(false);
     }

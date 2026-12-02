@@ -5,7 +5,6 @@ import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { formatDateYMD, toDate } from "@/lib/time";
 import { useAuthStore } from "@/store/authStore";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
@@ -175,7 +174,6 @@ export default function HistoryTab({
           pageRef.current = 1;
         } catch (e) {
           console.error("HistoryTab clear:", e);
-          toast.show(t("history.clearFailed"));
         } finally {
           setClearing(false);
         }

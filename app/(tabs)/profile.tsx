@@ -47,8 +47,19 @@ import {
   useWindowDimensions,
 } from "react-native";
 import ImageColors, { type ImageColorsResult } from "react-native-image-colors";
+import Reanimated, {
+  Extrapolation,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useEvent,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, TabView } from "react-native-tab-view";
+
+const AnimatedNestedScrollViewHeader =
+  Reanimated.createAnimatedComponent(NestedScrollViewHeader);
 
 const HERO_HEIGHT = 208;
 const TAB_BAR_HEIGHT = 40;
@@ -175,11 +186,11 @@ export default function ProfileScreen() {
   } | null>(null);
   const [uploadingBackground, setUploadingBackground] = useState(false);
 
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const headerScrollYRef = useRef(0);
+  const headerScrollY = useSharedValue(0);
+  const headerAtTop = useSharedValue(true);
   const tabScrollYRef = useRef(0);
 
-  // 统一的头像透明度：由 scrollY 插值 OR 下拉时直接 setValue 不用 Animated.multiply，避免两个动画值竞争导致闪烁
+  // 头像由滚动阈值回调和下拉回调统一控制，避免两个动画值竞争导致闪烁
   const avatarOpacity = useRef(new Animated.Value(1)).current;
   // 头像当前的可见状态，只在真正切换时下发，避免每帧无意义的 setNativeProps
   const avatarVisibleRef = useRef(true);
@@ -190,7 +201,7 @@ export default function ProfileScreen() {
   // 上一次下发的下拉距离，用于丢弃亚像素抖动
   const lastPullDistanceRef = useRef(0);
 
-  // 标记当前是否处于下拉状态，下拉时屏蔽 scrollY 对头像的驱动
+  // 标记当前是否处于下拉状态，下拉时屏蔽上滑阈值对头像的驱动
   const isPullingRef = useRef(false);
 
   const tabScrollOffsetsRef = useRef<Record<ProfileTabRoute["key"], number>>({
@@ -396,37 +407,46 @@ export default function ProfileScreen() {
     [displayProfile, t],
   );
 
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const heroCollapseStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          headerScrollY.value,
+          [0, heroScrollRange],
+          [0, -heroSpacerHeight],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
 
-  const heroCollapseTranslateY = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, heroScrollRange],
-        outputRange: [0, -heroSpacerHeight],
-        extrapolate: "clamp",
-      }),
-    [heroScrollRange, heroSpacerHeight, scrollY],
-  );
+  const heroContentStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [0, collapseRange * 0.4],
+            [1, 0],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 1
+          : 0,
+  }));
 
-  const heroContentOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.4],
-        outputRange: [1, 0],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
-
-  const heroBlurOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.85],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  const heroBlurStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [0, collapseRange * 0.85],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
   const heroMaskColors = useMemo<readonly [string, string, string]>(
     () => ["rgba(0,0,0,0.48)", "rgba(0,0,0,0.24)", "rgba(0,0,0,0)"],
@@ -454,15 +474,19 @@ export default function ProfileScreen() {
     [pullDistance],
   );
 
-  const collapsedHeaderOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [collapseRange * 0.35, collapseRange * 0.75],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  const collapsedHeaderStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [collapseRange * 0.35, collapseRange * 0.75],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
   // 头像显隐只在真正切换时下发，避免每帧重复 setNativeProps
   const setAvatarVisible = useCallback(
@@ -584,24 +608,29 @@ export default function ProfileScreen() {
     }).start();
   }, [tabIndex, tabIndexAnim, tabRoutes]);
 
-  const handleHeaderScroll = useCallback(
-    (event: NestedScrollEvent) => {
-      const nextScrollY = Math.max(event.nativeEvent.contentOffset.y, 0);
-      headerScrollYRef.current = nextScrollY;
-      scrollY.setValue(nextScrollY);
-
-      // 更新折叠状态
-      const collapsed = nextScrollY >= collapseRange * 0.5;
-      if (collapsed !== isCollapsed) {
-        setIsCollapsed(collapsed);
-      }
-
-      // 上滑时直接隐藏头像，回到顶部时直接显示（无过渡）
+  const handleHeaderAtTopChanged = useCallback(
+    (atTop: boolean) => {
       if (!isPullingRef.current) {
-        setAvatarVisible(nextScrollY <= 0);
+        setAvatarVisible(atTop);
       }
     },
-    [scrollY, collapseRange, isCollapsed, setAvatarVisible],
+    [setAvatarVisible],
+  );
+
+  // useEvent 接收展开后的原生 payload；onScroll 由 Reanimated 注册到 header 的原生 ref。
+  const handleHeaderScroll = useEvent<NestedScrollEvent>(
+    (event) => {
+      "worklet";
+      const nextScrollY = Math.max(event.contentOffset.y, 0);
+      headerScrollY.set(nextScrollY);
+      const atTop = nextScrollY <= 0;
+      if (headerAtTop.value !== atTop) {
+        headerAtTop.set(atTop);
+        // 连续视觉留在 UI 线程，仅跨越头像显隐阈值时通知 JS。
+        runOnJS(handleHeaderAtTopChanged)(atTop);
+      }
+    },
+    ["onScroll"],
   );
 
   const handlePullOffsetChanged = useCallback(
@@ -675,7 +704,7 @@ export default function ProfileScreen() {
             style={styles.scrollLayer}
             contentContainerStyle={styles.nestedContent}
           >
-            <NestedScrollViewHeader
+            <AnimatedNestedScrollViewHeader
               onScroll={handleHeaderScroll}
               stickyHeaderBeginIndex={2}
             >
@@ -789,7 +818,7 @@ export default function ProfileScreen() {
                   }}
                 />
               </View>
-            </NestedScrollViewHeader>
+            </AnimatedNestedScrollViewHeader>
 
             {/* TabView - 使用 flex: 1 填满剩余空间 */}
             <View
@@ -842,62 +871,67 @@ export default function ProfileScreen() {
 
       
       {/* 因为不碰 height，整个下拉过程没有布局、也没有图片重绘。 */}
-      <Animated.View
+      <Reanimated.View
         pointerEvents="box-none"
-        style={[
-          styles.hero,
-          {
-            backgroundColor: heroAccentColor,
-            transform: [
-              { translateY: heroCollapseTranslateY },
-              { translateY: heroPullTranslateY },
-              { scale: heroPullScale },
-            ],
-          },
-        ]}
+        style={[styles.hero, heroCollapseStyle]}
       >
-        <Animated.View pointerEvents="box-none" style={styles.heroImageLayer}>
-          {!!cover && (
-            <Pressable
-              style={styles.heroCoverPressable}
-              onPress={handleOpenBackgroundCropper}
-              disabled={uploadingBackground}
-              accessibilityRole="button"
-              accessibilityLabel={t("profilePage.changeBackground")}
-            >
-              <Animated.Image
-                source={typeof cover === "string" ? { uri: cover } : cover}
-                style={StyleSheet.absoluteFill}
-                resizeMode="contain"
-              />
-            </Pressable>
-          )}
-          {!!cover ? (
-            <Animated.View
+        {/* 上滑与下拉分属两层，避免同一原生 view 混用两套动画图。 */}
+        <Animated.View
+          pointerEvents="box-none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: heroAccentColor,
+              transform: [
+                { translateY: heroPullTranslateY },
+                { scale: heroPullScale },
+              ],
+            },
+          ]}
+        >
+          <Animated.View pointerEvents="box-none" style={styles.heroImageLayer}>
+            {!!cover && (
+              <Pressable
+                style={styles.heroCoverPressable}
+                onPress={handleOpenBackgroundCropper}
+                disabled={uploadingBackground}
+                accessibilityRole="button"
+                accessibilityLabel={t("profilePage.changeBackground")}
+              >
+                <Animated.Image
+                  source={typeof cover === "string" ? { uri: cover } : cover}
+                  style={StyleSheet.absoluteFill}
+                  resizeMode="contain"
+                />
+              </Pressable>
+            )}
+            {!!cover ? (
+              <Reanimated.View
+                pointerEvents="none"
+                style={[styles.heroBlurLayer, heroBlurStyle]}
+              >
+                <Image
+                  source={cover}
+                  style={styles.heroBlurCoverImage}
+                  contentFit="contain"
+                  transition={0}
+                  blurRadius={24}
+                  cachePolicy="memory-disk"
+                  recyclingKey={`blur:${coverRecyclingKey}`}
+                />
+              </Reanimated.View>
+            ) : null}
+            <LinearGradient
               pointerEvents="none"
-              style={[styles.heroBlurLayer, { opacity: heroBlurOpacity }]}
-            >
-              <Image
-                source={cover}
-                style={styles.heroBlurCoverImage}
-                contentFit="contain"
-                transition={0}
-                blurRadius={24}
-                cachePolicy="memory-disk"
-                recyclingKey={`blur:${coverRecyclingKey}`}
-              />
-            </Animated.View>
-          ) : null}
-          <LinearGradient
-            pointerEvents="none"
-            colors={heroMaskColors}
-            locations={[0, 0.56, 1]}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            style={[styles.heroMaskLayer, { pointerEvents: "none" }]}
-          />
+              colors={heroMaskColors}
+              locations={[0, 0.56, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={[styles.heroMaskLayer, { pointerEvents: "none" }]}
+            />
+          </Animated.View>
         </Animated.View>
-      </Animated.View>
+      </Reanimated.View>
 
       <View pointerEvents="box-none" style={styles.heroControls}>
         {/* 折叠态顶栏：小头像 + 名字 + 操作按钮，与大头像交叉淡入 */}
@@ -905,14 +939,12 @@ export default function ProfileScreen() {
           pointerEvents="box-none"
           style={[styles.collapsedBar, { paddingTop: insets.top }]}
         >
-          <Animated.View
+          <Reanimated.View
             pointerEvents="box-none"
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 8,
-              opacity: collapsedHeaderOpacity,
-            }}
+            style={[
+              { flexDirection: "row", alignItems: "center", gap: 8 },
+              collapsedHeaderStyle,
+            ]}
           >
             <Avatar uri={getImageUrl(displayProfile?.avatar, "large") || ""} size={30} />
             <ThemedText
@@ -927,9 +959,9 @@ export default function ProfileScreen() {
               certification={displayProfile?.certification}
               size={14}
             />
-          </Animated.View>
+          </Reanimated.View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <Animated.View style={{ opacity: heroContentOpacity }}>
+            <Reanimated.View style={heroContentStyle}>
               <Pressable
                 hitSlop={8}
                 style={{ padding: 8 }}
@@ -939,19 +971,17 @@ export default function ProfileScreen() {
               >
                 <HugeIcon icon={BubblesIcon} size={20} color="white" />
               </Pressable>
-            </Animated.View>
+            </Reanimated.View>
             <Pressable
               hitSlop={8}
               style={{ padding: 4, borderRadius: 999, overflow: "hidden" }}
               onPress={handleOpenSettings}
             >
-              <Animated.View
+              <Reanimated.View
                 style={[
                   StyleSheet.absoluteFill,
-                  {
-                    backgroundColor: "rgba(0,0,0,0.6)",
-                    opacity: collapsedHeaderOpacity,
-                  },
+                  { backgroundColor: "rgba(0,0,0,0.6)" },
+                  collapsedHeaderStyle,
                 ]}
               />
               <HugeIcon icon={Settings01Icon} size={20} color="white" />

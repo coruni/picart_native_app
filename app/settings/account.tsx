@@ -8,7 +8,6 @@ import {
   hasNextRow,
   SettingsSwitchRow,
 } from "@/components/settings/SettingsRows";
-import { toast } from "@/hooks/useToast";
 import { useAuthStore } from "@/store/authStore";
 import { router, useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
@@ -79,7 +78,6 @@ export default function AccountSettingsScreen() {
         }
       } catch {
         setWatermarkEnabled(previousValue);
-        toast.show(t("accountSettingPage.watermarkSaveFailed"));
       } finally {
         setSavingWatermark(false);
       }

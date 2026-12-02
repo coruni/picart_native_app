@@ -543,7 +543,6 @@ export default function ArticleScreen() {
     } catch (error) {
       updateAuthorFollowState(!nextFollowed);
       if (isAuthRedirectedError(error)) return;
-      showToast(t("article.actionFailed"));
     } finally {
       setFollowLoading(false);
     }

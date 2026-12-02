@@ -3,7 +3,6 @@ import { api, isAuthRedirectedError } from "@/api";
 import FollowedCard from "@/components/profile/followedCard";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { useAuthStore } from "@/store/authStore";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import {
@@ -88,8 +87,7 @@ export default function FollowsScreen() {
         setHasMore(nextPage < (meta?.total_pages ?? nextPage));
       } catch (error) {
         if (!isAuthRedirectedError(error)) {
-          toast.show(t("article.actionFailed"));
-        }
+            }
       } finally {
         loadingRef.current = false;
         setLoading(false);
@@ -138,8 +136,7 @@ export default function FollowsScreen() {
           ),
         );
         if (!isAuthRedirectedError(error)) {
-          toast.show(t("article.actionFailed"));
-        }
+            }
       } finally {
         setFollowLoadingId(null);
       }

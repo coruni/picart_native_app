@@ -63,8 +63,19 @@ import {
   useWindowDimensions,
 } from "react-native";
 import ImageColors, { type ImageColorsResult } from "react-native-image-colors";
+import Reanimated, {
+  Extrapolation,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useEvent,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, TabView } from "react-native-tab-view";
+
+const AnimatedNestedScrollViewHeader =
+  Reanimated.createAnimatedComponent(NestedScrollViewHeader);
 
 const HERO_HEIGHT = 208;
 const TAB_BAR_HEIGHT = 40;
@@ -254,13 +265,11 @@ export default function UserScreen() {
   const navigation = useNavigation();
   const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
 
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const headerScrollYRef = useRef(0);
+  const headerScrollY = useSharedValue(0);
+  const headerAtTop = useSharedValue(true);
   const tabScrollYRef = useRef(0);
-  const heroRef = useRef<View>(null);
-  const heroImageLayerRef = useRef<View>(null);
 
-  // 统一的头像透明度：由 scrollY 插值 OR 下拉时直接 setValue
+  // 头像由滚动阈值回调和下拉回调统一控制，避免两个动画值竞争导致闪烁
   const avatarOpacity = useRef(new Animated.Value(1)).current;
   // 头像当前的可见状态，只在真正切换时下发，避免每帧无意义的 setNativeProps
   const avatarVisibleRef = useRef(true);
@@ -270,7 +279,7 @@ export default function UserScreen() {
   // 上一次下发的下拉距离，用于丢弃亚像素抖动
   const lastPullDistanceRef = useRef(0);
 
-  // 标记当前是否处于下拉状态，下拉时屏蔽 scrollY 对头像的驱动
+  // 标记当前是否处于下拉状态，下拉时屏蔽上滑阈值对头像的驱动
   const isPullingRef = useRef(false);
 
   const tabScrollOffsetsRef = useRef<Record<UserTabRoute["key"], number>>({
@@ -315,8 +324,6 @@ export default function UserScreen() {
   const [refreshSignal, setRefreshSignal] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(layout.height);
   const [followLoading, setFollowLoading] = useState(false);
-  const [collapsedActionsVisible, setCollapsedActionsVisible] = useState(false);
-  const collapsedActionsVisibleRef = useRef(false);
   const actionSheetRef = useRef<UserActionSheetRef>(null);
   const [heroAccentColor, setHeroAccentColor] = useState<string>(
     theme.secondaryBackground,
@@ -494,47 +501,51 @@ export default function UserScreen() {
     [profile, currentUserId, t],
   );
 
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const heroCollapseStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          headerScrollY.value,
+          [0, heroScrollRange],
+          [0, -heroSpacerHeight],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
 
-  const heroCollapseTranslateY = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, heroScrollRange],
-        outputRange: [0, -heroSpacerHeight],
-        extrapolate: "clamp",
-      }),
-    [heroScrollRange, heroSpacerHeight, scrollY],
-  );
+  const heroBlurStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [0, collapseRange * 0.85],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
-  const heroContentOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.4],
-        outputRange: [1, 0],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  const collapsedHeaderStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [collapseRange * 0.35, collapseRange * 0.75],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
-  const heroBlurOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.85],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
-
-  const collapsedHeaderOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [collapseRange * 0.35, collapseRange * 0.75],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  // 保留折叠关注按钮的显隐及占位阈值，不再为此逐帧回到 JS。
+  const collapsedActionsStyle = useAnimatedStyle(() => ({
+    display: headerScrollY.value >= collapseRange * 0.55 ? "flex" : "none",
+  }));
 
   const heroMaskColors = useMemo<readonly [string, string, string]>(
     () => ["rgba(0,0,0,0.48)", "rgba(0,0,0,0.24)", "rgba(0,0,0,0)"],
@@ -678,30 +689,29 @@ export default function UserScreen() {
     }).start();
   }, [tabIndex, tabIndexAnim, tabRoutes]);
 
-  const handleHeaderScroll = useCallback(
-    (event: NestedScrollEvent) => {
-      const nextScrollY = Math.max(event.nativeEvent.contentOffset.y, 0);
-      const nextActionsVisible = nextScrollY >= collapseRange * 0.55;
-      headerScrollYRef.current = nextScrollY;
-      if (collapsedActionsVisibleRef.current !== nextActionsVisible) {
-        collapsedActionsVisibleRef.current = nextActionsVisible;
-        setCollapsedActionsVisible(nextActionsVisible);
-      }
-
-      // 更新折叠状态
-      const collapsed = nextScrollY >= collapseRange * 0.5;
-      if (collapsed !== isCollapsed) {
-        setIsCollapsed(collapsed);
-      }
-
-      scrollY.setValue(nextScrollY);
-
-      // 上滑时直接隐藏头像，回到顶部时直接显示（无过渡）
+  const handleHeaderAtTopChanged = useCallback(
+    (atTop: boolean) => {
       if (!isPullingRef.current) {
-        setAvatarVisible(nextScrollY <= 0);
+        setAvatarVisible(atTop);
       }
     },
-    [collapseRange, scrollY, isCollapsed, setAvatarVisible],
+    [setAvatarVisible],
+  );
+
+  // useEvent 接收展开后的原生 payload；onScroll 注册到 header 的原生 ref。
+  const handleHeaderScroll = useEvent<NestedScrollEvent>(
+    (event) => {
+      "worklet";
+      const nextScrollY = Math.max(event.contentOffset.y, 0);
+      headerScrollY.set(nextScrollY);
+      const atTop = nextScrollY <= 0;
+      if (headerAtTop.value !== atTop) {
+        headerAtTop.set(atTop);
+        // 连续视觉留在 UI 线程，仅跨越头像显隐阈值时通知 JS。
+        runOnJS(handleHeaderAtTopChanged)(atTop);
+      }
+    },
+    ["onScroll"],
   );
 
   const handlePullOffsetChanged = useCallback(
@@ -779,7 +789,6 @@ export default function UserScreen() {
           : prev,
       );
       if (isAuthRedirectedError(error)) return;
-      showToast(t("article.actionFailed"));
     } finally {
       setFollowLoading(false);
     }
@@ -819,7 +828,7 @@ export default function UserScreen() {
               { minHeight: scrollViewportHeight },
             ]}
           >
-            <NestedScrollViewHeader
+            <AnimatedNestedScrollViewHeader
               onScroll={handleHeaderScroll}
               stickyHeaderBeginIndex={2}
             >
@@ -926,7 +935,7 @@ export default function UserScreen() {
                   }}
                 />
               </View>
-            </NestedScrollViewHeader>
+            </AnimatedNestedScrollViewHeader>
 
             <View
               style={[
@@ -977,59 +986,59 @@ export default function UserScreen() {
         />
       </Animated.View>
 
-      <Animated.View
-        ref={heroRef}
+      <Reanimated.View
         pointerEvents="none"
-        style={[
-          styles.hero,
-          {
-            backgroundColor: heroAccentColor,
-            transform: [
-              { translateY: heroCollapseTranslateY },
-              { translateY: heroPullTranslateY },
-              { scale: heroPullScale },
-            ],
-          },
-        ]}
+        style={[styles.hero, heroCollapseStyle]}
       >
-        <View
-          ref={heroImageLayerRef}
+        {/* 上滑与下拉分属两层，避免同一原生 view 混用两套动画图。 */}
+        <Animated.View
           pointerEvents="none"
-          style={styles.heroImageLayer}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: heroAccentColor,
+              transform: [
+                { translateY: heroPullTranslateY },
+                { scale: heroPullScale },
+              ],
+            },
+          ]}
         >
-          {!!cover && (
-            <Animated.Image
-              source={typeof cover === "string" ? { uri: cover } : cover}
-              style={styles.heroCoverImage}
-              resizeMode="contain"
-            />
-          )}
-          {!!cover ? (
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.heroBlurLayer, { opacity: heroBlurOpacity }]}
-            >
-              <Image
-                source={cover}
-                style={styles.heroBlurCoverImage}
-                contentFit="contain"
-                transition={0}
-                blurRadius={24}
-                cachePolicy="memory-disk"
-                recyclingKey={`blur:${coverRecyclingKey}`}
+          <View pointerEvents="none" style={styles.heroImageLayer}>
+            {!!cover && (
+              <Animated.Image
+                source={typeof cover === "string" ? { uri: cover } : cover}
+                style={styles.heroCoverImage}
+                resizeMode="contain"
               />
-            </Animated.View>
-          ) : null}
-          <LinearGradient
-            pointerEvents="none"
-            colors={heroMaskColors}
-            locations={[0, 0.56, 1]}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            style={styles.heroMaskLayer}
-          />
-        </View>
-      </Animated.View>
+            )}
+            {!!cover ? (
+              <Reanimated.View
+                pointerEvents="none"
+                style={[styles.heroBlurLayer, heroBlurStyle]}
+              >
+                <Image
+                  source={cover}
+                  style={styles.heroBlurCoverImage}
+                  contentFit="contain"
+                  transition={0}
+                  blurRadius={24}
+                  cachePolicy="memory-disk"
+                  recyclingKey={`blur:${coverRecyclingKey}`}
+                />
+              </Reanimated.View>
+            ) : null}
+            <LinearGradient
+              pointerEvents="none"
+              colors={heroMaskColors}
+              locations={[0, 0.56, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={styles.heroMaskLayer}
+            />
+          </View>
+        </Animated.View>
+      </Reanimated.View>
 
       <View pointerEvents="box-none" style={styles.heroControls}>
         <Animated.View
@@ -1040,12 +1049,9 @@ export default function UserScreen() {
             <Pressable hitSlop={10} onPress={handleGoBack}>
               <ThemedIcon icon={ArrowLeft01Icon} color="white" size={26} />
             </Pressable>
-            <Animated.View
+            <Reanimated.View
               pointerEvents="box-none"
-              style={[
-                styles.collapsedIdentity,
-                { opacity: collapsedHeaderOpacity },
-              ]}
+              style={[styles.collapsedIdentity, collapsedHeaderStyle]}
             >
               <Avatar uri={getImageUrl(profile?.avatar, "large") || ""} size={30} />
               <ThemedText
@@ -1060,28 +1066,25 @@ export default function UserScreen() {
                 certification={profile?.certification}
                 size={14}
               />
-            </Animated.View>
+            </Reanimated.View>
           </View>
 
           <View style={styles.collapsedActionCapsule}>
-            <Animated.View
+            <Reanimated.View
               pointerEvents="none"
-              style={[
-                styles.collapsedActionCapsuleBg,
-                { opacity: collapsedHeaderOpacity },
-              ]}
+              style={[styles.collapsedActionCapsuleBg, collapsedHeaderStyle]}
             />
-            {collapsedActionsVisible && (
-              <Animated.View style={{ opacity: collapsedHeaderOpacity }}>
-                <FollowActionButton
-                  isFollowed={profile?.is_followed}
-                  loading={followLoading}
-                  disabled={!profile?.id}
-                  collapsed
-                  onPress={handleToggleFollow}
-                />
-              </Animated.View>
-            )}
+            <Reanimated.View
+              style={[collapsedHeaderStyle, collapsedActionsStyle]}
+            >
+              <FollowActionButton
+                isFollowed={profile?.is_followed}
+                loading={followLoading}
+                disabled={!profile?.id}
+                collapsed
+                onPress={handleToggleFollow}
+              />
+            </Reanimated.View>
             {!isViewingSelf && (
               <Pressable
                 hitSlop={8}

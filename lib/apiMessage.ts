@@ -71,19 +71,39 @@ export function isNetworkError(error: unknown): boolean {
   );
 }
 
-/** 断网提示的唯一出口：请求拦截器和各页面都走这里，冷却期内只弹一条 */
+/** 断网提示由响应拦截器触发，冷却期内只弹一条。 */
 export function notifyNetworkError(): void {
   toast.showNetwork(i18n.t("networkError"));
 }
 
-/** 从 axios 错误里取后端说明；没有就回退到本地文案 */
-export function getApiErrorMessage(error: unknown, fallback: string): string {
-  // 断网已经统一提示过（见 notifyNetworkError），这里返回空串，
-  // 页面 toast 到空串会被吞掉，不会再多弹一条自己的失败文案。
+const handledApiErrors = new WeakSet<object>();
+
+/** 混合流程还会抛本地异常，只跳过拦截器已经接管的请求错误。 */
+export function isHandledApiError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && handledApiErrors.has(error);
+}
+
+/** 只由响应拦截器调用，避免重试链和调用处重复提示。 */
+export function notifyApiError(error: unknown): void {
+  if (!error || typeof error !== "object" || isHandledApiError(error)) return;
+  handledApiErrors.add(error);
+  const typed = error as {
+    code?: string;
+    authRedirected?: boolean;
+    response?: { status?: number; data?: { message?: string | string[] } };
+  };
+  if (typed.code === "ERR_CANCELED" || typed.code === "ERR_CANCEL" || typed.authRedirected) return;
   if (isNetworkError(error)) {
     notifyNetworkError();
-    return "";
+    return;
   }
+  const message = translateApiMessage(typed.response?.data?.message);
+  toast.show(message || i18n.t(typed.response?.status === 413 ? "publish.fileTooLarge" : "article.actionFailed"));
+}
+
+/** 请求错误已经由拦截器提示；仅给本地异常保留兜底。 */
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (isHandledApiError(error)) return "";
 
   const data = (
     error as { response?: { data?: { message?: string | string[] } } } | null

@@ -15,7 +15,7 @@ import { FloatInput } from "@/components/ui/FloatInput";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
-import { translateApiMessage } from "@/lib/apiMessage";
+import { isHandledApiError } from "@/lib/apiMessage";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect, useNavigation } from "expo-router";
 import { useCallback, useLayoutEffect, useState } from "react";
@@ -133,8 +133,8 @@ export default function AccountVerifyScreen() {
       const [url] = await uploadCommentImages([asset]);
       if (!url) throw new Error("empty upload result");
       setMaterials((current) => [...current, url]);
-    } catch {
-      setError(t("accountSettingPage.certify.uploadFailed"));
+    } catch (error) {
+      if (!isHandledApiError(error)) setError(t("accountSettingPage.certify.uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -195,14 +195,10 @@ export default function AccountVerifyScreen() {
       )?.response;
 
       if (response?.status === 409) {
-        setError(t("accountSettingPage.certify.alreadyApplied"));
         // 服务端判定已有申请时立即回读，避免界面停留在可提交状态
         await loadStatus();
-      } else {
-        setError(
-          translateApiMessage(response?.data?.message) ||
-            t("accountSettingPage.certify.submitFailed"),
-        );
+      } else if (!isHandledApiError(submitError)) {
+        setError(t("accountSettingPage.certify.submitFailed"));
       }
     } finally {
       setSubmitting(false);

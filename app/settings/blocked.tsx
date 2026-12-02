@@ -6,7 +6,6 @@ import Button from "@/components/ui/Button";
 import ThemedText from "@/components/ui/ThemedText";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { getImageUrl } from "@/lib/image";
 import { router, useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
@@ -111,7 +110,7 @@ export default function BlockedUsersScreen() {
             await api.messageControllerUnblockPrivateUser({ userId: user.id });
             setUsers((prev) => prev.filter((item) => item.id !== user.id));
           } catch {
-            toast.show(t("blockedUsersPage.unblockFailed"));
+            // 请求失败由拦截器提示，保留当前列表。
           } finally {
             setPendingId(null);
           }

@@ -2,6 +2,7 @@ import { api, isAuthRedirectedError } from "@/api";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
+import { isHandledApiError } from "@/lib/apiMessage";
 import {
   getCachedKeyboardHeight,
   getLiveKeyboardSnapshot,
@@ -858,12 +859,12 @@ const CommentComposerModal = forwardRef<
         setAttachments((current) =>
           current.filter((attachment) => !ids.includes(attachment.id)),
         );
-        showToast(t("article.actionFailed"));
+        if (!isHandledApiError(error)) showToast(t("article.actionFailed"));
       }
     } catch (error) {
       console.error("[comment-upload] failed to upload images", error);
       if (isAuthRedirectedError(error)) return;
-      showToast(t("article.actionFailed"));
+      if (!isHandledApiError(error)) showToast(t("article.actionFailed"));
     } finally {
       // 正常路径已经在拿到相册结果时收尾过，这里兜住异常路径（settled 保证幂等）
       settleAfterPicker();
@@ -1026,7 +1027,7 @@ const CommentComposerModal = forwardRef<
       (ref as React.RefObject<BottomSheetModal>)?.current?.dismiss();
     } catch (error) {
       if (isAuthRedirectedError(error)) return;
-      showToast(t("article.actionFailed"));
+      if (!isHandledApiError(error)) showToast(t("article.actionFailed"));
     } finally {
       setIsSubmitting(false);
     }

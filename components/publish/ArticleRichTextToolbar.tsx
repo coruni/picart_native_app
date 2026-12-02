@@ -20,6 +20,7 @@ import {
 } from "@/constants/editorTextStyles";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
+import { isHandledApiError } from "@/lib/apiMessage";
 import {
   ARTICLE_IMAGE_EDGE_GAP,
   getEditorContentWidth,
@@ -818,7 +819,7 @@ export default function ArticleRichTextToolbar({
       }
     } catch (error) {
       console.error("Failed to insert article image:", error);
-      toast.show(t("publish.editor.imageUploadFailed"));
+      if (!isHandledApiError(error)) toast.show(t("publish.editor.imageUploadFailed"));
     } finally {
       setUploadingImage(false);
       onUploadingChange?.(false);

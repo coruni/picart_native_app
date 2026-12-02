@@ -4,7 +4,6 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { useReport } from "@/hooks/useReport";
 import { useSheetBackHandler } from "@/hooks/useSheetBackHandler";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -89,8 +88,7 @@ const UserActionSheet = forwardRef<UserActionSheetRef, Props>(
           } catch (error) {
             if (isAuthRedirectedError(error)) return;
             // 失败用 toast，不用系统 Alert
-            toast.show(t("article.actionFailed"));
-          }
+              }
         },
       });
     }, [userId, dismiss, confirm, t]);

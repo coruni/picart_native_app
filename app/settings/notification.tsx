@@ -11,7 +11,6 @@ import {
   hasNextRow,
   SettingsSwitchRow,
 } from "@/components/settings/SettingsRows";
-import { toast } from "@/hooks/useToast";
 import { useAuthStore } from "@/store/authStore";
 import { useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
@@ -146,7 +145,6 @@ export default function NotificationSettingsScreen() {
         persistToStore(next);
       } catch {
         setConfig((prev) => ({ ...prev, [key]: previousValue }));
-        toast.show(t("notificationSettingPage.saveFailed"));
       } finally {
         setSavingKey(null);
       }
