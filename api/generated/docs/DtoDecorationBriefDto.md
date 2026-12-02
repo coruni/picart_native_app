@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **bubble_color** | **string** |  | [optional] [default to undefined]
 **id** | **string** |  | [optional] [default to undefined]
-**image_url** | **string** |  | [optional] [default to undefined]
+**image_url** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **name** | **string** |  | [optional] [default to undefined]
 **preview_url** | **string** |  | [optional] [default to undefined]
 **rarity** | **string** |  | [optional] [default to undefined]

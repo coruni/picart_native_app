@@ -1,5 +1,6 @@
 import type { DtoUserDto } from "@/api/generated";
 import { useTheme } from "@/hooks/useTheme";
+import { getImageUrl } from "@/lib/image";
 import HugeIcon from "@/components/ui/HugeIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon";
@@ -37,7 +38,7 @@ function FollowedCard({
         onPress={() => data?.id != null && onPressUser?.(data.id)}
         hitSlop={4}
       >
-        <Avatar uri={data?.avatar || ""} size={44} />
+        <Avatar uri={getImageUrl(data?.avatar, "large")} size={44} />
         <View style={styles.textArea}>
           <ThemedText variant="bodySmall" fontWeight="600" numberOfLines={1}>
             {data?.nickname || data?.username}

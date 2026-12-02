@@ -6,9 +6,9 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **article_count** | **number** |  | [optional] [default to undefined]
-**avatar** | **string** |  | [optional] [default to undefined]
-**background** | **string** |  | [optional] [default to undefined]
-**cover** | **string** |  | [optional] [default to undefined]
+**avatar** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
+**background** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
+**cover** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **created_at** | **string** |  | [optional] [default to undefined]
 **description** | **string** | 字符串字段：值类型，空时 \&quot;\&quot;（原 service.TagView 用 *string + omitempty， 会让前端拿到 undefined；docs/21 §一 要求 \&quot;\&quot;） | [optional] [default to undefined]
 **follow_count** | **number** |  | [optional] [default to undefined]

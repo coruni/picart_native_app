@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **created_at** | **string** |  | [optional] [default to undefined]
 **description** | **string** |  | [optional] [default to undefined]
 **id** | **string** |  | [optional] [default to undefined]
-**image_url** | **string** |  | [optional] [default to undefined]
+**image_url** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **is_owned** | **boolean** | ---- 归属 / 装备状态（前端交接单第三版 §二.5）----  GET /decoration（商城列表）与 GET /decoration/{id} 会带上登录用户语境填充； 管理端 CRUD、持有记录里的嵌套定义不计算归属，这两个字段**不传**。  为什么是 *bool + omitempty 而不是 bool：   - nil &#x3D; 「本次响应没有归属语境」，整个字段不传（docs/21 对象/未计算态）；   - false &#x3D; **明确未拥有**，必须出现 —— 前端要靠它显示「未解锁」。   直接用 bool + omitempty 会把 false 吃掉，前端永远看不到「未拥有」，   等于装饰页仍然全坏的（这正是本次要修的缺陷）。 | [optional] [default to undefined]
 **is_permanent** | **boolean** |  | [optional] [default to undefined]
 **is_purchasable** | **boolean** |  | [optional] [default to undefined]

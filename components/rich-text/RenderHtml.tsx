@@ -1,7 +1,7 @@
 import { ArticleData } from "@/types/article";
 import { BODY_EMOJI_SIZE } from "@/constants/editorTextStyles";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl, normalizeImageUrl } from "@/lib/image";
+import { findImageByUrl, getImageUrl, normalizeImageUrl, resolveHtmlImages } from "@/lib/image";
 import { looksLikeHtml } from "@/lib/editorHtml";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -419,8 +419,8 @@ const RenderHtmlComponent = ({
   const readySignatureRef = useRef<string | null>(null);
 
   const preparedHtml = useMemo(
-    () => prepareRichTextHtmlForDisplay(source.html),
-    [source.html],
+    () => resolveHtmlImages(prepareRichTextHtmlForDisplay(source.html), article?.images),
+    [source.html, article?.images],
   );
   const { theme } = useTheme();
   const quillClassesStyles = useMemo(() => {
@@ -514,11 +514,12 @@ const RenderHtmlComponent = ({
   const viewerImages = useMemo(
     () =>
       previewImageUrls.map((url) => ({
+        imageData: findImageByUrl(url, article?.images),
         previewUrl: url,
         viewerUrl: url,
-        originalUrl: getImageUrl(url, "original") || url,
+        originalUrl: getImageUrl(findImageByUrl(url, article?.images) || url, "original") || url,
       })),
-    [previewImageUrls],
+    [previewImageUrls, article?.images],
   );
   const renderSignature = useMemo(
     () => `${resolvedWidth}:${preparedHtml}`,

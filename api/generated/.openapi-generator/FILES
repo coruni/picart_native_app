@@ -151,6 +151,7 @@ docs/DtoAuditResultDto.md
 docs/DtoAuditReviewResultDto.md
 docs/DtoAuditTextRequest.md
 docs/DtoAuthorBriefDto.md
+docs/DtoAuthorDto.md
 docs/DtoBannerDto.md
 docs/DtoBatchDeleteBrowseRequest.md
 docs/DtoBatchDeleteResultDto.md
@@ -258,6 +259,7 @@ docs/DtoHotKeywordDto.md
 docs/DtoHotKeywordsDto.md
 docs/DtoHotSearchItemDto.md
 docs/DtoIdentityDto.md
+docs/DtoImageDto.md
 docs/DtoInviteDto.md
 docs/DtoInviteStatsDto.md
 docs/DtoLoginRequest.md
@@ -382,6 +384,7 @@ docs/DtoSuccessDto.md
 docs/DtoTagBriefDto.md
 docs/DtoTagDto.md
 docs/DtoTagFollowDto.md
+docs/DtoThumbnailsDto.md
 docs/DtoToggleRoleStatusRequest.md
 docs/DtoTrendPointDto.md
 docs/DtoUnreadCountDto.md

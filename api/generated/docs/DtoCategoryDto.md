@@ -6,10 +6,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **article_count** | **number** |  | [optional] [default to undefined]
-**avatar** | **string** |  | [optional] [default to undefined]
-**background** | **string** |  | [optional] [default to undefined]
+**avatar** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
+**background** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **children** | [**Array&lt;DtoCategoryDto&gt;**](DtoCategoryDto.md) | Children 子分类（tree&#x3D;true 或详情时填充；叶节点是 [] 不是 null）。 | [optional] [default to undefined]
-**cover** | **string** |  | [optional] [default to undefined]
+**cover** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **created_at** | **string** |  | [optional] [default to undefined]
 **description** | **string** |  | [optional] [default to undefined]
 **follow_count** | **number** |  | [optional] [default to undefined]

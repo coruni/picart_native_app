@@ -2,7 +2,7 @@ import AsyncImage from "@/components/ui/AsyncImage";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { getImageUrl } from "@/lib/image";
-import type { ImageData } from "@/types/api";
+import type { ImageSource } from "@/lib/image";
 import Slider from "@react-native-community/slider";
 import { useIsFocused } from "expo-router";
 import * as ScreenOrientation from "expo-screen-orientation";
@@ -32,7 +32,7 @@ import Video, {
 
 type ArticleVideoPlayerProps = {
   videoUrl?: string | null;
-  cover?: string | ImageData | null;
+  cover?: ImageSource;
 };
 
 function formatTime(value: number): string {

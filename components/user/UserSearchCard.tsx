@@ -1,4 +1,5 @@
-import type { DtoUserDto } from "@/api/generated";
+import type { DtoUserDto, DtoUserSearchItemDto } from "@/api/generated";
+import { getImageUrl } from "@/lib/image";
 import { api, isAuthRedirectedError } from "@/api";
 import { Avatar } from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
@@ -13,7 +14,7 @@ import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 
-type User = DtoUserDto;
+type User = DtoUserDto | DtoUserSearchItemDto;
 
 type UserSearchCardProps = {
   data: User;
@@ -70,7 +71,7 @@ function UserSearchCard({ data, keyword }: UserSearchCardProps) {
 
   return (
     <Pressable style={styles.row} onPress={handlePress}>
-      <Avatar uri={data?.avatar || ""} size={48} />
+      <Avatar uri={getImageUrl(data?.avatar, "large")} size={48} />
       <View style={styles.body}>
         <View style={styles.nameRow}>
           <HighlightText

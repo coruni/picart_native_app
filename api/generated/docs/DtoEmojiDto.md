@@ -18,7 +18,7 @@ Name | Type | Description | Notes
 **tags** | **string** | 逗号分隔（原实现如此） | [optional] [default to undefined]
 **type** | **string** | system / user | [optional] [default to undefined]
 **updated_at** | **string** |  | [optional] [default to undefined]
-**url** | **string** |  | [optional] [default to undefined]
+**url** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **use_count** | **number** |  | [optional] [default to undefined]
 **user_id** | **string** |  | [optional] [default to undefined]
 **width** | **number** |  | [optional] [default to undefined]

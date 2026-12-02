@@ -31,6 +31,8 @@
 
 ## 图片 / 视频
 
+- 取图统一 `lib/image.ts` 的 `getImageUrl(source, size)`：列表 `small`（`thumbnail` 同义），详情 `large`，点「查看原图」用 `original`（对应新 DTO 的 `origin`）；头像 / 背景一律 `large`。兼容平铺 `origin/large/medium/small`、旧 `url/original/thumbnails` 和字符串，本地 URI 不变。不要把响应图片对象直接传 `uri` 或提交给字符串请求字段。
+
 - 相册选图 `quality` 必须 `1`（< 1 时安卓重压，GIF 只剩首帧）；压缩走 `prepareContentImage`（跳过 GIF）；抽帧逐帧串行（并发 OOM / SIGSEGV）。
 - 头像 / 背景必须 `uploadAvatarImage()`（`POST /upload/avatar`，只有它过图片审核）；正文 / 封面 / 视频 / 评论图用 `uploadSingleImage()`。sheet 内 `VideoView` 必须 `surfaceType="textureView"`，否则盖住圆角。
 - 预览播放用 `react-native-video` 的 `paused`，不要 expo-video 的 `player.play()`（play 后 0.1~0.4s 被原生 pause）。抽帧仍用 `generateThumbnailsAsync`，但**先抽帧、后挂播放器**；抽帧期间挂一个与预览区等大的隐藏 `VideoView`（缩 1x1 抽不动），抽完立刻卸载，否则吃点击。

@@ -7,8 +7,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **address** | **string** |  | [optional] [default to undefined]
 **article_count** | **number** |  | [optional] [default to undefined]
-**avatar** | **string** |  | [optional] [default to undefined]
-**background** | **string** |  | [optional] [default to undefined]
+**avatar** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
+**background** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **birth_date** | **string** | ---- 时间字段：空时不传（时间没有\&quot;空\&quot;的自然表示，见规范 §一）---- | [optional] [default to undefined]
 **certification** | [**DtoCertificationBriefDto**](DtoCertificationBriefDto.md) | Certification 已通过的认证摘要（brief 版，未认证时不传）。  为什么用 brief 而不是完整 CertificationDto：登录响应已经很大 （UserDto 33 字段 + config 28 字段），完整认证 12 字段里申请材料/审核记录 前端在登录后根本不用（交接单 §二.9）。需要完整版走 GET /user/certification/status。 | [optional] [default to undefined]
 **config** | [**DtoUserConfigDto**](DtoUserConfigDto.md) | Config 用户的配置全集（通知 / 隐私 / 水印 / 佣金）。  为什么挂在 UserDto 而不是各自加：LoginResultDto 与 UserProfileDto 都内嵌它， 加一处两个接口同时满足；登录一次就要拿到全部配置，否则前端进设置页要再发一次 GET /user/config（docs/28 §四 C 段）。  **只在详情类接口填充**（login / profile / user/{id}），列表接口留 nil —— UserDto 被 GET /user、关注/粉丝列表复用，N 个用户各带 28 字段配置会让响应体爆炸。 指针 + omitempty：不加载时整个字段不传（docs/21 规则 ③），不会出现 config: null。 | [optional] [default to undefined]

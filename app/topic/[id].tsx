@@ -11,7 +11,7 @@ import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl, normalizeImageUrl } from "@/lib/image";
 import { getCachedArticles, setCachedArticles } from "@/store/articleStore";
 import { useAuthStore } from "@/store/authStore";
 import {
@@ -332,7 +332,7 @@ export default function TopicScreen() {
   const COLLAPSE_RANGE = HERO_HEIGHT - HERO_MIN_HEIGHT;
 
   const tagId = id ?? "";
-  const cover = tag?.background ?? "";
+  const cover = getImageUrl(tag?.background, "large") ?? "";
   const name = tag?.name ?? "";
   const description = tag?.description ?? "";
   const isFollowed = Boolean(tag?.is_followed);
@@ -388,7 +388,7 @@ export default function TopicScreen() {
       };
     }
     setHeroAccentColor(theme.muted);
-    ImageColors.getColors(cover, {
+    ImageColors.getColors(getImageUrl(cover, "large") ?? cover, {
       cache: true,
       key: cover,
       fallback: theme.muted,
@@ -646,7 +646,7 @@ export default function TopicScreen() {
         <View pointerEvents="none" style={styles.heroImageLayer}>
           {!!cover && (
             <AsyncImage
-              source={cover}
+              source={{ uri: cover }}
               style={styles.heroCoverImage}
               contentFit="cover"
               showLoading={false}
@@ -659,7 +659,7 @@ export default function TopicScreen() {
               style={[styles.heroBlurLayer, { opacity: heroContentOpacity }]}
             >
               <AsyncImage
-                source={cover}
+                source={{ uri: cover }}
                 style={styles.heroCoverImage}
                 contentFit="cover"
                 showLoading={false}
@@ -730,7 +730,7 @@ export default function TopicScreen() {
             {!!tag?.avatar && (
               <View style={styles.navAvatar}>
                 <AsyncImage
-                  source={{ uri: normalizeImageUrl(tag.avatar) }}
+                  source={{ uri: getImageUrl(tag.avatar, "large") ?? "" }}
                   style={styles.fullSize}
                   transition={0}
                   cachePolicy="memory-disk"
@@ -760,7 +760,7 @@ export default function TopicScreen() {
           <View style={styles.heroInfoRow}>
             <View style={styles.topicAvatar}>
               <AsyncImage
-                source={tag?.avatar || cover}
+                source={{ uri: getImageUrl(tag?.avatar, "large") ?? cover }}
                 style={styles.fullSize}
                 contentFit="cover"
                 transition={0}

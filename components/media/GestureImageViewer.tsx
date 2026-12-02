@@ -19,7 +19,7 @@ import { ensureLoggedInForAction } from "@/lib/authGate";
 import { getImageUrl } from "@/lib/image";
 import { saveImageToLibrary } from "@/lib/saveImage";
 import { useAuthStore } from "@/store/authStore";
-import type { ImageData } from "@/types/api";
+import type { ImageSource } from "@/lib/image";
 import {
   BottomSheetModal,
   BottomSheetModalProvider,
@@ -66,7 +66,7 @@ import { Avatar } from "../ui/Avatar";
 import ThemedText from "../ui/ThemedText";
 
 export type GestureImageViewerItem = {
-  imageData?: ImageData;
+  imageData?: ImageSource;
   previewUrl: string;
   viewerUrl: string;
   originalUrl?: string;
@@ -76,7 +76,7 @@ export type GestureImageViewerItem = {
 };
 
 export type GestureImageViewerAuthor = {
-  avatar?: string | null;
+  avatar?: ImageSource;
   equipped_decorations?: {
     AVATAR_FRAME?: {
       image_url?: string | null;
@@ -206,6 +206,11 @@ function ViewerChrome({
   const [controlsHidden, setControlsHidden] = useState(!visible);
   const chromeHiddenTargetRef = useRef(!visible);
   const profile = useAuthStore((state) => state.profile);
+  const user = useAuthStore((state) => state.user);
+  const currentAccount = profile?.id === user?.id ? profile : user;
+  const commentAvatarUrl =
+    getImageUrl(currentAccount?.avatar, "large") ||
+    getImageUrl(user?.avatar, "large");
   const { theme } = useTheme();
 
   // 文章标题跟随「自动翻译」开关，与列表卡片同一套策略
@@ -215,10 +220,14 @@ function ViewerChrome({
   const activeImage = images[currentIndex] ?? images[0];
   const isOriginalLoaded = Boolean(originalLoadedMap[currentIndex]);
   const originalSize = formatFileSize(activeImage?.sizeBytes);
-  const shouldShowOriginalButton = Boolean(originalSize) && !isOriginalLoaded;
+  const originalUrl = getImageUrl(activeImage?.imageData, "original") || activeImage?.originalUrl;
+  const largeUrl = getImageUrl(activeImage?.imageData, "large") || activeImage?.viewerUrl;
+  const shouldShowOriginalButton = Boolean(
+    originalUrl && originalUrl !== largeUrl,
+  ) && !isOriginalLoaded;
   const originalLabel = originalSize
     ? t("imageViewer.viewOriginalWithSize", { size: originalSize })
-    : "";
+    : t("imageViewer.viewOriginal");
   const isArticleVariant = variant === "article" && Boolean(article);
   const showCommentBar = canOpenCommentComposer || !isArticleVariant;
 
@@ -473,7 +482,7 @@ function ViewerChrome({
               ]}
               onPress={onOpenCommentComposer}
             >
-              <Avatar uri={profile?.avatar} size={24} />
+              <Avatar uri={commentAvatarUrl} size={24} />
               <ThemedText color="white">
                 {t("commentComposer.placeholder")}
               </ThemedText>
@@ -1105,7 +1114,7 @@ function ViewerModal({
             item.originalUrl ||
             item.viewerUrl
           : item.originalUrl || item.viewerUrl
-        : item.viewerUrl;
+        : getImageUrl(item.imageData, "large") || item.viewerUrl;
 
       return (
         <GestureDetector gesture={longPressGestures[index]}>

@@ -148,9 +148,9 @@ function ActivityCard({
   const article = activity.article;
   const active = isActivityActive(activity.start_time, activity.end_time);
   const coverUrl =
-    article?.cover ||
-    (article?.images?.[0] ? getImageUrl(article.images[0], "medium") : "") ||
-    activity.decoration?.image_url ||
+    getImageUrl(article?.cover, "small") ||
+    getImageUrl(article?.images?.[0], "small") ||
+    getImageUrl(activity.decoration?.image_url, "small") ||
     "";
   const title = activity.name || article?.title || "";
   const summary = getSummaryText(article?.summary, activity.description);

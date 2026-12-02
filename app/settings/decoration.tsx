@@ -12,6 +12,7 @@ import Loading from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { toast } from "@/hooks/useToast";
 import { useTheme } from "@/hooks/useTheme";
+import { getImageUrl } from "@/lib/image";
 import {
   DECORATION_COLUMNS,
   DECORATION_TYPES,
@@ -51,7 +52,7 @@ export default function DecorationSettingsScreen() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const sheetRef = useRef<BottomSheetModal>(null);
-  const avatarUri = user?.avatar;
+  const avatarUri = getImageUrl(user?.avatar, "large");
 
   const tabs = useMemo<VerticalTabItem<DecorationType>[]>(
     () =>
@@ -76,7 +77,7 @@ export default function DecorationSettingsScreen() {
           id: String(dto.id ?? ""),
           name: dto.name ?? "",
           type: dto.type ?? "",
-          imageUrl: dto.image_url,
+          imageUrl: getImageUrl(dto.image_url, "large"),
           bubbleColor: dto.bubble_color,
           rarity: dto.rarity,
           obtainMethod: dto.obtain_method,

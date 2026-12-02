@@ -7,6 +7,7 @@ import ThemedText from "@/components/ui/ThemedText";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
+import { getImageUrl } from "@/lib/image";
 import { router, useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,7 +33,7 @@ async function fetchBlockedUsers(): Promise<BlockedUser[]> {
         return {
           id: rawId,
           nickname: data?.nickname || data?.username || rawId,
-          avatar: data?.avatar || undefined,
+          avatar: getImageUrl(data?.avatar, "large") || undefined,
         } satisfies BlockedUser;
       } catch {
         return { id: rawId, nickname: rawId } satisfies BlockedUser;

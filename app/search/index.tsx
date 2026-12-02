@@ -21,6 +21,7 @@ import UserSearchCard from "@/components/user/UserSearchCard";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
 import { getCachedCategories } from "@/store/categoryStore";
+import { getImageUrl } from "@/lib/image";
 import {
   addSearchHistory,
   clearSearchHistory,
@@ -433,7 +434,9 @@ export default function SearchScreen() {
       ...categories.map((c) => ({
         value: String(c.id ?? ""),
         label: c.name ?? "",
-        avatar: c.avatar ? { uri: c.avatar } : undefined,
+        avatar: getImageUrl(c.avatar, "large")
+          ? { uri: getImageUrl(c.avatar, "large") }
+          : undefined,
       })),
     ],
     [categories, t],

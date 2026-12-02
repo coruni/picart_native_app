@@ -3,7 +3,7 @@ import backgroundPlaceholder from "@/assets/images/placeholder/background_placeh
 import AsyncImage from "@/components/ui/AsyncImage";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl, normalizeImageUrl } from "@/lib/image";
 import {
   getCachedCategories,
   prefetchCategories,
@@ -234,7 +234,7 @@ export default function CircleLayout() {
     [selectedParent],
   );
 
-  const cover = selectedParent?.background ?? "";
+  const cover = getImageUrl(selectedParent?.background, "large") ?? "";
   // hero 渲染用：分类没配背景图时回退到默认背景图，保证模糊遮罩从滚动开始始终生效
   const displayCover = cover || backgroundPlaceholder;
 
@@ -250,7 +250,7 @@ export default function CircleLayout() {
 
     setHeroAccentColor(theme.muted);
 
-    ImageColors.getColors(cover, {
+    ImageColors.getColors(getImageUrl(cover, "large") ?? cover, {
       cache: true,
       key: cover,
       fallback: theme.muted,
@@ -674,7 +674,7 @@ export default function CircleLayout() {
                         ]}
                       >
                         <AsyncImage
-                          source={{ uri: normalizeImageUrl(item.avatar) || "" }}
+                          source={{ uri: getImageUrl(item.avatar, "large") || "" }}
                           style={styles.parentAvatarImage}
                           transition={0}
                           cachePolicy="memory-disk"
@@ -702,7 +702,7 @@ export default function CircleLayout() {
                 {!!selectedParent?.avatar && (
                   <View style={styles.collapsedAvatar}>
                     <AsyncImage
-                      source={{ uri: normalizeImageUrl(selectedParent.avatar) }}
+                      source={{ uri: getImageUrl(selectedParent.avatar, "large") ?? "" }}
                       style={styles.collapsedAvatarImage}
                       transition={0}
                       cachePolicy="memory-disk"

@@ -1,5 +1,6 @@
 import { api } from "@/api";
 import type { DtoEmojiDto } from "@/api/generated";
+import { getImageUrl } from "@/lib/image";
 import { Directory, File, Paths } from "expo-file-system";
 
 import { EMOJI_CACHE_FILE_NAME } from "./composerConstants";
@@ -100,11 +101,12 @@ function normalizeEmojiGroups(
 function normalizeEmojiItem(
   item: DtoEmojiDto,
 ): EmojiItem | null {
-  if (!item.id || !item.url) return null;
+  const url = getImageUrl(item.url, "large");
+  if (!item.id || !url) return null;
   return {
     id: item.id,
     name: item.name ?? item.code ?? String(item.id),
-    url: item.url,
+    url,
     code: item.code,
     width: item.width,
     height: item.height,

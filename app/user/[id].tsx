@@ -19,6 +19,7 @@ import UserActionSheet, {
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
 import { isAccountSectionHidden } from "@/lib/accountPrivacy";
+import { getImageUrl } from "@/lib/image";
 import { useAuthStore } from "@/store/authStore";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import IdCardIcon from "@hugeicons/core-free-icons/IdCardIcon";
@@ -342,7 +343,7 @@ export default function UserScreen() {
     profile?.nickname || profile?.username || t("profilePage.defaultUser");
   const description =
     profile?.description?.trim() || t("profilePage.defaultBio");
-  const background = profile?.background;
+  const background = getImageUrl(profile?.background, "large");
   const cover = background || backgroundPlaceholder;
   const coverRecyclingKey = getImageRecyclingKey(
     cover,
@@ -968,7 +969,7 @@ export default function UserScreen() {
         style={[styles.avatarAbsolute, { opacity: avatarOpacity }]}
       >
         <Avatar
-          uri={profile?.avatar}
+          uri={getImageUrl(profile?.avatar, "large")}
           avatarFrameUri={avatarFrameUri}
           size={80}
           border
@@ -1046,7 +1047,7 @@ export default function UserScreen() {
                 { opacity: collapsedHeaderOpacity },
               ]}
             >
-              <Avatar uri={profile?.avatar || ""} size={30} />
+              <Avatar uri={getImageUrl(profile?.avatar, "large") || ""} size={30} />
               <ThemedText
                 size={16}
                 color="#fff"
@@ -1103,7 +1104,7 @@ export default function UserScreen() {
         peer={{
           nickname: profile?.nickname,
           username: profile?.username,
-          avatar: profile?.avatar,
+          avatar: getImageUrl(profile?.avatar, "large"),
         }}
       />
     </View>

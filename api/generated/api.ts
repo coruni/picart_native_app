@@ -1894,13 +1894,16 @@ export type DtoArticleDownloadRequestTypeEnum = typeof DtoArticleDownloadRequest
 export interface DtoArticleDto {
     'activity_id'?: string;
     'allow_reprint'?: boolean;
-    'author'?: DtoAuthorBriefDto;
+    'author'?: DtoAuthorDto;
     'author_id'?: string;
     'category'?: DtoCategoryBriefDto;
     'category_id'?: string;
     'comment_count'?: number;
     'content'?: string;
-    'cover'?: string;
+    /**
+     * Cover 封面（对象：origin + large/medium/small）。
+     */
+    'cover'?: DtoImageDto;
     'created_at'?: string;
     'download_count'?: number;
     /**
@@ -1910,7 +1913,10 @@ export interface DtoArticleDto {
     'favorite_count'?: number;
     'featured_at'?: string;
     'id'?: string;
-    'images'?: Array<string>;
+    /**
+     * Images 图片列表（2026-12-02 起每项是「原图 + 三档缩略图」对象，不再是字符串）。
+     */
+    'images'?: Array<DtoImageDto>;
     'is_disliked'?: boolean;
     'is_favorited'?: boolean;
     'is_featured'?: boolean;
@@ -1939,6 +1945,9 @@ export interface DtoArticleDto {
      * UserReaction 当前用户对该文章的表态；未表态或未登录时为 \"\"（不是 null）。
      */
     'user_reaction'?: string;
+    /**
+     * VideoURL 视频地址（视频不做缩略图，保持字符串）。
+     */
     'video_url'?: string;
     'view_price'?: number;
     'views'?: number;
@@ -2135,11 +2144,55 @@ export interface DtoAuthorBriefDto {
     'nickname'?: string;
     'username'?: string;
 }
+export interface DtoAuthorDto {
+    /**
+     * 内容与社交计数（作者卡片 / 关注按钮旁展示）。
+     */
+    'article_count'?: number;
+    /**
+     * Avatar 头像（origin + 三档缩略图，2026-12-02 起图片字段统一为对象）。
+     */
+    'avatar'?: DtoImageDto;
+    /**
+     * Certification 已通过的认证详情；未认证时不传（展示认证角标）。
+     */
+    'certification'?: DtoCertificationBriefDto;
+    /**
+     * CreatedAt 注册时间（作者卡片的「加入于」）。
+     */
+    'created_at'?: string;
+    /**
+     * Description 个人简介（作者卡片展示）。
+     */
+    'description'?: string;
+    /**
+     * EquippedDecorations 作者当前佩戴的装饰品，按 type 分组。  空时不传（不是 null、不是空对象）—— 见 docs/21 §一 规则 ③。 对齐原 NestJS processUserDecorations()：Record<decorationType, Decoration>。
+     */
+    'equipped_decorations'?: { [key: string]: DtoEquippedDecorationDto; };
+    'experience'?: number;
+    'follower_count'?: number;
+    'following_count'?: number;
+    'id'?: string;
+    'is_followed'?: boolean;
+    /**
+     * IsMember 是否会员（展示会员标识）；IsFollowed 当前访客是否已关注该作者。
+     */
+    'is_member'?: boolean;
+    /**
+     * Level 用户等级；Experience 经验值（等级进度条用）。
+     */
+    'level'?: number;
+    'likes'?: number;
+    'nick_id'?: number;
+    'nick_id_str'?: string;
+    'nickname'?: string;
+    'username'?: string;
+}
 export interface DtoBannerDto {
     'created_at'?: string;
     'description'?: string;
     'id'?: string;
-    'image_url'?: string;
+    'image_url'?: DtoImageDto;
     'link_url'?: string;
     'sort_order'?: number;
     'status'?: string;
@@ -2235,13 +2288,13 @@ export interface DtoCategoryBriefDto {
 }
 export interface DtoCategoryDto {
     'article_count'?: number;
-    'avatar'?: string;
-    'background'?: string;
+    'avatar'?: DtoImageDto;
+    'background'?: DtoImageDto;
     /**
      * Children 子分类（tree=true 或详情时填充；叶节点是 [] 不是 null）。
      */
     'children'?: Array<DtoCategoryDto>;
-    'cover'?: string;
+    'cover'?: DtoImageDto;
     'created_at'?: string;
     'description'?: string;
     'follow_count'?: number;
@@ -2323,8 +2376,8 @@ export interface DtoCollectionCheckDto {
     'in_collection'?: boolean;
 }
 export interface DtoCollectionDetailDto {
-    'avatar'?: string;
-    'cover'?: string;
+    'avatar'?: DtoImageDto;
+    'cover'?: DtoImageDto;
     /**
      * 时间必有值（DB 记录的 created_at / updated_at），用 RFC3339 字符串。
      */
@@ -2344,8 +2397,8 @@ export interface DtoCollectionDetailDto {
     'views'?: number;
 }
 export interface DtoCollectionDto {
-    'avatar'?: string;
-    'cover'?: string;
+    'avatar'?: DtoImageDto;
+    'cover'?: DtoImageDto;
     /**
      * 时间必有值（DB 记录的 created_at / updated_at），用 RFC3339 字符串。
      */
@@ -2394,13 +2447,13 @@ export interface DtoCommentDto {
      */
     'article'?: DtoCommentArticleBriefDto;
     'article_id'?: string;
-    'author'?: DtoAuthorBriefDto;
+    'author'?: DtoAuthorDto;
     'author_id'?: string;
     'content'?: string;
     'created_at'?: string;
     'floor'?: number;
     'id'?: string;
-    'images'?: Array<string>;
+    'images'?: Array<DtoImageDto>;
     'is_liked'?: boolean;
     'is_pinned'?: boolean;
     'likes'?: number;
@@ -2422,7 +2475,7 @@ export interface DtoCommentLikeResultDto {
     'is_liked'?: boolean;
 }
 export interface DtoCommentParentBriefDto {
-    'author'?: DtoAuthorBriefDto;
+    'author'?: DtoAuthorDto;
     'author_id'?: string;
     'content'?: string;
     'created_at'?: string;
@@ -2878,7 +2931,7 @@ export interface DtoDecorationArticleBriefDto {
 export interface DtoDecorationBriefDto {
     'bubble_color'?: string;
     'id'?: string;
-    'image_url'?: string;
+    'image_url'?: DtoImageDto;
     'name'?: string;
     'preview_url'?: string;
     'rarity'?: string;
@@ -2897,7 +2950,7 @@ export interface DtoDecorationDto {
     'created_at'?: string;
     'description'?: string;
     'id'?: string;
-    'image_url'?: string;
+    'image_url'?: DtoImageDto;
     /**
      * ---- 归属 / 装备状态（前端交接单第三版 §二.5）----  GET /decoration（商城列表）与 GET /decoration/{id} 会带上登录用户语境填充； 管理端 CRUD、持有记录里的嵌套定义不计算归属，这两个字段**不传**。  为什么是 *bool + omitempty 而不是 bool：   - nil = 「本次响应没有归属语境」，整个字段不传（docs/21 对象/未计算态）；   - false = **明确未拥有**，必须出现 —— 前端要靠它显示「未解锁」。   直接用 bool + omitempty 会把 false 吃掉，前端永远看不到「未拥有」，   等于装饰页仍然全坏的（这正是本次要修的缺陷）。
      */
@@ -3001,7 +3054,7 @@ export interface DtoEmojiDto {
      */
     'type'?: string;
     'updated_at'?: string;
-    'url'?: string;
+    'url'?: DtoImageDto;
     'use_count'?: number;
     'user_id'?: string;
     'width'?: number;
@@ -3148,6 +3201,24 @@ export interface DtoIdentityDto {
     'type'?: string;
     'user_id'?: string;
 }
+export interface DtoImageDto {
+    /**
+     * Large 长边 1920px 缩略图。
+     */
+    'large'?: string;
+    /**
+     * Medium 长边 1024px 缩略图。
+     */
+    'medium'?: string;
+    /**
+     * Origin 原图绝对地址（空 = 该位置没有图片）。
+     */
+    'origin'?: string;
+    /**
+     * Small 长边 480px 缩略图。
+     */
+    'small'?: string;
+}
 export interface DtoInviteDto {
     /**
      * CommissionRate 分成比例（0-1 的小数，不是百分数）
@@ -3186,8 +3257,8 @@ export interface DtoLoginRequest {
 export interface DtoLoginResultDto {
     'address'?: string;
     'article_count'?: number;
-    'avatar'?: string;
-    'background'?: string;
+    'avatar'?: DtoImageDto;
+    'background'?: DtoImageDto;
     /**
      * ---- 时间字段：空时不传（时间没有\"空\"的自然表示，见规范 §一）----
      */
@@ -4378,9 +4449,9 @@ export interface DtoTagBriefDto {
 }
 export interface DtoTagDto {
     'article_count'?: number;
-    'avatar'?: string;
-    'background'?: string;
-    'cover'?: string;
+    'avatar'?: DtoImageDto;
+    'background'?: DtoImageDto;
+    'cover'?: DtoImageDto;
     'created_at'?: string;
     /**
      * 字符串字段：值类型，空时 \"\"（原 service.TagView 用 *string + omitempty， 会让前端拿到 undefined；docs/21 §一 要求 \"\"）
@@ -4395,6 +4466,24 @@ export interface DtoTagDto {
 }
 export interface DtoTagFollowDto {
     'followed'?: boolean;
+}
+export interface DtoThumbnailsDto {
+    /**
+     * Large 长边 1920px 缩略图（大图查看）。
+     */
+    'large'?: string;
+    /**
+     * Medium 长边 1024px 缩略图（详情页）。
+     */
+    'medium'?: string;
+    /**
+     * Small 长边 480px 缩略图（卡片）。
+     */
+    'small'?: string;
+    /**
+     * Thumb 长边 200px 缩略图（列表小图 / 头像位）。
+     */
+    'thumb'?: string;
 }
 export interface DtoToggleRoleStatusRequest {
     'is_active'?: boolean;
@@ -4920,8 +5009,8 @@ export interface DtoUserDecorationDto {
 export interface DtoUserDto {
     'address'?: string;
     'article_count'?: number;
-    'avatar'?: string;
-    'background'?: string;
+    'avatar'?: DtoImageDto;
+    'background'?: DtoImageDto;
     /**
      * ---- 时间字段：空时不传（时间没有\"空\"的自然表示，见规范 §一）----
      */
@@ -4978,8 +5067,8 @@ export interface DtoUserDto {
 export interface DtoUserProfileDto {
     'address'?: string;
     'article_count'?: number;
-    'avatar'?: string;
-    'background'?: string;
+    'avatar'?: DtoImageDto;
+    'background'?: DtoImageDto;
     /**
      * ---- 时间字段：空时不传（时间没有\"空\"的自然表示，见规范 §一）----
      */
@@ -9818,11 +9907,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 文章搜索（ES 优先，ES 不可用时回落 DB）
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~50
          * @param {string} [keyword] 搜索关键字
          * @param {string} [categoryId] 分类 ID
-         * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式（默认 relevance）
+         * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10731,7 +10820,15 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
-         * @summary 分类列表
+         * @summary 分类列表（名称搜索 + 多维过滤；默认只返回根分类，子分类内嵌 children）
+         * @param {string} [name] 分类名关键字（**模糊搜索**，大小写不敏感 ILIKE %name%）
+         * @param {CategoryControllerFindAllStatusEnum} [status] 状态过滤
+         * @param {string} [parentId] 父分类 ID（精确匹配，查它的子分类）。**不传 &#x3D; 只返回根分类**，子分类内嵌在 children 里；传 &#x60;0&#x60; 等价于不传
+         * @param {CategoryControllerFindAllSortByEnum} [sortBy] 排序字段（**大小写敏感，取值为 camelCase**；不传或传其它值 → 按 sort 列）
+         * @param {CategoryControllerFindAllSortOrderEnum} [sortOrder] 排序方向。**只认 ASC，其余（含 desc）一律按 DESC 处理**
+         * @param {CategoryControllerFindAllTreeEnum} [tree] 是否返回完整分类树（true/1/yes/on 生效）。⚠️ **tree&#x3D;true 时 name / status / parent_id / sort_by / sort_order / page / limit 全部被忽略**，恒返回全量树
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -10739,7 +10836,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        categoryControllerFindAll: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        categoryControllerFindAll: async (name?: string, status?: CategoryControllerFindAllStatusEnum, parentId?: string, sortBy?: CategoryControllerFindAllSortByEnum, sortOrder?: CategoryControllerFindAllSortOrderEnum, tree?: CategoryControllerFindAllTreeEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/category`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -10751,6 +10848,38 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (name !== undefined) {
+                localVarQueryParameter['name'] = name;
+            }
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+            if (parentId !== undefined) {
+                localVarQueryParameter['parent_id'] = parentId;
+            }
+
+            if (sortBy !== undefined) {
+                localVarQueryParameter['sort_by'] = sortBy;
+            }
+
+            if (sortOrder !== undefined) {
+                localVarQueryParameter['sort_order'] = sortOrder;
+            }
+
+            if (tree !== undefined) {
+                localVarQueryParameter['tree'] = tree;
+            }
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (limit !== undefined) {
+                localVarQueryParameter['limit'] = limit;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -20422,9 +20551,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 热搜词
-         * @param {number} [days] 统计近 N 天（默认 7，上限 90）
-         * @param {number} [limit] 返回条数（默认 10，上限 50）
-         * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词（默认 1）
+         * @param {number} [days] 统计近 N 天，范围 1~90
+         * @param {number} [limit] 返回条数，范围 1~50
+         * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词
          * @param {SearchControllerGetHotKeywordsSceneEnum} [scene] 检索场景（空 &#x3D; 全场景）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -20534,11 +20663,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 搜索文章
-         * @param {string} [keyword] 关键字
+         * @param {string} keyword 关键字（**必填**，空则 10001 search.keyword_required）
          * @param {string} [categoryId] 分类 ID
-         * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式（默认 relevance）
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~50
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -20546,7 +20675,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchArticles: async (keyword?: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        searchControllerSearchArticles: async (keyword: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'keyword' is not null or undefined
+            assertParamExists('searchControllerSearchArticles', 'keyword', keyword)
             const localVarPath = `/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -20608,9 +20739,9 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} [keyword] 标签名关键字
          * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
          * @param {SearchControllerSearchTagsSortByEnum} [sortBy] 排序字段（与 /tag 同口径）
-         * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~100
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -20682,8 +20813,8 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 搜索用户
          * @param {string} [keyword] 用户名/昵称关键字
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~100
          * @param {string} [username] 用户名
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -25754,11 +25885,11 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 文章搜索（ES 优先，ES 不可用时回落 DB）
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~50
          * @param {string} [keyword] 搜索关键字
          * @param {string} [categoryId] 分类 ID
-         * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式（默认 relevance）
+         * @param {ArticleControllerSearchSortByEnum} [sortBy] 排序方式
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26054,7 +26185,15 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 分类列表
+         * @summary 分类列表（名称搜索 + 多维过滤；默认只返回根分类，子分类内嵌 children）
+         * @param {string} [name] 分类名关键字（**模糊搜索**，大小写不敏感 ILIKE %name%）
+         * @param {CategoryControllerFindAllStatusEnum} [status] 状态过滤
+         * @param {string} [parentId] 父分类 ID（精确匹配，查它的子分类）。**不传 &#x3D; 只返回根分类**，子分类内嵌在 children 里；传 &#x60;0&#x60; 等价于不传
+         * @param {CategoryControllerFindAllSortByEnum} [sortBy] 排序字段（**大小写敏感，取值为 camelCase**；不传或传其它值 → 按 sort 列）
+         * @param {CategoryControllerFindAllSortOrderEnum} [sortOrder] 排序方向。**只认 ASC，其余（含 desc）一律按 DESC 处理**
+         * @param {CategoryControllerFindAllTreeEnum} [tree] 是否返回完整分类树（true/1/yes/on 生效）。⚠️ **tree&#x3D;true 时 name / status / parent_id / sort_by / sort_order / page / limit 全部被忽略**，恒返回全量树
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -26062,8 +26201,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async categoryControllerFindAll(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CategoryControllerFindAll200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.categoryControllerFindAll(authorization, deviceId, deviceName, deviceType, options);
+        async categoryControllerFindAll(name?: string, status?: CategoryControllerFindAllStatusEnum, parentId?: string, sortBy?: CategoryControllerFindAllSortByEnum, sortOrder?: CategoryControllerFindAllSortOrderEnum, tree?: CategoryControllerFindAllTreeEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CategoryControllerFindAll200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.categoryControllerFindAll(name, status, parentId, sortBy, sortOrder, tree, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.categoryControllerFindAll']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29242,9 +29381,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 热搜词
-         * @param {number} [days] 统计近 N 天（默认 7，上限 90）
-         * @param {number} [limit] 返回条数（默认 10，上限 50）
-         * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词（默认 1）
+         * @param {number} [days] 统计近 N 天，范围 1~90
+         * @param {number} [limit] 返回条数，范围 1~50
+         * @param {number} [minResults] 只统计命中结果数 ≥ N 的关键词
          * @param {SearchControllerGetHotKeywordsSceneEnum} [scene] 检索场景（空 &#x3D; 全场景）
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -29278,11 +29417,11 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 搜索文章
-         * @param {string} [keyword] 关键字
+         * @param {string} keyword 关键字（**必填**，空则 10001 search.keyword_required）
          * @param {string} [categoryId] 分类 ID
-         * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式（默认 relevance）
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {SearchControllerSearchArticlesSortByEnum} [sortBy] 排序方式
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~50
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29290,7 +29429,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async searchControllerSearchArticles(keyword?: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchArticles200Response>> {
+        async searchControllerSearchArticles(keyword: string, categoryId?: string, sortBy?: SearchControllerSearchArticlesSortByEnum, page?: number, limit?: number, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SearchControllerSearchArticles200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.searchControllerSearchArticles(keyword, categoryId, sortBy, page, limit, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.searchControllerSearchArticles']?.[localVarOperationServerIndex]?.url;
@@ -29302,9 +29441,9 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {string} [keyword] 标签名关键字
          * @param {string} [name] 标签名关键字（旧名，keyword 为空时兜底）
          * @param {SearchControllerSearchTagsSortByEnum} [sortBy] 排序字段（与 /tag 同口径）
-         * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感，默认 desc
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {SearchControllerSearchTagsSortOrderEnum} [sortOrder] 排序方向，大小写不敏感
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~100
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29322,8 +29461,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 搜索用户
          * @param {string} [keyword] 用户名/昵称关键字
-         * @param {number} [page] 页码
-         * @param {number} [limit] 每页条数
+         * @param {number} [page] 页码，最小 1
+         * @param {number} [limit] 每页条数，范围 1~100
          * @param {string} [username] 用户名
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
@@ -31319,13 +31458,13 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
-         * @summary 分类列表
+         * @summary 分类列表（名称搜索 + 多维过滤；默认只返回根分类，子分类内嵌 children）
          * @param {DefaultApiCategoryControllerFindAllRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         categoryControllerFindAll(requestParameters: DefaultApiCategoryControllerFindAllRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<CategoryControllerFindAll200Response> {
-            return localVarFp.categoryControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.categoryControllerFindAll(requestParameters.name, requestParameters.status, requestParameters.parentId, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.tree, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33154,7 +33293,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        searchControllerSearchArticles(requestParameters: DefaultApiSearchControllerSearchArticlesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchArticles200Response> {
+        searchControllerSearchArticles(requestParameters: DefaultApiSearchControllerSearchArticlesRequest, options?: RawAxiosRequestConfig): AxiosPromise<SearchControllerSearchArticles200Response> {
             return localVarFp.searchControllerSearchArticles(requestParameters.keyword, requestParameters.categoryId, requestParameters.sortBy, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
@@ -35157,12 +35296,12 @@ export interface DefaultApiArticleControllerRemoveRequest {
  */
 export interface DefaultApiArticleControllerSearchRequest {
     /**
-     * 页码
+     * 页码，最小 1
      */
     readonly page?: number
 
     /**
-     * 每页条数
+     * 每页条数，范围 1~50
      */
     readonly limit?: number
 
@@ -35177,7 +35316,7 @@ export interface DefaultApiArticleControllerSearchRequest {
     readonly categoryId?: string
 
     /**
-     * 排序方式（默认 relevance）
+     * 排序方式
      */
     readonly sortBy?: ArticleControllerSearchSortByEnum
 
@@ -35696,6 +35835,46 @@ export interface DefaultApiCategoryControllerCreateRequest {
  * Request parameters for categoryControllerFindAll operation in DefaultApi.
  */
 export interface DefaultApiCategoryControllerFindAllRequest {
+    /**
+     * 分类名关键字（**模糊搜索**，大小写不敏感 ILIKE %name%）
+     */
+    readonly name?: string
+
+    /**
+     * 状态过滤
+     */
+    readonly status?: CategoryControllerFindAllStatusEnum
+
+    /**
+     * 父分类 ID（精确匹配，查它的子分类）。**不传 &#x3D; 只返回根分类**，子分类内嵌在 children 里；传 &#x60;0&#x60; 等价于不传
+     */
+    readonly parentId?: string
+
+    /**
+     * 排序字段（**大小写敏感，取值为 camelCase**；不传或传其它值 → 按 sort 列）
+     */
+    readonly sortBy?: CategoryControllerFindAllSortByEnum
+
+    /**
+     * 排序方向。**只认 ASC，其余（含 desc）一律按 DESC 处理**
+     */
+    readonly sortOrder?: CategoryControllerFindAllSortOrderEnum
+
+    /**
+     * 是否返回完整分类树（true/1/yes/on 生效）。⚠️ **tree&#x3D;true 时 name / status / parent_id / sort_by / sort_order / page / limit 全部被忽略**，恒返回全量树
+     */
+    readonly tree?: CategoryControllerFindAllTreeEnum
+
+    /**
+     * 页码，最小 1
+     */
+    readonly page?: number
+
+    /**
+     * 每页条数
+     */
+    readonly limit?: number
+
     /**
      * 
      */
@@ -41482,17 +41661,17 @@ export interface DefaultApiSearchControllerClearArticlesRequest {
  */
 export interface DefaultApiSearchControllerGetHotKeywordsRequest {
     /**
-     * 统计近 N 天（默认 7，上限 90）
+     * 统计近 N 天，范围 1~90
      */
     readonly days?: number
 
     /**
-     * 返回条数（默认 10，上限 50）
+     * 返回条数，范围 1~50
      */
     readonly limit?: number
 
     /**
-     * 只统计命中结果数 ≥ N 的关键词（默认 1）
+     * 只统计命中结果数 ≥ N 的关键词
      */
     readonly minResults?: number
 
@@ -41552,9 +41731,9 @@ export interface DefaultApiSearchControllerGetStatusRequest {
  */
 export interface DefaultApiSearchControllerSearchArticlesRequest {
     /**
-     * 关键字
+     * 关键字（**必填**，空则 10001 search.keyword_required）
      */
-    readonly keyword?: string
+    readonly keyword: string
 
     /**
      * 分类 ID
@@ -41562,17 +41741,17 @@ export interface DefaultApiSearchControllerSearchArticlesRequest {
     readonly categoryId?: string
 
     /**
-     * 排序方式（默认 relevance）
+     * 排序方式
      */
     readonly sortBy?: SearchControllerSearchArticlesSortByEnum
 
     /**
-     * 页码
+     * 页码，最小 1
      */
     readonly page?: number
 
     /**
-     * 每页条数
+     * 每页条数，范围 1~50
      */
     readonly limit?: number
 
@@ -41617,17 +41796,17 @@ export interface DefaultApiSearchControllerSearchTagsRequest {
     readonly sortBy?: SearchControllerSearchTagsSortByEnum
 
     /**
-     * 排序方向，大小写不敏感，默认 desc
+     * 排序方向，大小写不敏感
      */
     readonly sortOrder?: SearchControllerSearchTagsSortOrderEnum
 
     /**
-     * 页码
+     * 页码，最小 1
      */
     readonly page?: number
 
     /**
-     * 每页条数
+     * 每页条数，范围 1~100
      */
     readonly limit?: number
 
@@ -41662,12 +41841,12 @@ export interface DefaultApiSearchControllerSearchUsersRequest {
     readonly keyword?: string
 
     /**
-     * 页码
+     * 页码，最小 1
      */
     readonly page?: number
 
     /**
-     * 每页条数
+     * 每页条数，范围 1~100
      */
     readonly limit?: number
 
@@ -44812,13 +44991,13 @@ export class DefaultApi extends BaseAPI {
 
     /**
      * 
-     * @summary 分类列表
+     * @summary 分类列表（名称搜索 + 多维过滤；默认只返回根分类，子分类内嵌 children）
      * @param {DefaultApiCategoryControllerFindAllRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public categoryControllerFindAll(requestParameters: DefaultApiCategoryControllerFindAllRequest = {}, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).categoryControllerFindAll(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).categoryControllerFindAll(requestParameters.name, requestParameters.status, requestParameters.parentId, requestParameters.sortBy, requestParameters.sortOrder, requestParameters.tree, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -46830,7 +47009,7 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public searchControllerSearchArticles(requestParameters: DefaultApiSearchControllerSearchArticlesRequest = {}, options?: RawAxiosRequestConfig) {
+    public searchControllerSearchArticles(requestParameters: DefaultApiSearchControllerSearchArticlesRequest, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).searchControllerSearchArticles(requestParameters.keyword, requestParameters.categoryId, requestParameters.sortBy, requestParameters.page, requestParameters.limit, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -47833,6 +48012,29 @@ export const BannerControllerFindAllSortOrderEnum = {
     Desc: 'desc',
 } as const;
 export type BannerControllerFindAllSortOrderEnum = typeof BannerControllerFindAllSortOrderEnum[keyof typeof BannerControllerFindAllSortOrderEnum];
+export const CategoryControllerFindAllStatusEnum = {
+    Enabled: 'ENABLED',
+    Disabled: 'DISABLED',
+} as const;
+export type CategoryControllerFindAllStatusEnum = typeof CategoryControllerFindAllStatusEnum[keyof typeof CategoryControllerFindAllStatusEnum];
+export const CategoryControllerFindAllSortByEnum = {
+    Sort: 'sort',
+    ArticleCount: 'articleCount',
+    FollowCount: 'followCount',
+    Latest: 'latest',
+    CreatedAt: 'createdAt',
+} as const;
+export type CategoryControllerFindAllSortByEnum = typeof CategoryControllerFindAllSortByEnum[keyof typeof CategoryControllerFindAllSortByEnum];
+export const CategoryControllerFindAllSortOrderEnum = {
+    Asc: 'ASC',
+    Desc: 'DESC',
+} as const;
+export type CategoryControllerFindAllSortOrderEnum = typeof CategoryControllerFindAllSortOrderEnum[keyof typeof CategoryControllerFindAllSortOrderEnum];
+export const CategoryControllerFindAllTreeEnum = {
+    True: 'true',
+    False: 'false',
+} as const;
+export type CategoryControllerFindAllTreeEnum = typeof CategoryControllerFindAllTreeEnum[keyof typeof CategoryControllerFindAllTreeEnum];
 export const CollectionControllerFindAllSortEnum = {
     Sort: 'sort',
     Latest: 'latest',

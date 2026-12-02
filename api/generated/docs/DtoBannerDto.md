@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **created_at** | **string** |  | [optional] [default to undefined]
 **description** | **string** |  | [optional] [default to undefined]
 **id** | **string** |  | [optional] [default to undefined]
-**image_url** | **string** |  | [optional] [default to undefined]
+**image_url** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **link_url** | **string** |  | [optional] [default to undefined]
 **sort_order** | **number** |  | [optional] [default to undefined]
 **status** | **string** |  | [optional] [default to undefined]

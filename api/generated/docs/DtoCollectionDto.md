@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**avatar** | **string** |  | [optional] [default to undefined]
-**cover** | **string** |  | [optional] [default to undefined]
+**avatar** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
+**cover** | [**DtoImageDto**](DtoImageDto.md) |  | [optional] [default to undefined]
 **created_at** | **string** | 时间必有值（DB 记录的 created_at / updated_at），用 RFC3339 字符串。 | [optional] [default to undefined]
 **description** | **string** | 字符串：值类型，空时 \&quot;\&quot;（docs/21 §一）。 改前是 *string + omitempty（空时省略），两种都不是 null，但规范要求 \&quot;\&quot;。 | [optional] [default to undefined]
 **id** | **string** |  | [optional] [default to undefined]

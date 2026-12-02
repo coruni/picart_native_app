@@ -17,6 +17,7 @@ import CertificationBadge from "@/components/user/CertificationBadge";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
 import { getApiErrorMessage } from "@/lib/apiMessage";
+import { getImageUrl } from "@/lib/image";
 import { uploadAvatarImage } from "@/lib/uploadImage";
 import { useAuthStore } from "@/store/authStore";
 import BubblesIcon from "@hugeicons/core-free-icons/BubblesIcon";
@@ -283,7 +284,7 @@ export default function ProfileScreen() {
   const background =
     (localBackground && localBackground.ownerId === profileOwnerId
       ? localBackground.uri
-      : undefined) || displayProfile?.background;
+      : undefined) || getImageUrl(displayProfile?.background, "large");
   const cover = background || backgroundPlaceholder;
   const coverRecyclingKey = getImageRecyclingKey(
     cover,
@@ -831,7 +832,7 @@ export default function ProfileScreen() {
         style={[styles.avatarAbsolute, { opacity: avatarOpacity }]}
       >
         <Avatar
-          uri={displayProfile?.avatar}
+          uri={getImageUrl(displayProfile?.avatar, "large")}
           avatarFrameUri={avatarFrameUri}
           size={80}
           border
@@ -913,7 +914,7 @@ export default function ProfileScreen() {
               opacity: collapsedHeaderOpacity,
             }}
           >
-            <Avatar uri={displayProfile?.avatar || ""} size={30} />
+            <Avatar uri={getImageUrl(displayProfile?.avatar, "large") || ""} size={30} />
             <ThemedText
               size={16}
               color="#fff"

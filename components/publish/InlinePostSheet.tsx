@@ -5,7 +5,7 @@ import ThemedText from "@/components/ui/ThemedText";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl } from "@/lib/image";
 
 import {
   BottomSheetBackdrop,
@@ -295,7 +295,7 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
                     >
                       {post.cover ? (
                         <Image
-                          source={{ uri: normalizeImageUrl(post.cover) }}
+                          source={{ uri: getImageUrl(post.cover, "small") }}
                           style={styles.postCover}
                           resizeMode="cover"
                         />

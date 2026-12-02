@@ -36,6 +36,7 @@ import {
 import { messageSocketClient } from "@/lib/message-socket";
 import { toDate } from "@/lib/time";
 import { useAuthStore } from "@/store/authStore";
+import { getImageUrl } from "@/lib/image";
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import type { TFunction } from "i18next";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
@@ -1317,7 +1318,10 @@ export default function ChatScreen() {
       }
       const msg = item.data;
       const isOwn = msg.sender_id === user?.id;
-      const avatarUrl = isOwn ? user?.avatar : counterpart?.avatar;
+      const avatarUrl = getImageUrl(
+        isOwn ? user?.avatar : counterpart?.avatar,
+        "large",
+      );
       return (
         <MessageBubble
           message={msg}

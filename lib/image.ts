@@ -1,8 +1,9 @@
-import { ImageData } from "@/types/api";
+import type { DtoImageDto } from "@/api";
+import type { ImageData } from "@/types/api";
 
-export type ImageSource = ImageData | string | null | undefined;
+export type ImageSource = DtoImageDto | Partial<ImageData> | string | null | undefined;
 
-export type ImageSize = "small" | "medium" | "large" | "original";
+export type ImageSize = "thumbnail" | "small" | "medium" | "large" | "original";
 
 // 图片地址归一化的两个基准站。
 const API_ORIGIN = toOrigin(process.env.EXPO_PUBLIC_API_URL);
@@ -13,30 +14,6 @@ function toOrigin(value?: string): string | null {
   if (!raw) return null;
   const match = /^(https?:)\/\/([^/?#]+)/i.exec(raw);
   return match ? `${match[1].toLowerCase()}//${match[2]}` : null;
-}
-
-/** 本机 / 内网地址：开发时后端常跑在 http 上，不能强制升级成 https */
-const LOCAL_HOST_RE =
-  /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?::\d+)?$/i;
-
-/** 取二级域名，用来判断「是不是我们自己的域名」 */
-function registrableDomain(host: string): string {
-  const labels = host.toLowerCase().split(".").filter(Boolean);
-  return labels.length <= 2 ? labels.join(".") : labels.slice(-2).join(".");
-}
-
-const OWN_DOMAINS = new Set(
-  [API_ORIGIN, WEB_ORIGIN]
-    .map((origin) => origin && /^https?:\/\/([^/?#]+)/i.exec(origin)?.[1])
-    .filter((host): host is string => !!host)
-    .map((host) => registrableDomain(host.replace(/:\d+$/, ""))),
-);
-
-function isOwnHost(hostWithPort: string): boolean {
-  const host = hostWithPort.replace(/:\d+$/, "").toLowerCase();
-  if (OWN_DOMAINS.size === 0) return true;
-  const domain = registrableDomain(host);
-  return OWN_DOMAINS.has(domain);
 }
 
 // 把后端返回的图片地址整理成可以直接交给 `Image` / `WebView` 的绝对地址。
@@ -69,10 +46,14 @@ export function normalizeImageUrl(
   return url;
 }
 
-const SIZE_KEY_MAP: Record<Exclude<ImageSize, "original">, keyof ImageData["thumbnails"]> = {
-  small: "thumb",
-  medium: "medium",
-  large: "large",
+type ResolvableImage = DtoImageDto & Partial<ImageData>;
+
+const SIZE_FALLBACKS: Record<ImageSize, readonly string[]> = {
+  thumbnail: ["small", "thumb", "medium", "large"],
+  small: ["small", "thumb", "medium", "large"],
+  medium: ["medium", "small", "thumb", "large"],
+  large: ["large", "medium", "small", "thumb"],
+  original: [],
 };
 
 export function getImageUrl(
@@ -85,30 +66,53 @@ export function getImageUrl(
     return normalizeImageUrl(source);
   }
 
-  if (size !== "original") {
-    const thumbKey = SIZE_KEY_MAP[size];
-    const thumbnail = thumbKey ? normalizeImageUrl(source.thumbnails?.[thumbKey]) : undefined;
-    if (thumbnail) return thumbnail;
+  const image = source as ResolvableImage;
+  // 新接口是平铺尺寸，旧内容和本地上传结果仍可能带 thumbnails。
+  for (const key of SIZE_FALLBACKS[size]) {
+    const flat = image[key as keyof DtoImageDto];
+    const nested = image.thumbnails?.[key as keyof NonNullable<ImageData["thumbnails"]>];
+    const url = normalizeImageUrl(flat) ?? normalizeImageUrl(nested);
+    if (url) return url;
   }
 
-  // `original` 是相对路径（/uploads/xxx-original.webp），只在 url 缺失时兜底
-  return normalizeImageUrl(source.url) ?? normalizeImageUrl(source.original);
+  const original = normalizeImageUrl(image.origin)
+    ?? normalizeImageUrl(image.original)
+    ?? normalizeImageUrl(image.url);
+  if (original || size !== "original") return original;
+
+  // 没有原图的旧数据仍可查看，不能拼接文件名猜原图地址。
+  return normalizeImageUrl(image.large)
+    ?? normalizeImageUrl(image.thumbnails?.large)
+    ?? normalizeImageUrl(image.medium)
+    ?? normalizeImageUrl(image.small);
+}
+
+export function findImageByUrl(
+  url: string,
+  images: readonly ImageSource[] = [],
+): ImageSource {
+  const target = normalizeImageUrl(url);
+  return images.find((image) => {
+    if (!target || !image) return false;
+    if (typeof image === "string") return normalizeImageUrl(image) === target;
+    const data = image as ResolvableImage;
+    return [data.origin, data.original, data.url, data.small, data.medium, data.large,
+      ...Object.values(data.thumbnails ?? {})]
+      .some((candidate) => normalizeImageUrl(candidate) === target);
+  });
+}
+
+export function resolveHtmlImages(html: string, images: readonly ImageSource[] = []): string {
+  return html.replace(/(<img\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi, (match, prefix, quote, url) => {
+    const image = findImageByUrl(url.replace(/&amp;/g, "&"), images);
+    const resolved = image ? getImageUrl(image, "large") : getImageUrl(url, "large");
+    return resolved ? `${prefix}${quote}${resolved.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")}${quote}` : match;
+  });
 }
 
 export function getImageSource(
   source: ImageSource,
   size: ImageSize = "original",
-): string | ImageData | undefined {
-  if (!source) return undefined;
-
-  if (typeof source === "string") {
-    return normalizeImageUrl(source);
-  }
-
-  const url = getImageUrl(source, size);
-  if (url) {
-    return url;
-  }
-
-  return source;
+): string | undefined {
+  return getImageUrl(source, size);
 }

@@ -1,0 +1,27 @@
+app/article/[id].tsx(417,11): error TS2322: Type '{ uri: DtoImageDto | undefined; }' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Types of property 'uri' are incompatible.
+    Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+app/auth/index.tsx(580,58): error TS2345: Argument of type '{ dtoRegisterRequest: { username: string; email: string | undefined; password: string; invite_code: string | undefined; verification_code: string | undefined; }; }' is not assignable to parameter of type 'DefaultApiUserControllerRegisterUserRequest'.
+  Property 'deviceId' is missing in type '{ dtoRegisterRequest: { username: string; email: string | undefined; password: string; invite_code: string | undefined; verification_code: string | undefined; }; }' but required in type 'DefaultApiUserControllerRegisterUserRequest'.
+app/chat/[id].tsx(1325,11): error TS2322: Type 'string | DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/blocked.tsx(26,3): error TS2322: Type '({ id: string; nickname: string; avatar: DtoImageDto | undefined; } | { id: string; nickname: string; avatar?: undefined; })[]' is not assignable to type 'BlockedUser[]'.
+  Type '{ id: string; nickname: string; avatar: DtoImageDto | undefined; } | { id: string; nickname: string; avatar?: undefined; }' is not assignable to type 'BlockedUser'.
+    Type '{ id: string; nickname: string; avatar: DtoImageDto | undefined; }' is not assignable to type 'BlockedUser'.
+      Types of property 'avatar' are incompatible.
+        Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+          Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/blocked.tsx(35,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(74,13): error TS2322: Type '{ id: string; name: string; type: string; imageUrl: DtoImageDto | undefined; bubbleColor: string | undefined; rarity: string | undefined; obtainMethod: string | undefined; ... 4 more ...; requiredComments: number | undefined; }[]' is not assignable to type 'DecorationCardItem[]'.
+  Type '{ id: string; name: string; type: string; imageUrl: DtoImageDto | undefined; bubbleColor: string | undefined; rarity: string | undefined; obtainMethod: string | undefined; ... 4 more ...; requiredComments: number | undefined; }' is not assignable to type 'DecorationCardItem'.
+    Types of property 'imageUrl' are incompatible.
+      Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+        Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(195,19): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(267,21): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(295,9): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.

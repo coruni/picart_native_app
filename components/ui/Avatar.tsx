@@ -1,15 +1,15 @@
 import avatarPlaceholder from "@/assets/images/placeholder/avatar_placeholder.webp";
 import { useTheme } from "@/hooks/useTheme";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl, type ImageSource } from "@/lib/image";
 import { Image } from "expo-image";
 import { memo, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 
 interface AvatarProps {
-  uri?: string;
+  uri?: ImageSource;
   size?: number;
   border?: boolean;
-  avatarFrameUri?: string;
+  avatarFrameUri?: ImageSource;
   rounded?: boolean;
 }
 
@@ -22,13 +22,13 @@ export function Avatar({
 }: AvatarProps) {
   const { colors } = useTheme();
   const borderRadius = rounded ? size / 2 : 8;
-  // source 对象必须稳定：每次渲染新建 { uri } 会让 expo-image 重新加载并闪烁地址统一走 normalizeImageUrl
+  // 稳定 source，避免重渲染时重复加载；头像始终取 large。
   const imageSource = useMemo(() => {
-    const url = normalizeImageUrl(uri);
+    const url = getImageUrl(uri, "large");
     return url ? { uri: url } : avatarPlaceholder;
   }, [uri]);
   const frameSource = useMemo(() => {
-    const url = normalizeImageUrl(avatarFrameUri);
+    const url = getImageUrl(avatarFrameUri, "large");
     return url ? { uri: url } : null;
   }, [avatarFrameUri]);
 

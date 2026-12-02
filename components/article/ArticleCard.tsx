@@ -157,7 +157,7 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
     return (
       <View style={styles.coverContainer}>
         <AsyncImage
-          source={data?.cover}
+          source={getImageUrl(data?.cover, "small")}
           contentFit="cover"
           style={styles.coverImage}
         />
@@ -233,7 +233,7 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
                 ]}
               >
                 <AsyncImage
-                  source={getImageUrl(image, "medium")}
+                  source={getImageUrl(image, "small")}
                   contentFit="cover"
                   style={styles.singleImage}
                 />

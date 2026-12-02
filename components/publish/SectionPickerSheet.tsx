@@ -4,6 +4,7 @@ import HugeIcon from "@/components/ui/HugeIcon";
 import ThemedText from "@/components/ui/ThemedText";
 import { useSheetBackHandler } from "@/hooks/useSheetBackHandler";
 import { useTheme } from "@/hooks/useTheme";
+import { getImageUrl } from "@/lib/image";
 import type { ParentCategory } from "@/store/categoryStore";
 import {
   BottomSheetBackdrop,
@@ -198,7 +199,7 @@ const SectionPickerSheet = forwardRef<
                   >
                     <AsyncImage
                       source={
-                        parent.avatar ? { uri: parent.avatar } : MenuPng
+                        getImageUrl(parent.avatar, "large") || MenuPng
                       }
                       style={styles.railAvatar}
                       contentFit="cover"
@@ -230,7 +231,9 @@ const SectionPickerSheet = forwardRef<
 
             {sections.map((section) => {
               const active = String(section.id) === selectedValue;
-              const avatarUri = section.avatar || activeParent?.avatar;
+              const avatarUri =
+                getImageUrl(section.avatar, "large") ||
+                getImageUrl(activeParent?.avatar, "large");
 
               return (
                 <Pressable

@@ -32,7 +32,10 @@ function CommentReplyList({
   const { t } = useTranslation();
   const router = useRouter();
 
-  const totalReplies = comment.reply_count || comment.replies?.length || 0;
+  const totalReplies = Math.max(
+    comment.reply_count ?? 0,
+    dedupeReplies(comment.replies).length,
+  );
   const visibleReplies = useMemo(
     () => dedupeReplies(comment.replies).slice(0, 2),
     [comment.replies],
@@ -57,22 +60,24 @@ function CommentReplyList({
   return (
     <>
       {/* Inline replies (first 2) */}
-      <View style={styles.container}>
-        <View style={[styles.threadLine, { borderLeftColor: theme.border }]}>
-          {visibleReplies.map((reply, index) => (
-            <CommentReplyItem
-              key={getReplyKey(reply, index)}
-              reply={reply}
-              articleId={articleId}
-              rootParentId={comment.id}
-              articleAuthorId={articleAuthorId}
-              onLike={onLike}
-              onReply={onReply}
-              onPress={navigateToCommentDetail}
-            />
-          ))}
+      {visibleReplies.length > 0 && (
+        <View style={styles.container}>
+          <View style={[styles.threadLine, { borderLeftColor: theme.border }]}>
+            {visibleReplies.map((reply, index) => (
+              <CommentReplyItem
+                key={getReplyKey(reply, index)}
+                reply={reply}
+                articleId={articleId}
+                rootParentId={comment.id}
+                articleAuthorId={articleAuthorId}
+                onLike={onLike}
+                onReply={onReply}
+                onPress={navigateToCommentDetail}
+              />
+            ))}
+          </View>
         </View>
-      </View>
+      )}
 
       {/* "View all replies" button -> navigates to /comment/[id] (no modal) */}
       {totalReplies > visibleReplies.length && (

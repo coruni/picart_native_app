@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**author** | [**DtoAuthorBriefDto**](DtoAuthorBriefDto.md) |  | [optional] [default to undefined]
+**author** | [**DtoAuthorDto**](DtoAuthorDto.md) |  | [optional] [default to undefined]
 **author_id** | **string** |  | [optional] [default to undefined]
 **content** | **string** |  | [optional] [default to undefined]
 **created_at** | **string** |  | [optional] [default to undefined]

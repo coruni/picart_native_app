@@ -1,4 +1,3 @@
-import type { DtoAuthorBriefDto } from "@/api/generated";
 import type { DtoCommentDto } from "@/api/generated";
 import RenderHtml from "@/components/rich-text/RenderHtml";
 import AsyncImage from "@/components/ui/AsyncImage";
@@ -23,10 +22,7 @@ import {
 // 保留 ql-emoji-embed__img，移除其他 <img> 标签
 const RE_NON_EMOJI_IMG =
   /<img(?![^>]*class="[^"]*ql-emoji-embed__img[^"]*")[^>]*>/gi;
-// 文章评论列表与「某用户的评论」两个接口的返回体只差 author.certification，本组件从不读该字段，因此取两者共有的较窄形状，两个接口的数据都能直接传入。
-export type CommentData = DtoCommentDto & {
-  author?: DtoAuthorBriefDto;
-};
+export type CommentData = DtoCommentDto;
 
 interface Props {
   data: CommentData;

@@ -56,7 +56,7 @@ All URIs are relative to *http://localhost*
 |[**bannerControllerRemove**](#bannercontrollerremove) | **DELETE** /banners/{id} | 删除轮播位|
 |[**bannerControllerUpdate**](#bannercontrollerupdate) | **PATCH** /banners/{id} | 更新轮播位|
 |[**categoryControllerCreate**](#categorycontrollercreate) | **POST** /category | 创建分类|
-|[**categoryControllerFindAll**](#categorycontrollerfindall) | **GET** /category | 分类列表|
+|[**categoryControllerFindAll**](#categorycontrollerfindall) | **GET** /category | 分类列表（名称搜索 + 多维过滤；默认只返回根分类，子分类内嵌 children）|
 |[**categoryControllerFindOne**](#categorycontrollerfindone) | **GET** /category/{id} | 分类详情|
 |[**categoryControllerRemove**](#categorycontrollerremove) | **DELETE** /category/{id} | 删除分类|
 |[**categoryControllerUpdate**](#categorycontrollerupdate) | **PATCH** /category/{id} | 更新分类|
@@ -2859,11 +2859,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let page: number; //页码 (optional) (default to undefined)
-let limit: number; //每页条数 (optional) (default to undefined)
+let page: number; //页码，最小 1 (optional) (default to 1)
+let limit: number; //每页条数，范围 1~50 (optional) (default to 10)
 let keyword: string; //搜索关键字 (optional) (default to undefined)
 let categoryId: string; //分类 ID (optional) (default to undefined)
-let sortBy: 'relevance' | 'latest' | 'views' | 'likes'; //排序方式（默认 relevance） (optional) (default to undefined)
+let sortBy: 'relevance' | 'latest' | 'views' | 'likes'; //排序方式 (optional) (default to 'relevance')
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -2886,11 +2886,11 @@ const { status, data } = await apiInstance.articleControllerSearch(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **page** | [**number**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码，最小 1 | (optional) defaults to 1|
+| **limit** | [**number**] | 每页条数，范围 1~50 | (optional) defaults to 10|
 | **keyword** | [**string**] | 搜索关键字 | (optional) defaults to undefined|
 | **categoryId** | [**string**] | 分类 ID | (optional) defaults to undefined|
-| **sortBy** | [**&#39;relevance&#39; | &#39;latest&#39; | &#39;views&#39; | &#39;likes&#39;**]**Array<&#39;relevance&#39; &#124; &#39;latest&#39; &#124; &#39;views&#39; &#124; &#39;likes&#39;>** | 排序方式（默认 relevance） | (optional) defaults to undefined|
+| **sortBy** | [**&#39;relevance&#39; | &#39;latest&#39; | &#39;views&#39; | &#39;likes&#39;**]**Array<&#39;relevance&#39; &#124; &#39;latest&#39; &#124; &#39;views&#39; &#124; &#39;likes&#39;>** | 排序方式 | (optional) defaults to 'relevance'|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -4095,12 +4095,28 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
+let name: string; //分类名关键字（**模糊搜索**，大小写不敏感 ILIKE %name%） (optional) (default to undefined)
+let status: 'ENABLED' | 'DISABLED'; //状态过滤 (optional) (default to undefined)
+let parentId: string; //父分类 ID（精确匹配，查它的子分类）。**不传 = 只返回根分类**，子分类内嵌在 children 里；传 `0` 等价于不传 (optional) (default to undefined)
+let sortBy: 'sort' | 'articleCount' | 'followCount' | 'latest' | 'createdAt'; //排序字段（**大小写敏感，取值为 camelCase**；不传或传其它值 → 按 sort 列） (optional) (default to undefined)
+let sortOrder: 'ASC' | 'DESC'; //排序方向。**只认 ASC，其余（含 desc）一律按 DESC 处理** (optional) (default to 'DESC')
+let tree: 'true' | 'false'; //是否返回完整分类树（true/1/yes/on 生效）。⚠️ **tree=true 时 name / status / parent_id / sort_by / sort_order / page / limit 全部被忽略**，恒返回全量树 (optional) (default to undefined)
+let page: number; //页码，最小 1 (optional) (default to 1)
+let limit: number; //每页条数 (optional) (default to 10)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.categoryControllerFindAll(
+    name,
+    status,
+    parentId,
+    sortBy,
+    sortOrder,
+    tree,
+    page,
+    limit,
     authorization,
     deviceId,
     deviceName,
@@ -4112,6 +4128,14 @@ const { status, data } = await apiInstance.categoryControllerFindAll(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **name** | [**string**] | 分类名关键字（**模糊搜索**，大小写不敏感 ILIKE %name%） | (optional) defaults to undefined|
+| **status** | [**&#39;ENABLED&#39; | &#39;DISABLED&#39;**]**Array<&#39;ENABLED&#39; &#124; &#39;DISABLED&#39;>** | 状态过滤 | (optional) defaults to undefined|
+| **parentId** | [**string**] | 父分类 ID（精确匹配，查它的子分类）。**不传 &#x3D; 只返回根分类**，子分类内嵌在 children 里；传 &#x60;0&#x60; 等价于不传 | (optional) defaults to undefined|
+| **sortBy** | [**&#39;sort&#39; | &#39;articleCount&#39; | &#39;followCount&#39; | &#39;latest&#39; | &#39;createdAt&#39;**]**Array<&#39;sort&#39; &#124; &#39;articleCount&#39; &#124; &#39;followCount&#39; &#124; &#39;latest&#39; &#124; &#39;createdAt&#39;>** | 排序字段（**大小写敏感，取值为 camelCase**；不传或传其它值 → 按 sort 列） | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;ASC&#39; | &#39;DESC&#39;**]**Array<&#39;ASC&#39; &#124; &#39;DESC&#39;>** | 排序方向。**只认 ASC，其余（含 desc）一律按 DESC 处理** | (optional) defaults to 'DESC'|
+| **tree** | [**&#39;true&#39; | &#39;false&#39;**]**Array<&#39;true&#39; &#124; &#39;false&#39;>** | 是否返回完整分类树（true/1/yes/on 生效）。⚠️ **tree&#x3D;true 时 name / status / parent_id / sort_by / sort_order / page / limit 全部被忽略**，恒返回全量树 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码，最小 1 | (optional) defaults to 1|
+| **limit** | [**number**] | 每页条数 | (optional) defaults to 10|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17159,9 +17183,9 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let days: number; //统计近 N 天（默认 7，上限 90） (optional) (default to undefined)
-let limit: number; //返回条数（默认 10，上限 50） (optional) (default to undefined)
-let minResults: number; //只统计命中结果数 ≥ N 的关键词（默认 1） (optional) (default to undefined)
+let days: number; //统计近 N 天，范围 1~90 (optional) (default to 7)
+let limit: number; //返回条数，范围 1~50 (optional) (default to 10)
+let minResults: number; //只统计命中结果数 ≥ N 的关键词 (optional) (default to 1)
 let scene: 'article' | 'global'; //检索场景（空 = 全场景） (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
@@ -17184,9 +17208,9 @@ const { status, data } = await apiInstance.searchControllerGetHotKeywords(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **days** | [**number**] | 统计近 N 天（默认 7，上限 90） | (optional) defaults to undefined|
-| **limit** | [**number**] | 返回条数（默认 10，上限 50） | (optional) defaults to undefined|
-| **minResults** | [**number**] | 只统计命中结果数 ≥ N 的关键词（默认 1） | (optional) defaults to undefined|
+| **days** | [**number**] | 统计近 N 天，范围 1~90 | (optional) defaults to 7|
+| **limit** | [**number**] | 返回条数，范围 1~50 | (optional) defaults to 10|
+| **minResults** | [**number**] | 只统计命中结果数 ≥ N 的关键词 | (optional) defaults to 1|
 | **scene** | [**&#39;article&#39; | &#39;global&#39;**]**Array<&#39;article&#39; &#124; &#39;global&#39;>** | 检索场景（空 &#x3D; 全场景） | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
@@ -17305,11 +17329,11 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let keyword: string; //关键字 (optional) (default to undefined)
+let keyword: string; //关键字（**必填**，空则 10001 search.keyword_required） (default to undefined)
 let categoryId: string; //分类 ID (optional) (default to undefined)
-let sortBy: 'relevance' | 'latest' | 'views' | 'likes'; //排序方式（默认 relevance） (optional) (default to undefined)
-let page: number; //页码 (optional) (default to undefined)
-let limit: number; //每页条数 (optional) (default to undefined)
+let sortBy: 'relevance' | 'latest' | 'views' | 'likes'; //排序方式 (optional) (default to 'relevance')
+let page: number; //页码，最小 1 (optional) (default to 1)
+let limit: number; //每页条数，范围 1~50 (optional) (default to 10)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17332,11 +17356,11 @@ const { status, data } = await apiInstance.searchControllerSearchArticles(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **keyword** | [**string**] | 关键字 | (optional) defaults to undefined|
+| **keyword** | [**string**] | 关键字（**必填**，空则 10001 search.keyword_required） | defaults to undefined|
 | **categoryId** | [**string**] | 分类 ID | (optional) defaults to undefined|
-| **sortBy** | [**&#39;relevance&#39; | &#39;latest&#39; | &#39;views&#39; | &#39;likes&#39;**]**Array<&#39;relevance&#39; &#124; &#39;latest&#39; &#124; &#39;views&#39; &#124; &#39;likes&#39;>** | 排序方式（默认 relevance） | (optional) defaults to undefined|
-| **page** | [**number**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **sortBy** | [**&#39;relevance&#39; | &#39;latest&#39; | &#39;views&#39; | &#39;likes&#39;**]**Array<&#39;relevance&#39; &#124; &#39;latest&#39; &#124; &#39;views&#39; &#124; &#39;likes&#39;>** | 排序方式 | (optional) defaults to 'relevance'|
+| **page** | [**number**] | 页码，最小 1 | (optional) defaults to 1|
+| **limit** | [**number**] | 每页条数，范围 1~50 | (optional) defaults to 10|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17390,9 +17414,9 @@ const apiInstance = new DefaultApi(configuration);
 let keyword: string; //标签名关键字 (optional) (default to undefined)
 let name: string; //标签名关键字（旧名，keyword 为空时兜底） (optional) (default to undefined)
 let sortBy: 'sort' | 'hot' | 'latest' | 'articleCount' | 'followCount'; //排序字段（与 /tag 同口径） (optional) (default to undefined)
-let sortOrder: 'asc' | 'desc'; //排序方向，大小写不敏感，默认 desc (optional) (default to undefined)
-let page: number; //页码 (optional) (default to undefined)
-let limit: number; //每页条数 (optional) (default to undefined)
+let sortOrder: 'asc' | 'desc'; //排序方向，大小写不敏感 (optional) (default to 'desc')
+let page: number; //页码，最小 1 (optional) (default to 1)
+let limit: number; //每页条数，范围 1~100 (optional) (default to 10)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
@@ -17419,9 +17443,9 @@ const { status, data } = await apiInstance.searchControllerSearchTags(
 | **keyword** | [**string**] | 标签名关键字 | (optional) defaults to undefined|
 | **name** | [**string**] | 标签名关键字（旧名，keyword 为空时兜底） | (optional) defaults to undefined|
 | **sortBy** | [**&#39;sort&#39; | &#39;hot&#39; | &#39;latest&#39; | &#39;articleCount&#39; | &#39;followCount&#39;**]**Array<&#39;sort&#39; &#124; &#39;hot&#39; &#124; &#39;latest&#39; &#124; &#39;articleCount&#39; &#124; &#39;followCount&#39;>** | 排序字段（与 /tag 同口径） | (optional) defaults to undefined|
-| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向，大小写不敏感，默认 desc | (optional) defaults to undefined|
-| **page** | [**number**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **sortOrder** | [**&#39;asc&#39; | &#39;desc&#39;**]**Array<&#39;asc&#39; &#124; &#39;desc&#39;>** | 排序方向，大小写不敏感 | (optional) defaults to 'desc'|
+| **page** | [**number**] | 页码，最小 1 | (optional) defaults to 1|
+| **limit** | [**number**] | 每页条数，范围 1~100 | (optional) defaults to 10|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -17473,8 +17497,8 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let keyword: string; //用户名/昵称关键字 (optional) (default to undefined)
-let page: number; //页码 (optional) (default to undefined)
-let limit: number; //每页条数 (optional) (default to undefined)
+let page: number; //页码，最小 1 (optional) (default to 1)
+let limit: number; //每页条数，范围 1~100 (optional) (default to 10)
 let username: string; //用户名 (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
@@ -17498,8 +17522,8 @@ const { status, data } = await apiInstance.searchControllerSearchUsers(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **keyword** | [**string**] | 用户名/昵称关键字 | (optional) defaults to undefined|
-| **page** | [**number**] | 页码 | (optional) defaults to undefined|
-| **limit** | [**number**] | 每页条数 | (optional) defaults to undefined|
+| **page** | [**number**] | 页码，最小 1 | (optional) defaults to 1|
+| **limit** | [**number**] | 每页条数，范围 1~100 | (optional) defaults to 10|
 | **username** | [**string**] | 用户名 | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|

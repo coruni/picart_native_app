@@ -42,7 +42,7 @@ import {
   type InlineArticleMeta,
   upgradeInlinePosts,
 } from "@/lib/inlineArticle";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl, normalizeImageUrl } from "@/lib/image";
 import { formatVideoSize, formatVideoTime } from "@/lib/video";
 import {
   FileTooLargeError,
@@ -348,7 +348,10 @@ export default function PublishScreen() {
   if (categoryId) {
     for (const parent of categories) {
       if (String(parent.id) === categoryId) {
-        selectedSection = { name: parent.name ?? "", avatar: parent.avatar };
+        selectedSection = {
+          name: parent.name ?? "",
+          avatar: getImageUrl(parent.avatar, "large"),
+        };
         break;
       }
 
@@ -358,7 +361,9 @@ export default function PublishScreen() {
       if (child) {
         selectedSection = {
           name: child.name ?? "",
-          avatar: child.avatar || parent.avatar,
+          avatar:
+            getImageUrl(child.avatar, "large") ??
+            getImageUrl(parent.avatar, "large"),
         };
         break;
       }
@@ -549,7 +554,7 @@ export default function PublishScreen() {
         }
 
         setTitle(article.title ?? "");
-        setCover(article.cover ?? "");
+        setCover(getImageUrl(article.cover, "original") ?? "");
         setSettings({
           require_login: article.require_login ?? false,
           require_follow: article.require_follow ?? false,
@@ -582,7 +587,7 @@ export default function PublishScreen() {
           remoteImages
             .map((item) => {
               const uri = normalizeImageUrl(
-                typeof item === "string" ? item : item.url,
+                getImageUrl(item, "original"),
               );
               if (!uri) return null;
               return typeof item === "string"

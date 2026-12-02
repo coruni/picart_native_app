@@ -88,11 +88,9 @@ export default function ArticleSwiper({
   const { width } = useWindowDimensions();
   const viewerImages = images.map((item) => {
     const viewerUrl =
-      typeof item === "string" ? item : getImageUrl(item, "large") || item.url;
+      getImageUrl(item, "large") || "";
     const originalUrl =
-      typeof item === "string"
-        ? item
-        : getImageUrl(item, "original") || item.url;
+      getImageUrl(item, "original") || viewerUrl;
 
     return {
       imageData: typeof item === "string" ? undefined : item,
@@ -125,11 +123,10 @@ export default function ArticleSwiper({
   // 相册区高度按「实际展示的首张图」的比例算，比例和容器一致才不会上下留白。
   const firstItem = images[0];
   const firstImageUrl = firstItem
-    ? (getImageUrl(firstItem, "large") ??
-      (typeof firstItem === "string" ? firstItem : firstItem.url))
+    ? getImageUrl(firstItem, "large") ?? null
     : null;
   const metadataRatio =
-    firstItem && typeof firstItem !== "string" && firstItem.width > 0
+    firstItem && typeof firstItem !== "string" && firstItem.width && firstItem.width > 0 && firstItem.height && firstItem.height > 0
       ? firstItem.height / firstItem.width
       : FALLBACK_IMAGE_RATIO;
   const firstImageRatio = useImageRatio(firstImageUrl, metadataRatio);

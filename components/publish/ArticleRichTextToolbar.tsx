@@ -26,6 +26,7 @@ import {
   isImageAloneInParagraph,
 } from "@/lib/editorHtml";
 import type { InlineArticleMeta } from "@/lib/inlineArticle";
+import { getImageUrl } from "@/lib/image";
 import { prepareContentImage, uploadSingleImage } from "@/lib/uploadImage";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
@@ -973,8 +974,8 @@ export default function ArticleRichTextToolbar({
             id: String(post.id),
             title: post.title ?? "",
             authorName: author?.nickname || author?.username || "",
-            authorAvatar: author?.avatar || "",
-            cover: post.cover || "",
+            authorAvatar: getImageUrl(author?.avatar, "large") || "",
+            cover: getImageUrl(post.cover, "small") || "",
             views: post.views || 0,
           };
         }

@@ -6,6 +6,7 @@ import HugeIcon, { TOPIC_STROKE_WIDTH } from "@/components/ui/HugeIcon";
 import ThemedText from "@/components/ui/ThemedText";
 import { toast } from "@/hooks/useToast";
 import { useTheme } from "@/hooks/useTheme";
+import { getImageUrl } from "@/lib/image";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import HashtagIcon from "@hugeicons/core-free-icons/HashtagIcon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
@@ -129,7 +130,11 @@ function TopicListItem({
         }
       >
         <AsyncImage
-          source={topic.avatar || topic.cover || topic.background}
+          source={
+            getImageUrl(topic.avatar, "large") ||
+            getImageUrl(topic.cover, "small") ||
+            getImageUrl(topic.background, "large")
+          }
           contentFit="cover"
           style={[styles.avatar, compact ? styles.compactAvatar : null]}
         />

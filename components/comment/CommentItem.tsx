@@ -61,6 +61,12 @@ function CommentItem({ data, articleId, articleAuthorId, onDeleted }: Props) {
   );
 
   const [commentState, setCommentState] = useState(data);
+  const [previousData, setPreviousData] = useState(data);
+  // 刷新后的回复预览要同步，不能一直保留首次挂载的数据。
+  if (previousData !== data) {
+    setPreviousData(data);
+    setCommentState(data);
+  }
   const [liking, setLiking] = useState(false);
 
   const {
@@ -397,7 +403,8 @@ function CommentItem({ data, articleId, articleAuthorId, onDeleted }: Props) {
 
 
         {/* Reply list */}
-        {commentState.replies && commentState.replies.length > 0 && (
+        {((commentState.reply_count ?? 0) > 0 ||
+          (commentState.replies?.length ?? 0) > 0) && (
           <CommentReplyList
             comment={commentState}
             articleId={articleId}

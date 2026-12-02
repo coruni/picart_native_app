@@ -2,7 +2,7 @@ import api from "@/api/client";
 import type { DtoBannerDto } from "@/api/generated";
 import AsyncImage from "@/components/ui/AsyncImage";
 import { useTheme } from "@/hooks/useTheme";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl } from "@/lib/image";
 import { type Href, router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -182,7 +182,7 @@ export default function HomeBanner({
                 accessibilityRole={banner.link_url ? "button" : undefined}
               >
                 <AsyncImage
-                  source={{ uri: normalizeImageUrl(banner.image_url) }}
+                  source={{ uri: getImageUrl(banner.image_url, "small") }}
                   style={styles.image}
                   contentFit="cover"
                   showLoading={i === 0}

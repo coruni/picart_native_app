@@ -31,6 +31,7 @@ import AsyncImage from "@/components/ui/AsyncImage";
 import Loading from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { formatRelativeTime } from "@/lib/time";
+import { getImageUrl } from "@/lib/image";
 import { useAuthStore } from "@/store/authStore";
 import type { ArticleData } from "@/types/article";
 import BanIcon from "@hugeicons/core-free-icons/BanIcon";
@@ -70,6 +71,11 @@ function getComparableArticleImageValue(image: ArticleData["images"][number]) {
   }
 
   return {
+    origin: image.origin,
+    large: image.large,
+    medium: image.medium,
+    small: image.small,
+    original: image.original,
     url: image.url,
     width: image.width,
     height: image.height,
@@ -414,7 +420,7 @@ export default function ArticleScreen() {
       <View style={{ aspectRatio: 16 / 9 }}>
         <AsyncImage
           cachePolicy={"disk"}
-          source={{ uri: currentArticle?.cover }}
+          source={{ uri: getImageUrl(currentArticle?.cover, "large") }}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       </View>

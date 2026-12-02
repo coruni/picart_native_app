@@ -6,7 +6,7 @@ import {
 } from "@/components/rich-text/RenderHtml";
 import { BODY_EMOJI_SCALE } from "@/constants/editorTextStyles";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl } from "@/lib/image";
+import { findImageByUrl, getImageUrl, resolveHtmlImages } from "@/lib/image";
 import {
   memo,
   useCallback,
@@ -530,8 +530,8 @@ function ArticleHtmlWebViewBase({
   const onReadyFiredTokenRef = useRef(-1);
 
   const preparedHtml = useMemo(
-    () => prepareRichTextHtmlForDisplay(source.html ?? ""),
-    [source.html],
+    () => resolveHtmlImages(prepareRichTextHtmlForDisplay(source.html ?? ""), article?.images),
+    [source.html, article?.images],
   );
   const previewImageUrls = useMemo(
     () => extractPreviewImageUrls(preparedHtml),
@@ -540,11 +540,12 @@ function ArticleHtmlWebViewBase({
   const viewerImages = useMemo(
     () =>
       previewImageUrls.map((url) => ({
+        imageData: findImageByUrl(url, article?.images),
         previewUrl: url,
         viewerUrl: url,
-        originalUrl: getImageUrl(url, "original") || url,
+        originalUrl: getImageUrl(findImageByUrl(url, article?.images) || url, "original") || url,
       })),
-    [previewImageUrls],
+    [previewImageUrls, article?.images],
   );
   const annotatedHtml = useMemo(
     () => annotateImageIndices(preparedHtml, previewImageUrls),
