@@ -800,6 +800,9 @@
   },
   "decorationPage": {
     "title": "My Decorations",
+    "viewAll": "View all decorations of this type",
+    "allDecorations": "All decorations",
+    "ownedDecorations": "Owned",
     "footer": "Decorations appear on your profile, comments and achievement badges only after you equip them in the app. Locked ones can be unlocked by earning likes and comments.",
     "empty": "No decorations available yet",
     "loadFailed": "Failed to load. Check your connection and try again.",

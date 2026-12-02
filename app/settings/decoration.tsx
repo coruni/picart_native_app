@@ -1,9 +1,8 @@
-import { api } from "@/api";
+import { api, type DtoDecorationDto } from "@/api";
 import DecorationCard, {
   type DecorationCardItem,
 } from "@/components/decoration/DecorationCard";
 import { DecorationDetailSheet } from "@/components/decoration/DecorationDetailSheet";
-import DecorationPreview from "@/components/decoration/DecorationPreview";
 import VerticalTabs, {
   type VerticalTabItem,
 } from "@/components/decoration/VerticalTabs";
@@ -17,8 +16,8 @@ import {
   DECORATION_COLUMNS,
   DECORATION_TYPES,
   DECORATION_TYPE_IMAGES,
+  DECORATION_TYPE_BANNERS,
   normalizeDecorationType,
-  normalizeRarity,
   type DecorationType,
 } from "@/lib/decoration";
 import { useAuthStore } from "@/store/authStore";
@@ -32,7 +31,8 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Image } from "expo-image";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type LoadState = "loading" | "ready" | "error";
@@ -48,6 +48,7 @@ export default function DecorationSettingsScreen() {
   const [state, setState] = useState<LoadState>("loading");
   const [items, setItems] = useState<DecorationCardItem[]>([]);
   const [activeType, setActiveType] = useState<DecorationType>("AVATAR_FRAME");
+  const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<DecorationCardItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -71,8 +72,25 @@ export default function DecorationSettingsScreen() {
 
   const load = useCallback(async () => {
     try {
-      const response = await api.decorationControllerFindAll();
-      const list: DecorationCardItem[] = (response.data?.data?.list ?? []).map(
+      const decorations: DtoDecorationDto[] = [];
+      const seenIds = new Set<string>();
+      let page = 1;
+      while (true) {
+        const response = await api.decorationControllerFindAll({ page, limit: 100 });
+        const batch = response.data?.data?.list ?? [];
+        const unique = batch.filter((item) => {
+          if (!item.id || seenIds.has(item.id)) return false;
+          seenIds.add(item.id);
+          return true;
+        });
+        decorations.push(...unique);
+        const total = response.data?.data?.meta?.total;
+        if (!unique.length || (total != null
+          ? decorations.length >= total
+          : batch.length < 100)) break;
+        page += 1;
+      }
+      const list: DecorationCardItem[] = decorations.map(
         (dto) => ({
           id: String(dto.id ?? ""),
           name: dto.name ?? "",
@@ -114,12 +132,12 @@ export default function DecorationSettingsScreen() {
     [items, activeType],
   );
 
-  const equipped = useMemo(
-    () => visibleItems.find((item) => item.isUsing) ?? null,
-    [visibleItems],
+  const displayedItems = useMemo(
+    () => showAll ? visibleItems : visibleItems.filter((item) => item.isOwned || item.isUsing),
+    [showAll, visibleItems],
   );
 
-  // 头像框两列，评论气泡与成就徽章单列
+  // 头像框和徽章两列，评论气泡单列
   const columns = DECORATION_COLUMNS[activeType];
 
   /** 装备 / 卸下成功后只改本地状态，不重新拉整表 */
@@ -182,53 +200,37 @@ export default function DecorationSettingsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.card }]}>
       <View style={styles.body}>
-        <VerticalTabs items={tabs} value={activeType} onChange={setActiveType} />
+        <VerticalTabs items={tabs} value={activeType} onChange={(type) => {
+          setActiveType(type);
+          setShowAll(false);
+        }} />
 
         <View style={styles.content}>
-          {/* 当前装备条，与下方网格之间用 hairline 分隔 */}
-          <View style={[styles.equipped, { borderBottomColor: theme.border }]}>
-            {equipped ? (
-              <>
-                <DecorationPreview
-                  type={activeType}
-                  imageUrl={equipped.imageUrl}
-                  bubbleColor={equipped.bubbleColor}
-                  avatarUri={avatarUri}
-                  size={44}
-                />
-                <View style={styles.equippedInfo}>
-                  <ThemedText size={12} color={theme.mutedForeground}>
-                    {t("decorationPage.equippedLabel")}
-                  </ThemedText>
-                  <ThemedText
-                    size={15}
-                    fontWeight="600"
-                    color={theme.foreground}
-                    numberOfLines={1}
-                  >
-                    {equipped.name}
-                  </ThemedText>
-                  <ThemedText size={12} color={theme.mutedForeground}>
-                    {t(`decorationPage.rarity.${normalizeRarity(equipped.rarity)}`)}
-                  </ThemedText>
-                </View>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  label={t("decorationPage.unequip")}
-                  disabled={busyId !== null}
-                  onPress={() => {
-                    void handleUnequip(equipped);
-                  }}
-                />
-              </>
-            ) : (
-              <ThemedText size={14} color={theme.mutedForeground}>
-                {t("decorationPage.noneEquipped")}
-              </ThemedText>
+          <Pressable
+            onPress={() => setShowAll(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t("decorationPage.viewAll")}
+            style={styles.banner}
+          >
+            <Image
+              source={DECORATION_TYPE_BANNERS[activeType]}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              transition={0}
+            />
+          </Pressable>
+          <View style={styles.listHeading}>
+            <ThemedText size={14} fontWeight="600" color={theme.foreground}>
+              {t(showAll ? "decorationPage.allDecorations" : "decorationPage.ownedDecorations")}
+            </ThemedText>
+            {showAll && (
+              <Pressable onPress={() => setShowAll(false)} hitSlop={8}>
+                <ThemedText size={12} color={theme.primary}>
+                  {t("decorationPage.ownedDecorations")}
+                </ThemedText>
+              </Pressable>
             )}
           </View>
-
           {state === "loading" ? (
             <Loading loading />
           ) : state === "error" ? (
@@ -246,7 +248,7 @@ export default function DecorationSettingsScreen() {
                 }}
               />
             </View>
-          ) : visibleItems.length === 0 ? (
+          ) : displayedItems.length === 0 ? (
             <View style={styles.stateBox}>
               <ThemedText size={14} color={theme.mutedForeground}>
                 {t("decorationPage.empty")}
@@ -261,9 +263,12 @@ export default function DecorationSettingsScreen() {
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.grid}>
-                {visibleItems.map((item, index) => (
-                  <DecorationCard
+                {displayedItems.map((item, index) => (
+                  <View
                     key={item.id}
+                    style={{ width: columns === 2 ? "50%" : "100%", paddingHorizontal: 6 }}
+                  >
+                  <DecorationCard
                     item={item}
                     avatarUri={avatarUri}
                     busy={busyId === item.id}
@@ -274,6 +279,7 @@ export default function DecorationSettingsScreen() {
                     }
                     onPress={handleCardPress}
                   />
+                  </View>
                 ))}
               </View>
 
@@ -316,18 +322,23 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    minWidth: 0,
+    overflow: "hidden",
   },
-  equipped: {
+  banner: {
+    marginHorizontal: 12,
+    marginTop: 12,
+    height: 56,
+    alignSelf: "stretch",
+    overflow: "hidden",
+    borderRadius: 8,
+  },
+  listHeading: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  equippedInfo: {
-    flex: 1,
-    gap: 2,
+    paddingTop: 16,
   },
   gridContent: {
     paddingHorizontal: 16,
@@ -336,8 +347,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    // 列间距 12，行间距 20
-    columnGap: 12,
+    marginHorizontal: -6,
     rowGap: 20,
   },
   stateBox: {

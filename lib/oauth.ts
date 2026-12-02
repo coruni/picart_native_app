@@ -1,6 +1,7 @@
 import { api, type DtoLoginResultDto } from "@/api";
 import ExpoQQ, { type LoginAccessTokenInfo } from "expo-qq";
 import ExpoWeChat, { type AuthResultPayload } from "expo-wechat";
+import { AppState } from "react-native";
 
 export type OAuthProvider = "qq" | "wechat";
 
@@ -40,18 +41,24 @@ type EventRead<R> =
 function awaitEvent<T, R>(
   listen: (handler: (payload: T) => void) => Subscription,
   read: (payload: T) => EventRead<R>,
+  start: () => Promise<unknown>,
 ): Promise<R> {
   return new Promise<R>((resolve, reject) => {
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let subscription: Subscription | undefined;
+    let appStateSubscription: Subscription | undefined;
+    let returnTimer: ReturnType<typeof setTimeout> | undefined;
+    let leftApp = false;
 
     // 只结算一次：事件和超时谁先到算谁
     const finish = () => {
       if (settled) return false;
       settled = true;
       if (timer) clearTimeout(timer);
+      if (returnTimer) clearTimeout(returnTimer);
       subscription?.remove();
+      appStateSubscription?.remove();
       return true;
     };
 
@@ -63,15 +70,26 @@ function awaitEvent<T, R>(
       else reject(outcome.error);
     });
 
+    appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") {
+        leftApp = true;
+        if (returnTimer) clearTimeout(returnTimer);
+      } else if (leftApp) {
+        // 回跳事件可能晚于前台事件，留出时间接收凭据，再释放没有回调的授权。
+        returnTimer = setTimeout(() => {
+          if (finish()) reject(new OAuthFlowError("cancelled"));
+        }, 3000);
+      }
+    });
     timer = setTimeout(() => {
       if (finish()) reject(new OAuthFlowError("cancelled"));
     }, AUTH_TIMEOUT);
+    // 拉起失败也走同一处清理，否则旧监听会吞掉下一次登录的回调。
+    Promise.resolve().then(start).catch((error: unknown) => {
+      if (finish()) reject(error instanceof OAuthFlowError
+        ? error : new OAuthFlowError("failed"));
+    });
   });
-}
-
-// 发起动作和等结果并行：动作自己失败要立刻报，不能傻等满超时
-function withStart<T>(started: Promise<unknown>, waiting: Promise<T>): Promise<T> {
-  return Promise.race([waiting, started.then(() => waiting)]);
 }
 
 // 微信 SDK 重复 registerApp 会返回 false，所以先看原生那边的注册状态
@@ -109,7 +127,7 @@ async function requestWeChatCode(): Promise<string> {
   }
 
   const state = String(Date.now());
-  const waiting = awaitEvent<AuthResultPayload, string>(
+  return awaitEvent<AuthResultPayload, string>(
     (handler) => ExpoWeChat.addListener("onAuthResult", handler),
     (payload) => {
       if (payload.errorCode === 0) {
@@ -123,22 +141,11 @@ async function requestWeChatCode(): Promise<string> {
       }
       return { kind: "error", error: new OAuthFlowError("failed") };
     },
-  );
-  // 发请求本身失败时没人再等这个 Promise，挂个 catch 兜住，免得变成未处理的 rejection
-  waiting.catch(() => undefined);
-
-  // 这个 Promise 只在 sendReq 有回调时结算，没回调就一直挂着，所以不能 await 它
-  const started = ExpoWeChat.sendAuthRequest("snsapi_userinfo", state)
-    .then((sent) => {
+    async () => {
+      const sent = await ExpoWeChat.sendAuthRequest("snsapi_userinfo", state);
       if (!sent) throw new OAuthFlowError("failed");
-    })
-    .catch((error) => {
-      throw error instanceof OAuthFlowError
-        ? error
-        : new OAuthFlowError("failed");
-    });
-
-  return withStart(started, waiting);
+    },
+  );
 }
 
 async function requestQQCredential(): Promise<{
@@ -147,7 +154,7 @@ async function requestQQCredential(): Promise<{
 }> {
   await initQQ();
 
-  const waiting = awaitEvent<
+  return awaitEvent<
     QQLoginEvent,
     { accessToken: string; openId: string }
   >(
@@ -170,22 +177,12 @@ async function requestQQCredential(): Promise<{
       }
       return { kind: "error", error: new OAuthFlowError("failed") };
     },
-  );
-  waiting.catch(() => undefined);
-
-  // expo-qq 安卓侧的 login() 声明了 promise 参数却从不 resolve，await 它会永远挂着，
-  // 表现就是「点了没反应」。它只负责把 SDK 拉起来，结果一律从 onLoginFinished 回。
-  const started = ExpoQQ.login(["get_user_info"])
-    .then((result) => {
+    async () => {
+      // 安卓 login 不 resolve，授权结果仍由事件结算，不等待拉起 Promise。
+      const result = await ExpoQQ.login(["get_user_info"]);
       if (result < 0) throw new OAuthFlowError("failed");
-    })
-    .catch((error) => {
-      throw error instanceof OAuthFlowError
-        ? error
-        : new OAuthFlowError("failed");
-    });
-
-  return withStart(started, waiting);
+    },
+  );
 }
 
 async function requestQQLogin() {

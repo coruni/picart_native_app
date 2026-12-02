@@ -1,9 +1,3 @@
-import achievementActivePng from "@/assets/images/decoration/achievement_active.png";
-import achievementPng from "@/assets/images/decoration/achievement.png";
-import avatarActivePng from "@/assets/images/decoration/avatar_active.png";
-import avatarPng from "@/assets/images/decoration/avatar.png";
-import commentActivePng from "@/assets/images/decoration/comment_active.png";
-import commentPng from "@/assets/images/decoration/comment.png";
 import type { ImageSourcePropType } from "react-native";
 
 // 装饰品的类型与取值归一化。
@@ -21,16 +15,31 @@ export const DECORATION_TYPE_IMAGES: Record<
   DecorationType,
   { icon: ImageSourcePropType; iconActive: ImageSourcePropType }
 > = {
-  AVATAR_FRAME: { icon: avatarPng, iconActive: avatarActivePng },
-  COMMENT_BUBBLE: { icon: commentPng, iconActive: commentActivePng },
-  ACHIEVEMENT_BADGE: { icon: achievementPng, iconActive: achievementActivePng },
+  AVATAR_FRAME: {
+    icon: require("../assets/images/decoration/avatar.png"),
+    iconActive: require("../assets/images/decoration/avatar_active.png"),
+  },
+  COMMENT_BUBBLE: {
+    icon: require("../assets/images/decoration/comment.png"),
+    iconActive: require("../assets/images/decoration/comment_active.png"),
+  },
+  ACHIEVEMENT_BADGE: {
+    icon: require("../assets/images/decoration/achievement.png"),
+    iconActive: require("../assets/images/decoration/achievement_active.png"),
+  },
+};
+
+export const DECORATION_TYPE_BANNERS: Record<DecorationType, ImageSourcePropType> = {
+  AVATAR_FRAME: require("../assets/images/decoration/assets_avatar_frame_banner.png"),
+  COMMENT_BUBBLE: require("../assets/images/decoration/assets_reply_bubble_banner.png"),
+  ACHIEVEMENT_BADGE: require("../assets/images/decoration/assets_avatar_badge_banner.png"),
 };
 
 // 各分类在移动端的网格列数。
 export const DECORATION_COLUMNS: Record<DecorationType, 1 | 2> = {
   AVATAR_FRAME: 2,
   COMMENT_BUBBLE: 1,
-  ACHIEVEMENT_BADGE: 1,
+  ACHIEVEMENT_BADGE: 2,
 };
 
 export type Rarity = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";

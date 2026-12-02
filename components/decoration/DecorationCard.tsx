@@ -57,9 +57,7 @@ function DecorationCard({
   const noThreshold =
     item.requiredLikes == null && item.requiredComments == null;
 
-  const statusText = using
-    ? t("decorationPage.inUse")
-    : locked
+  const statusText = locked
       ? noThreshold
         ? t("decorationPage.locked")
         : t("decorationPage.lockedHint", {
@@ -107,7 +105,7 @@ function DecorationCard({
           imageUrl={item.imageUrl}
           bubbleColor={item.bubbleColor}
           avatarUri={avatarUri}
-          size={row ? 56 : 64}
+          size={row ? 48 : 52}
           dimmed={locked}
         />
 
@@ -127,6 +125,7 @@ function DecorationCard({
           size={13}
           fontWeight={using ? "600" : "400"}
           color={locked ? theme.mutedForeground : theme.foreground}
+          style={styles.centeredText}
           numberOfLines={1}
         >
           {item.name}
@@ -134,7 +133,8 @@ function DecorationCard({
 
         <ThemedText
           size={12}
-          color={using ? theme.primary : theme.mutedForeground}
+          color={theme.secondary}
+          style={styles.centeredText}
           numberOfLines={1}
         >
           {statusText}
@@ -152,6 +152,7 @@ const styles = StyleSheet.create({
   /** 两列：16 gutter + 12 列间距，各占 (100% - 16 - 12) / 2，预览在上文案在下 */
   cellColumn: {
     gap: 4,
+    alignItems: "center",
   },
   /** 单列：预览在左、文案在右，占满整行 */
   cellRow: {
@@ -184,19 +185,25 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   previewBox: {
-    width: 72,
-    height: 72,
+    width: 60,
+    height: 60,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 2,
   },
   previewBoxRow: {
-    width: 64,
-    height: 64,
+    width: 56,
+    height: 56,
     marginBottom: 0,
   },
   infoColumn: {
+    width: "100%",
+    alignItems: "center",
     gap: 4,
+  },
+  centeredText: {
+    textAlign: "center",
+    maxWidth: "100%",
   },
   infoRow: {
     flex: 1,
@@ -204,8 +211,8 @@ const styles = StyleSheet.create({
   },
   check: {
     position: "absolute",
-    right: 0,
-    bottom: 0,
+    left: 0,
+    top: 0,
     width: 20,
     height: 20,
     borderRadius: 999,

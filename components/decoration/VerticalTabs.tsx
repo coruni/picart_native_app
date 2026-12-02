@@ -3,8 +3,8 @@ import { useTheme } from "@/hooks/useTheme";
 import type { HugeIconData } from "@/components/ui/HugeIcon";
 import HugeIcon, { ICON_STROKE_WIDTH } from "@/components/ui/HugeIcon";
 import { memo } from "react";
+import { Image } from "expo-image";
 import {
-  Image,
   Pressable,
   StyleSheet,
   View,
@@ -63,7 +63,8 @@ function VerticalTabs<T extends string>({
                     : item.iconImage
                 }
                 style={styles.iconImage}
-                resizeMode="contain"
+                contentFit="contain"
+                transition={0}
               />
             ) : item.icon ? (
               <HugeIcon

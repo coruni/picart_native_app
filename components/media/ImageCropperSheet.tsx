@@ -17,11 +17,9 @@ import {
   useCallback,
   useImperativeHandle,
   useRef,
-  useState,
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   StyleSheet,
@@ -65,14 +63,16 @@ const ImageCropperSheet = forwardRef<
   },
   ref,
 ) {
-  const { theme, colors } = useTheme();
+  const { theme } = useTheme();
   const { t } = useTranslation();
   const sheetRef = useRef<BottomSheetModal>(null);
   const sheetBack = useSheetBackHandler(sheetRef);
-  const [processing, setProcessing] = useState(false);
+  const processingRef = useRef(false);
 
   useImperativeHandle(ref, () => ({
-    present: () => sheetRef.current?.present(),
+    present: () => {
+      if (!processingRef.current) sheetRef.current?.present();
+    },
     dismiss: () => sheetRef.current?.dismiss(),
   }));
 
@@ -140,7 +140,7 @@ const ImageCropperSheet = forwardRef<
 
       if (result.canceled || !result.assets[0]) return;
 
-      setProcessing(true);
+      processingRef.current = true;
       try {
         const { uri } = await manipulateAsync(
           result.assets[0].uri,
@@ -149,7 +149,7 @@ const ImageCropperSheet = forwardRef<
         );
         await onCrop(uri);
       } finally {
-        setProcessing(false);
+        processingRef.current = false;
       }
     },
     [aspect, targetWidth, targetHeight, onCrop, t],
@@ -175,11 +175,6 @@ const ImageCropperSheet = forwardRef<
 
   return (
     <>
-      {processing && (
-        <View style={styles.processingOverlay}>
-          <ActivityIndicator color={colors.primary} size="large" />
-        </View>
-      )}
       <BottomSheetModal
         ref={sheetRef}
         onAnimate={sheetBack.onAnimate}
@@ -239,18 +234,6 @@ const ImageCropperSheet = forwardRef<
 export default ImageCropperSheet;
 
 const styles = StyleSheet.create({
-  processingOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.35)",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 9999,
-  },
-
   sheetBg: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,

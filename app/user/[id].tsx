@@ -1001,7 +1001,7 @@ export default function UserScreen() {
             <Animated.Image
               source={typeof cover === "string" ? { uri: cover } : cover}
               style={styles.heroCoverImage}
-              resizeMode="cover"
+              resizeMode="contain"
             />
           )}
           {!!cover ? (
@@ -1012,7 +1012,7 @@ export default function UserScreen() {
               <Image
                 source={cover}
                 style={styles.heroBlurCoverImage}
-                contentFit="cover"
+                contentFit="contain"
                 transition={0}
                 blurRadius={24}
                 cachePolicy="memory-disk"

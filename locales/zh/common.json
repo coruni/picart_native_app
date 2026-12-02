@@ -800,6 +800,9 @@
   },
   "decorationPage": {
     "title": "我的装扮",
+    "viewAll": "查看当前类型的全部装饰品",
+    "allDecorations": "全部装饰品",
+    "ownedDecorations": "已拥有",
     "footer": "装饰品需在 App 内装备后才会展示到个人主页、评论与成就徽标处。未解锁的装饰品可通过累计点赞或评论数解锁。",
     "empty": "暂无可用的装饰品",
     "loadFailed": "加载失败，请检查网络后重试",

@@ -868,7 +868,7 @@ export default function ProfileScreen() {
               <Animated.Image
                 source={typeof cover === "string" ? { uri: cover } : cover}
                 style={StyleSheet.absoluteFill}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             </Pressable>
           )}
@@ -880,7 +880,7 @@ export default function ProfileScreen() {
               <Image
                 source={cover}
                 style={styles.heroBlurCoverImage}
-                contentFit="cover"
+                contentFit="contain"
                 transition={0}
                 blurRadius={24}
                 cachePolicy="memory-disk"
@@ -964,7 +964,7 @@ export default function ProfileScreen() {
       <ImageCropperSheet
         ref={backgroundCropperRef}
         mode="banner"
-        bannerSize={{ width: 1200, height: 400 }}
+        bannerSize={{ width: 1600, height: 900 }}
         shape="rect"
         onCrop={handleBackgroundCrop}
       />
