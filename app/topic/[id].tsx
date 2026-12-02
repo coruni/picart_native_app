@@ -20,8 +20,7 @@ import {
   NestedScrollViewHeader,
 } from "@sdcx/nested-scroll";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useIsFocused, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { router, useLocalSearchParams } from "expo-router";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import Forward01Icon from "@hugeicons/core-free-icons/Forward01Icon";
@@ -40,7 +39,6 @@ import {
   Animated,
   FlatList,
   ListRenderItem,
-  Platform,
   Pressable,
   RefreshControl,
   Share,
@@ -311,7 +309,6 @@ export default function TopicScreen() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
 
   // 顶部是深色头图，这里只要亮色图标；失焦就卸载，避免和别的页面抢状态栏
-  const isFocused = useIsFocused();
 
   const [tag, setTag] = useState<TagDetail | null>(() => {
     if (!topicParam) return null;
@@ -515,7 +512,6 @@ export default function TopicScreen() {
       style={[styles.container, { backgroundColor: theme.background }]}
       edges={["left", "right", "bottom"]}
     >
-      {Platform.OS !== "android" && isFocused ? <StatusBar style="light" animated={false} /> : null}
       {/* 内容层 */}
       <View
         style={[

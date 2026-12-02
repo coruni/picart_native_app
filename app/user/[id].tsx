@@ -37,7 +37,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import {
   router,
   useFocusEffect,
-  useIsFocused,
   useLocalSearchParams,
   useNavigation,
 } from "expo-router";
@@ -56,9 +55,7 @@ import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Platform,
   Pressable,
-  StatusBar as RNStatusBar,
   StyleSheet,
   View,
   ViewStyle,
@@ -324,8 +321,6 @@ export default function UserScreen() {
     theme.secondaryBackground,
   );
 
-  // 头图顶到状态栏后面，所以既要亮色图标也要 translucent
-  const isFocused = useIsFocused();
 
   useFocusEffect(
     useCallback(() => {
@@ -794,9 +789,6 @@ export default function UserScreen() {
       style={[styles.container, { backgroundColor: theme.secondaryBackground }]}
       onLayout={handleRootLayout}
     >
-      {Platform.OS !== "android" && isFocused ? (
-        <RNStatusBar barStyle="light-content" translucent animated={false} />
-      ) : null}
       <View
         style={[
           styles.scrollShell,

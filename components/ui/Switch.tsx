@@ -1,6 +1,7 @@
 import { useTheme } from "@/hooks/useTheme";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
+  Easing,
   interpolateColor,
   useAnimatedStyle,
   useDerivedValue,
@@ -35,7 +36,10 @@ export function Switch({
 }: SwitchProps) {
   const { theme, colors } = useTheme();
   const progress = useDerivedValue(() =>
-    withTiming(checked ? 1 : 0, { duration: 200 }),
+    withTiming(checked ? 1 : 0, {
+      duration: 240,
+      easing: Easing.out(Easing.cubic),
+    }),
   );
 
   const trackStyle = useAnimatedStyle(() => ({
@@ -50,11 +54,21 @@ export function Switch({
     transform: [{ translateX: progress.value * OFFSET }],
   }));
 
+  const eyeStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      progress.value,
+      [0, 1],
+      ["#9ca3af", colors.primary],
+    ),
+  }));
+
   const interactionDisabled = disabled || loading;
 
   return (
     <Pressable
       hitSlop={8}
+      accessibilityRole="switch"
+      accessibilityState={{ checked, disabled: interactionDisabled, busy: loading }}
       disabled={interactionDisabled}
       onPress={() => onCheckedChange?.(!checked)}
       style={interactionDisabled && styles.disabled}
@@ -71,18 +85,8 @@ export function Switch({
             />
           ) : (
             <View style={styles.eyes}>
-              <View
-                style={[
-                  styles.eye,
-                  { backgroundColor: checked ? colors.primary : "#9ca3af" },
-                ]}
-              />
-              <View
-                style={[
-                  styles.eye,
-                  { backgroundColor: checked ? colors.primary : "#9ca3af" },
-                ]}
-              />
+              <Animated.View style={[styles.eye, eyeStyle]} />
+              <Animated.View style={[styles.eye, eyeStyle]} />
             </View>
           )}
         </Animated.View>

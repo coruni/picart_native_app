@@ -27,8 +27,7 @@ import {
   getSearchHistory,
   removeSearchHistory,
 } from "@/utils/searchHistory";
-import { Stack, router, useIsFocused, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { router, useLocalSearchParams } from "expo-router";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import CancelCircleIcon from "@hugeicons/core-free-icons/CancelCircleIcon";
@@ -44,7 +43,6 @@ import {
   Animated,
   FlatList,
   Keyboard,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -373,7 +371,7 @@ function UserResults({ keyword }: { keyword: string }) {
 }
 
 export default function SearchScreen() {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const layout = useWindowDimensions();
@@ -404,8 +402,6 @@ export default function SearchScreen() {
   const isSearchMode = submitted.length > 0;
 
   // 搜索模式下顶部是 primary 深色底，状态栏跟着它走；其余情况跟主题
-  const isFocused = useIsFocused();
-  const statusBarStyle = isSearchMode || isDark ? "light" : "dark";
 
   const categories = getCachedCategories() ?? [];
 
@@ -591,10 +587,6 @@ export default function SearchScreen() {
         { backgroundColor: isSearchMode ? theme.primary : theme.card },
       ]}
     >
-      <Stack.Screen options={{ statusBarStyle }} />
-      {Platform.OS !== "android" && isFocused ? (
-        <StatusBar style={statusBarStyle} animated={false} />
-      ) : null}
       {/* 顶部搜索栏 */}
       <View style={[styles.searchHeader]}>
         <Pressable

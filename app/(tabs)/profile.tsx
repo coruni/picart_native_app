@@ -32,8 +32,7 @@ import {
 import { PullToRefresh } from "@sdcx/pull-to-refresh";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useFocusEffect, useIsFocused } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -41,7 +40,6 @@ import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -215,8 +213,6 @@ export default function ProfileScreen() {
     theme.secondaryBackground,
   );
 
-  // Android 的亮色由根导航统一配置，其他平台只在聚焦时覆盖主题兜底。
-  const isFocused = useIsFocused();
 
   const refreshProfile = useCallback(async () => {
     // 没登录就不要发请求：这个请求只会 401，而 401 会把用户送回登录页，和「我的」页之间来回跳
@@ -654,7 +650,6 @@ export default function ProfileScreen() {
       style={[styles.container, { backgroundColor: theme.secondaryBackground }]}
       onLayout={handleRootLayout}
     >
-      {Platform.OS !== "android" && isFocused ? <StatusBar style="light" animated={false} /> : null}
       <View
         style={[
           styles.scrollShell,

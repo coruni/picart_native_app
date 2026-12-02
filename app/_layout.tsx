@@ -18,7 +18,6 @@ import { getCachedCategories, prefetchCategories } from "@/store/categoryStore";
 import { useConfigStore } from "@/store/configStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { getFocusedRouteNameFromRoute } from "expo-router/build/react-navigation";
 import { Stack, ThemeProvider, usePathname, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -197,17 +196,7 @@ function ConsentedApp() {
                 >
                   <Stack.Screen
                     name="(tabs)"
-                    options={({ route }) => {
-                      // 打开其他页面后 pathname 会变，但底下选中的 tab 没变。
-                      const activeTab = getFocusedRouteNameFromRoute(route);
-                      return {
-                        headerShown: false,
-                        statusBarStyle:
-                          activeTab === "profile" || activeTab === "circle" || isDark
-                            ? "light"
-                            : "dark",
-                      };
-                    }}
+                    options={{ headerShown: false }}
                     dangerouslySingular
                   />
                   <Stack.Screen
@@ -218,8 +207,7 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="user/[id]"
                     dangerouslySingular
-                    // 入场前就告诉原生用亮色，避免页面挂载后再切一次颜色。
-                    options={{ headerShown: false, statusBarStyle: "light" }}
+                    options={{ headerShown: false }}
                   />
                   <Stack.Screen
                     name="article/[id]"
@@ -229,7 +217,7 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="topic/[id]"
                     dangerouslySingular
-                    options={{ headerShown: false, statusBarStyle: "light" }}
+                    options={{ headerShown: false }}
                   />
                   <Stack.Screen
                     name="search/index"

@@ -16,8 +16,7 @@ import {
   NestedScrollViewHeader,
 } from "@sdcx/nested-scroll";
 import { LinearGradient } from "expo-linear-gradient";
-import { Slot, router, useFocusEffect, useIsFocused } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { Slot, router, useFocusEffect } from "expo-router";
 import ArrowUpDownIcon from "@hugeicons/core-free-icons/ArrowUpDownIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import HugeIcon from "@/components/ui/HugeIcon";
@@ -33,7 +32,6 @@ import React, {
 import { useTranslation } from "react-i18next";
 import {
   Animated,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -141,8 +139,6 @@ export default function CircleLayout() {
     [],
   );
 
-  // Android 的亮色由根导航统一配置，其他平台只在聚焦时覆盖主题兜底。
-  const isFocused = useIsFocused();
 
   // 每次进入圈子页重新拉取分类，确保获取最新数据
   useFocusEffect(
@@ -438,7 +434,6 @@ export default function CircleLayout() {
 
   return (
     <CircleContext.Provider value={contextValue}>
-      {Platform.OS !== "android" && isFocused ? <StatusBar style="light" animated={false} /> : null}
       <SafeAreaView
         style={[styles.container, { backgroundColor: theme.card }]}
         edges={["left", "right", "bottom"]}
