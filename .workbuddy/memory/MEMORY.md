@@ -212,3 +212,15 @@
   `tencent<appid>` 时 QQ 回调匹配不上。`--clean` 会被 safe-delete 挡，手动
   `mv android android.bak` 再 prebuild。
 - `ExpoQQ.init(appId, universalLink)` 第二个参数安卓侧非空，不能传 `null`。
+
+## Android 正式签名
+
+- 证书与密码在 `keystore/signing.properties`（`storeFile` / `storePassword` / `keyAlias` /
+  `keyPassword`，`/keystore` 已 gitignore）。别名 `com.xboundless.tool`，SHA1
+  `D4:EB:8B:C4:83:B3:19:2C:9F:B5:45:2A:DF:03:39:B5:CB:EA:75:4C`，2046 年到期（微信 / QQ 开放平台
+  要填这个指纹）。
+- 签名由 `plugins/withReleaseSigning.js` 注入：往 `app/build.gradle` 末尾追加一段
+  `@release-signing-*` 标记的 `android { signingConfigs.release … }`，**别手改
+  `android/app/build.gradle`**，prebuild 会覆盖。
+- `keystore/signing.properties` 缺失时插件只 warn、release 退回 debug 签名（不要当成能上架的包）。
+- 校验：`android/gradlew :app:signingReport`，看 `Variant: release` 那段的 Store / Alias。

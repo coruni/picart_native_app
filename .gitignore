@@ -40,6 +40,9 @@ yarn-error.*
 
 app-example
 
+# signing material (private keys / passwords must never be committed)
+/keystore
+
 # generated native folders
 /ios
 /android

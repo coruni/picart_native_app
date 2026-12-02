@@ -1,16 +1,16 @@
 {
   "expo": {
-    "name": "CeryLab",
-    "slug": "cerylab",
+    "name": "灵匣",
+    "slug": "xboundless-community",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "cerylab",
+    "scheme": "xboundless",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.cerylab.app",
+      "bundleIdentifier": "com.xboundless.community",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "选择相册中的图片，用于设置头像、主页封面、发布内容与证照材料。",
         "NSPhotoLibraryAddUsageDescription": "保存图片到相册。",
@@ -39,7 +39,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.cerylab.app"
+      "package": "com.xboundless.community"
     },
     "web": {
       "output": "static",
@@ -85,6 +85,7 @@
       "expo-sqlite",
       "expo-video",
       "./plugins/withMedia3Pin",
+      "./plugins/withReleaseSigning",
       [
         "expo-notifications",
         {
