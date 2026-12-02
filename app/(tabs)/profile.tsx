@@ -210,7 +210,10 @@ export default function ProfileScreen() {
     theme.secondaryBackground,
   );
 
-  // hero 顶部固定有 48% 黑色遮罩，状态栏只能是亮色图标
+  // hero 顶部固定有 48% 黑色遮罩，状态栏只能是亮色图标。
+  // 必须用声明式组件压栈：根布局那个常驻的 <StatusBar> 在每次切换页面
+  // （usePathname 变化导致重渲染，componentDidUpdate → 重算栈）时都会把
+  // 原生状态栏写回主题色；命令式 setStatusBarStyle 绕开栈，会被它盖掉。
   const isFocused = useIsFocused();
 
   const refreshProfile = useCallback(async () => {

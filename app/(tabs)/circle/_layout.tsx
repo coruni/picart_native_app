@@ -140,7 +140,9 @@ export default function CircleLayout() {
     [],
   );
 
-  // 顶部是深色头图，这里只要亮色图标；失焦就卸载，避免和别的页面抢状态栏
+  // 顶部是深色头图，这里只要亮色图标。
+  // 必须用声明式组件压栈：根布局那个常驻的 <StatusBar> 在每次切换页面时都会
+  // 重算栈并把主题色写回原生，命令式 setStatusBarStyle 绕开栈，会被它盖掉。
   const isFocused = useIsFocused();
 
   // 每次进入圈子页重新拉取分类，确保获取最新数据
