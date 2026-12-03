@@ -136,13 +136,12 @@ export async function getDeviceId(): Promise<string> {
   return resolveDeviceId();
 }
 
-function buildDefaultHeaders({ token, deviceId }: ClientContext) {
+function buildDefaultHeaders({ deviceId }: { deviceId: string }) {
   return {
     "Content-Type": "application/json",
     Accept: "application/json",
     "device-id": deviceId,
     "Device-Id": deviceId,
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
@@ -157,17 +156,24 @@ async function resolveClientContext(): Promise<ClientContext> {
   return { token, deviceId };
 }
 
-function updateAxiosAuthorization(token: string | null): void {
-  if (!axiosInstance) return;
-
-  const defaults = axiosInstance.defaults.headers as unknown as Record<
+/**
+ * token 只存一处：defaults.headers.common。
+ *
+ * axios 合并请求头时，defaults 顶层的同名键优先级高于 common（实测 axios 1.17：
+ * 顶层放 Bearer T_INIT、common 放 Bearer T_NEW，实际发出的是 T_INIT）。
+ * 所以这里必须先把顶层的残留删干净，再写 common ——
+ * 否则会出现「实例里一套 token、store 里另一套 token」的两套身份，
+ * 表现为刷新后仍用旧 token 请求、或登出后仍带着作废 token 发请求。
+ */
+function applyAuthorization(
+  instance: AxiosInstance,
+  token: string | null,
+): void {
+  const defaults = instance.defaults.headers as unknown as Record<
     string,
     unknown
   >;
 
-  // 实例创建时带的 token 会落在 defaults.headers 顶层，后续赋值写的却是 common；
-  // axios 合并请求头时顶层在 common 之后（优先级更高），所以只删 common 清不掉旧 token，
-  // 刷新 token、退出登录后都会继续用上一个人的身份发请求。
   delete defaults.Authorization;
   delete defaults.authorization;
 
@@ -183,6 +189,11 @@ function updateAxiosAuthorization(token: string | null): void {
 
   delete common.Authorization;
   delete common.authorization;
+}
+
+function updateAxiosAuthorization(token: string | null): void {
+  if (!axiosInstance) return;
+  applyAuthorization(axiosInstance, token);
 }
 
 async function redirectToLogin(error: AxiosError): Promise<void> {
@@ -245,7 +256,7 @@ async function refreshAccessToken(): Promise<string> {
     const refreshAxios = createAxios({
       baseURL: API_BASE_PATH,
       timeout: 30000,
-      headers: buildDefaultHeaders({ token: null, deviceId }),
+      headers: buildDefaultHeaders({ deviceId }),
     });
     const refreshApi = new DefaultApi(
       new Configuration({ basePath: API_BASE_PATH }),
@@ -264,7 +275,12 @@ async function refreshAccessToken(): Promise<string> {
     }
 
     await setToken(nextToken);
-    updateAxiosAuthorization(nextToken);
+    // setToken 在会话已失效时会跳过写入（刷新结果晚于登出）。
+    // 这时不能再把作废的 token 灌回 axios，否则 store 是空的、axios 却挂着一份旧 token，
+    // 请求会以一个已被注销的身份继续打出去。
+    if (getAuthState().token === nextToken) {
+      updateAxiosAuthorization(nextToken);
+    }
     return nextToken;
   })()
     .catch((error) => {
@@ -284,8 +300,11 @@ export function createAxiosInstance(context: ClientContext): AxiosInstance {
   const instance = createAxios({
     baseURL: API_BASE_PATH,
     timeout: 30000,
-    headers: buildDefaultHeaders(context),
+    headers: buildDefaultHeaders({ deviceId: context.deviceId }),
   });
+
+  // token 统一走 common（唯一存放位置），创建时没有顶层 Authorization 残留
+  applyAuthorization(instance, context.token);
 
   // 请求拦截器只处理 multipart 头，不再异步注入 token/deviceId
   instance.interceptors.request.use(
@@ -477,7 +496,11 @@ export function resetApiInstances(): void {
 
   if (!deviceId) return;
 
-  axiosInstance = createAxiosInstance({ token: null, deviceId });
+  // 重建时带上 store 里的当前 token：写死 null 会让新实例在会话仍然有效时
+  // 不带 Authorization，而 token 没变化时订阅也不会补写，
+  // 后续请求全部裸奔 → 401 → 刷新 → 再 401，直接把用户踢回登录页。
+  const currentToken = getAuthState().token;
+  axiosInstance = createAxiosInstance({ token: currentToken, deviceId });
   axiosInitializationPromise = null;
 }
 

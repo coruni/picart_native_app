@@ -4,30 +4,30 @@ import {
   isAuthRedirectedError,
 } from "@/api";
 import { reactArticle } from "@/api/compat";
-import { ArticleData } from "@/types/article";
 import ShareModal from "@/components/article/ShareModal";
 import CommentComposerModal from "@/components/comment/CommentComposerModal";
 import ReactionPicker, {
   type ReactionAnchor,
 } from "@/components/feedback/ReactionPicker";
+import HugeIcon from "@/components/ui/HugeIcon";
 import ThemedText from "@/components/ui/ThemedText";
 import {
+  isReactionType,
   REACTION_IMAGES,
   REACTION_LABEL_KEYS,
-  isReactionType,
   type ReactionType,
 } from "@/constants/reactions";
 import { useTheme } from "@/hooks/useTheme";
-import { ensureLoggedInForAction } from "@/lib/authGate";
 import { applyReaction, type ReactionCounts } from "@/lib/articleReaction";
+import { ensureLoggedInForAction } from "@/lib/authGate";
+import { ArticleData } from "@/types/article";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import * as Haptics from "expo-haptics";
-import { Image } from "expo-image";
 import Message02Icon from "@hugeicons/core-free-icons/Message02Icon";
 import Share01Icon from "@hugeicons/core-free-icons/Share01Icon";
 import StarIcon from "@hugeicons/core-free-icons/StarIcon";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
-import HugeIcon from "@/components/ui/HugeIcon";
+import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
@@ -264,7 +264,7 @@ function ArticleBottomBar({
           <Pressable style={styles.actionBtn} onPress={handleShare} hitSlop={6}>
             <HugeIcon icon={Share01Icon} size={22} color={theme.text} />
             <ThemedText size={11} color={theme.secondary} style={styles.count}>
-              0
+              {article?.shares || 0}
             </ThemedText>
           </Pressable>
 

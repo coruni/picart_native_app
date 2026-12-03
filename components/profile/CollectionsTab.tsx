@@ -105,6 +105,8 @@ export function CollectionArticleList({ collection, header, onScroll }: { collec
     return { list: (res.data?.list ?? []).flatMap((item) => item.article?.id ? [item.article] : []), meta: res.data?.meta };
   }, [collection.id]);
   const list = usePages<DtoArticleDto>(fetchPage, 0);
+  const loadArticlePages = list.load;
+  const reloadArticles = useCallback(() => { void loadArticlePages(true); }, [loadArticlePages]);
   return <FlatList
     style={styles.flex}
     data={list.initialLoading ? [] : list.items}
@@ -112,7 +114,7 @@ export function CollectionArticleList({ collection, header, onScroll }: { collec
     ListHeaderComponent={header}
     onScroll={onScroll}
     scrollEventThrottle={16}
-    renderItem={({ item, index }) => <ArticleCard data={toArticleCardData(item)} isLast={index === list.items.length - 1} />}
+    renderItem={({ item, index }) => <ArticleCard data={toArticleCardData(item)} isLast={index === list.items.length - 1} collectionId={collection.id} onCollectionChanged={reloadArticles} />}
     refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={() => void list.load(true, true)} tintColor={theme.primary} colors={[theme.primary]} />}
     contentContainerStyle={{ flexGrow: 1 }}
     onEndReached={() => { if (!list.failed) void list.load(); }}

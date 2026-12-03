@@ -6,6 +6,7 @@ import love from "@/assets/images/reaction/love.png";
 import sad from "@/assets/images/reaction/sad.png";
 import wow from "@/assets/images/reaction/wow.png";
 import ShareModal from "@/components/article/ShareModal";
+import CollectionActionSheet, { CollectionActionMode } from "@/components/collection/CollectionActionSheet";
 import GestureImageViewer from "@/components/media/GestureImageViewer";
 import AsyncImage from "@/components/ui/AsyncImage";
 import { Avatar } from "@/components/ui/Avatar";
@@ -34,6 +35,9 @@ import { Animated, Pressable, StyleSheet, View } from "react-native";
 type ArticleCardProps = {
   data: ArticleData;
   isLast?: boolean;
+  // 合集详情里的卡片：菜单只提供「移出合集」
+  collectionId?: string;
+  onCollectionChanged?: () => void;
 };
 
 type ReactionType =
@@ -65,7 +69,7 @@ const reactionTypes: ReactionType[] = [
   "dislike",
 ];
 
-function ArticleCard({ data, isLast }: ArticleCardProps) {
+function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: ArticleCardProps) {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const router = useRouter();
@@ -74,6 +78,8 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
   const shareRef = useRef<BottomSheetModal>(null);
   // 分享面板按需挂载：它内部带着 ReportProvider 和举报/关注逻辑，信息流里几十张卡片常驻一份没有必要。
   const [showShare, setShowShare] = useState(false);
+  // 合集面板放在卡片层而不是分享面板内部，避免分享面板被卸载时把合集面板一起带走
+  const [collectionMode, setCollectionMode] = useState<CollectionActionMode | null>(null);
   const [commentCount, setCommentCount] = useState(data?.comment_count ?? 0);
   const [authorFollowed, setAuthorFollowed] = useState(
     data?.author?.is_followed ?? false,
@@ -152,6 +158,10 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
     setShowShare(true);
     setTimeout(() => shareRef.current?.present(), 50);
   };
+
+  const openCollectionSheet = useCallback((mode: CollectionActionMode) => {
+    setCollectionMode(mode);
+  }, []);
 
   const renderCover = useCallback(() => {
     return (
@@ -488,8 +498,20 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
           data={shareModalArticle}
           onFollowChange={setAuthorFollowed}
           onClose={() => setShowShare(false)}
+          collectionId={collectionId}
+          onCollectionChanged={onCollectionChanged}
+          onOpenCollection={openCollectionSheet}
         />
       ) : null}
+      {collectionMode && (
+        <CollectionActionSheet
+          visible
+          articleId={data?.id ? String(data.id) : undefined}
+          mode={collectionMode}
+          onClose={() => setCollectionMode(null)}
+          onDone={onCollectionChanged}
+        />
+      )}
     </>
   );
 }
