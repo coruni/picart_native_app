@@ -26,7 +26,7 @@ import {
   getEditorContentWidth,
   isImageAloneInParagraph,
 } from "@/lib/editorHtml";
-import type { InlineArticleMeta } from "@/lib/inlineArticle";
+import { decodeCardUri, inlineArticleUri, INLINE_ARTICLE_HEIGHT, type InlineArticleMeta } from "@/lib/inlineArticle";
 import { getImageUrl } from "@/lib/image";
 import { prepareContentImage, uploadSingleImage } from "@/lib/uploadImage";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
@@ -69,6 +69,7 @@ import {
   ActivityIndicator,
   BackHandler,
   Keyboard,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -110,6 +111,8 @@ interface ArticleRichTextToolbarProps {
   activeState: OnChangeStateEvent | null;
   /** 光标当前所在的链接，用来精确摘链 */
   activeLink: OnLinkDetected | null;
+  activeCard: (OnLinkDetected & { anchorX?: number; anchorY?: number }) | null;
+  onDismissCard: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -133,9 +136,6 @@ const MIN_KEYBOARD_HEIGHT = 180;
 const DIVIDER_TEXT = "──────────────";
 /** 分割线借链接插入时的临时地址；提交前由 toArticleHtml 兜底剥掉 */
 const DIVIDER_LINK = "#";
-/** 内联帖子落进正文时的链接，和分享出去的地址保持一致 */
-const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
-const postLink = (id: string) => `${WEB_URL}/article/${id}`;
 
 /** 只提供 h1–h4：移动端字号阶梯够用，h5/h6 与正文差不开 */
 const HEADING_OPTIONS: HeadingLevel[] = [1, 2, 3, 4];
@@ -558,6 +558,8 @@ export default function ArticleRichTextToolbar({
   selectionRef,
   activeState,
   activeLink,
+  activeCard,
+  onDismissCard,
   canUndo,
   canRedo,
   onUndo,
@@ -567,7 +569,7 @@ export default function ArticleRichTextToolbar({
   onOverlayChange,
   inlinePostsRef,
 }: ArticleRichTextToolbarProps) {
-  const { theme, colors } = useTheme();
+  const { theme, colors, isDark } = useTheme();
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -578,6 +580,8 @@ export default function ArticleRichTextToolbar({
   const [headingMode, setHeadingMode] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const editingCardRef = useRef<OnLinkDetected | null>(null);
+  const tappedCard = activeCard;
   const [emojiGroups, setEmojiGroups] = useState<EmojiGroup[]>(
     () => getCachedEmojiPayload()?.groups ?? [],
   );
@@ -632,8 +636,8 @@ export default function ArticleRichTextToolbar({
 
   // 只要工具栏上有浮层（表情 / sheet / 任意功能面板），就告诉父级「别卸载我」。
   useEffect(() => {
-    onOverlayChange?.(emojiOpen || sheetOpen || panel !== null);
-  }, [emojiOpen, onOverlayChange, panel, sheetOpen]);
+    onOverlayChange?.(emojiOpen || sheetOpen || panel !== null || tappedCard !== null);
+  }, [emojiOpen, onOverlayChange, panel, sheetOpen, tappedCard]);
 
   // 表情面板或工具栏子面板（色板/更多等）展开且未打开底部 sheet 时，接管 Android 返回键：先收起面板，避免直接退出发布页丢失草稿。
   useEffect(() => {
@@ -809,10 +813,10 @@ export default function ArticleRichTextToolbar({
           Math.round(maxWidth),
           Math.round(maxWidth * ratio),
         );
-        // 段里还有正文就不动，否则会把正文一起居中。
+        // 只调整独立插图所在段，避免后续输入继承居中；不改编辑器默认对齐。
         const inserted = await editor.getHTML().catch(() => "");
         if (isImageAloneInParagraph(inserted, url)) {
-          editor.setTextAlignment("center");
+          editor.setTextAlignment("left");
         }
         onContentChanged?.();
         setTimeout(() => editorRef.current?.focus(), 120);
@@ -955,32 +959,58 @@ export default function ArticleRichTextToolbar({
     selectionRef,
   ]);
 
-  // 内联帖子：选中的帖子按顺序插成内部链接，手填的外链接在最后。
+  // 帖子用原子附件保留元数据，手填外链仍保留为链接。
   const handleArticleConfirm = useCallback(
     ({ posts, link }: { posts: InlinePost[]; link: string }) => {
-      let cursor = Math.max(0, savedSelectionRef.current.start);
+      const editing = editingCardRef.current;
+      let cursor = Math.max(0, editing?.start ?? savedSelectionRef.current.start);
+      editingCardRef.current = null;
+      if (editing && posts.length === 0) {
+        runCommand((editor) => editor.setLink(editing.start, editing.end, "", "#"));
+      }
 
       const append = (label: string, url: string) => {
         const at = cursor;
-        runCommand((editor) => editor.setLink(at, at, label, url));
-        cursor += label.length;
+        const text = `${label}\n`;
+        runCommand((editor) => {
+          editor.setLink(at, at, text, url);
+          editor.removeLink(at + label.length, at + text.length);
+        });
+        cursor += text.length;
       };
 
-      posts.forEach((post) => {
-        append(`📄 ${post.title}`, postLink(String(post.id)));
-        // 编辑器存不下 ql-inline-article-list 块，先把元数据记下来，发布时 upgradeInlinePosts 用这些把正文里的链接升级成卡片块。
-        if (inlinePostsRef) {
-          const author = post.author;
-          inlinePostsRef.current[String(post.id)] = {
-            id: String(post.id),
-            title: post.title ?? "",
-            authorName: author?.nickname || author?.username || "",
-            authorAvatar: getImageUrl(author?.avatar, "large") || "",
-            cover: getImageUrl(post.cover, "small") || "",
-            views: post.views || 0,
-          };
-        }
+      const cardPosts = posts.map((post) => {
+        const author = post.author;
+        const meta: InlineArticleMeta = {
+          id: String(post.id),
+          title: post.title ?? "",
+          authorName: author?.nickname || author?.username || "",
+          authorAvatar: getImageUrl(author?.avatar, "large") || "",
+          cover: getImageUrl(post.cover, "small") || "",
+          views: post.views || 0,
+        };
+        if (inlinePostsRef) inlinePostsRef.current[meta.id] = meta;
+        return meta;
       });
+      if (cardPosts.length) {
+        if (!editing) append("", "#");
+        const at = cursor;
+        runCommand((editor) => {
+          editor.setSelection(at, editing?.end ?? at);
+          editor.setImage(
+            inlineArticleUri(cardPosts, isDark),
+            Math.max(120, getEditorContentWidth(width) - ARTICLE_IMAGE_EDGE_GAP),
+            INLINE_ARTICLE_HEIGHT * cardPosts.length,
+          );
+        });
+        cursor += 1;
+        if (!editing) append("", "#");
+        runCommand((editor) => {
+          editor.setSelection(at, at);
+          editor.setTextAlignment("center");
+          editor.setSelection(cursor, cursor);
+        });
+      }
 
       const value = link.trim();
       if (value) {
@@ -1000,16 +1030,17 @@ export default function ArticleRichTextToolbar({
     },
     // inlinePostsRef 是 ref，不需要作为依赖；它的 current 在插入时写入
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [editorRef, runCommand],
+    [editorRef, runCommand, isDark, width],
   );
 
   /** sheet 关闭后把焦点交还正文，键盘和工具栏一起回来 */
   const handleSheetDismiss = useCallback(() => {
+    editingCardRef.current = null;
     setSheetOpen(false);
     editorRef.current?.focus();
   }, [editorRef]);
 
-  // 链接 / 视频 / 内联帖子：原生编辑器只支持超链接，三者统一以链接形式插入，视频和帖子带上对应前缀，阅读端仍可点击跳转。
+  // 视频仍以链接插入，阅读端负责跳转。
   const insertAsLink = useCallback(
     (raw: string, prefix = "", customLabel = "") => {
       const value = raw.trim();
@@ -1538,6 +1569,37 @@ export default function ArticleRichTextToolbar({
         onDismiss={handleSheetDismiss}
       />
 
+      <Modal transparent statusBarTranslucent visible={tappedCard !== null} animationType="none" onRequestClose={onDismissCard}>
+        <Pressable style={{ flex: 1 }} onPress={onDismissCard}>
+          <View style={{ position: "absolute", left: Math.max(12, Math.min(width - 180, (tappedCard?.anchorX ?? width / 2) - 84)), top: Math.max(48, Math.min(height - 110, (tappedCard?.anchorY ?? height / 2) - 60)), flexDirection: "row", backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 8, elevation: 8 }}>
+            <Pressable accessibilityRole="button" style={{ paddingHorizontal: 20, paddingVertical: 12 }} onPress={() => {
+              if (!tappedCard) return;
+              const posts = decodeCardUri(tappedCard.url);
+              if (!posts) return;
+              editingCardRef.current = tappedCard;
+              onDismissCard();
+              setSheetOpen(true);
+              void KeyboardController.dismiss();
+              inlinePostSheetRef.current?.present(posts.map((post) => ({
+                id: post.id, title: post.title, cover: { small: post.cover }, views: post.views,
+                author: { nickname: post.authorName, avatar: { large: post.authorAvatar } },
+              })));
+            }}>
+              <ThemedText>{t("publish.editor.editCard")}</ThemedText>
+            </Pressable>
+            <Pressable accessibilityRole="button" style={{ paddingHorizontal: 20, paddingVertical: 12 }} onPress={() => {
+              if (!tappedCard) return;
+              runCommand((editor) => {
+                editor.setLink(tappedCard.start, tappedCard.end, "", "#");
+                editor.setSelection(tappedCard.start, tappedCard.start);
+              });
+              onDismissCard();
+            }}>
+              <ThemedText>{t("publish.editor.deleteCard")}</ThemedText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
       <InlinePostSheet
         ref={inlinePostSheetRef}
         onConfirm={handleArticleConfirm}

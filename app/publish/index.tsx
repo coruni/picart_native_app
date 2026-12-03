@@ -1,4 +1,5 @@
 import { api, isAuthRedirectedError } from "@/api";
+import { ArticleCache } from "@/hooks/useArticleCache";
 import { isHandledApiError } from "@/lib/apiMessage";
 import type { CreateArticleDtoTypeEnum } from "@/api/generated";
 import ArticleRichTextInput from "@/components/publish/ArticleRichTextInput";
@@ -157,7 +158,8 @@ function htmlToPlainText(html: string): string {
 }
 
 export default function PublishScreen() {
-  const { theme, colors } = useTheme();
+  const { theme, colors, isDark } = useTheme();
+  const [initialEditorDark] = useState(isDark);
   const { t } = useTranslation();
   const { isLoggedIn, hasHydrated } = useAuth();
   const { confirm } = useConfirm();
@@ -607,6 +609,7 @@ export default function PublishScreen() {
           const prepared = await prepareArticleHtml(
             html,
             getEditorContentWidth(Dimensions.get("window").width),
+            initialEditorDark,
           );
           if (cancelled) return;
           setEditorInitialHtml(prepared);
@@ -627,7 +630,7 @@ export default function PublishScreen() {
     return () => {
       cancelled = true;
     };
-  }, [editId, resetRichTextHistory, t]);
+  }, [editId, initialEditorDark, resetRichTextHistory, t]);
 
   const removeTopic = useCallback((target: PublishTopic) => {
     setTopics((prev) => prev.filter((topic) => !isSameTopic(topic, target)));
@@ -742,13 +745,20 @@ export default function PublishScreen() {
 
       if (editId) {
         await api.articleControllerUpdate({ id: editId, dtoUpdateArticleRequest: payload });
+        publishedRef.current = true;
+        router.back();
       } else {
-        await api.articleControllerCreate({ dtoCreateArticleRequest: payload });
+        const { data: response } = await api.articleControllerCreate({ dtoCreateArticleRequest: payload });
+        const created = response.data;
+        publishedRef.current = true;
+        if (created?.id) {
+          ArticleCache.set(String(created.id), { ...created, images: created.images ?? [] });
+          router.replace({ pathname: "/article/[id]", params: { id: String(created.id) } });
+        } else {
+          // 保存已经成功，响应缺少 ID 时不留在发布页让用户重复提交。
+          router.back();
+        }
       }
-
-      // 已经保存成功，不再提示放弃编辑。
-      publishedRef.current = true;
-      router.back();
     } catch (error) {
       if (isAuthRedirectedError(error)) return;
       console.error("Failed to publish article:", error);
@@ -1157,8 +1167,7 @@ export default function PublishScreen() {
             </ScrollView>
 
             {type === "mixed" &&
-            editorEngaged &&
-            (keyboardShown || toolbarOverlayOpen) ? (
+            ((editorEngaged && keyboardShown) || toolbarOverlayOpen || richText.activeCard !== null) ? (
               // 工具栏要贴边铺满，抵消掉 editorArea 的左右内边距
               <View style={styles.toolbarBleed}>
                 <ArticleRichTextToolbar
@@ -1166,6 +1175,8 @@ export default function PublishScreen() {
                   selectionRef={richTextSelectionRef}
                   activeState={richText.activeState}
                   activeLink={richText.activeLink}
+                  activeCard={richText.activeCard}
+                  onDismissCard={richText.dismissCard}
                   canUndo={richText.historyState.canUndo}
                   canRedo={richText.historyState.canRedo}
                   onUndo={richText.undo}

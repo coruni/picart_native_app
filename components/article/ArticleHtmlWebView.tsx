@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { ArticleData } from "@/types/article";
 import GestureImageViewer from "@/components/media/GestureImageViewer";
 import {
@@ -122,6 +123,12 @@ const DOC_SCRIPT = `(function () {
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+      var card = t.closest(".inline-article-card[data-article-id]");
+      if (card) {
+        e.preventDefault();
+        post({ type: "article", id: card.getAttribute("data-article-id") });
+        return;
+      }
       var img = t.closest("img[data-image-index]");
       if (img) {
         var idx = parseInt(img.getAttribute("data-image-index"), 10);
@@ -366,14 +373,23 @@ function buildStyleBlock(opts: DocStyleOptions): string {
   .ql-inline-article-list {
     display: flex;
     flex-direction: column;
-    justify-self: center;
+    width: 100%;
+    max-width: 450px;
+    min-width: 0;
+    box-sizing: border-box;
+    align-self: center;
     border-radius: 8px;
-    margin: 8px 0;
+    overflow: hidden;
+    text-align: left;
+    margin: 8px auto;
   }
-  .ql-inline-article-list > .inline-article-card:first-child {
+  .ql-inline-article-list > .inline-article-card:only-child {
+    border-radius: 8px;
+  }
+  .ql-inline-article-list > .inline-article-card:first-child:not(:last-child) {
     border-radius: 8px 8px 0 0;
   }
-  .ql-inline-article-list > .inline-article-card:last-child {
+  .ql-inline-article-list > .inline-article-card:last-child:not(:first-child) {
     border-radius: 0 0 8px 8px;
   }
   .inline-article-card + .inline-article-card .inline-article-wrapper {
@@ -383,6 +399,8 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     border-radius: 0;
   }
   a.inline-article-card, .inline-article-card {
+    box-sizing: border-box;
+    text-align: left;
     text-decoration: none;
     min-width: 0;
     width: 100%;
@@ -419,6 +437,7 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     display: block;
     border: none;
     border-radius: 0;
+    margin: 0;
   }
   .inline-article-cover-placeholder {
     display: flex;
@@ -467,6 +486,9 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
   }
   .inline-article-author-avatar-fallback {
     width: 100%;
@@ -523,7 +545,6 @@ function ArticleHtmlWebViewBase({
 }: Props) {
   const { theme } = useTheme();
   const [height, setHeight] = useState<number>(1);
-  const openRef = useRef<((index?: number) => void) | null>(null);
   // 不放进 ref：主题/可选中切换有新文档时要重新放行一次 onReady，正文替换时不重置
   const [readyToken, setReadyToken] = useState(0);
   const readyTokenRef = useRef(0);
@@ -578,6 +599,7 @@ function ArticleHtmlWebViewBase({
   const webViewRef = useRef<WebViewHandle | null>(null);
   const styleSignature = JSON.stringify(docStyleOptions);
   const initialDocumentRef = useRef({ body: "", html: "" });
+  const [documentHtml, setDocumentHtml] = useState("");
   const previousStyleSignatureRef = useRef(styleSignature);
   const wasInitializedRef = useRef(false);
 
@@ -587,6 +609,7 @@ function ArticleHtmlWebViewBase({
       if (!annotatedHtml) return;
       doc.body = annotatedHtml;
       doc.html = buildHtmlDocument({ body: annotatedHtml, ...docStyleOptions });
+      setDocumentHtml(doc.html);
       previousStyleSignatureRef.current = styleSignature;
       wasInitializedRef.current = true;
       readyTokenRef.current += 1;
@@ -598,6 +621,7 @@ function ArticleHtmlWebViewBase({
       // 主题 / 可选中状态变化：同正文换新文档，放行一次 onReady
       previousStyleSignatureRef.current = styleSignature;
       doc.html = buildHtmlDocument({ body: doc.body, ...docStyleOptions });
+      setDocumentHtml(doc.html);
       readyTokenRef.current += 1;
       setReadyToken(readyTokenRef.current);
       return;
@@ -607,6 +631,7 @@ function ArticleHtmlWebViewBase({
     doc.body = annotatedHtml;
     if (!wasInitializedRef.current) {
       doc.html = buildHtmlDocument({ body: annotatedHtml, ...docStyleOptions });
+      setDocumentHtml(doc.html);
       return;
     }
     // 正文（原文 ↔ 译文）只需替换 body 内容，已加载过的图片保持原样
@@ -618,11 +643,10 @@ function ArticleHtmlWebViewBase({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [annotatedHtml, styleSignature]);
 
-  const documentHtml = initialDocumentRef.current.html;
 
   const handleMessage = useCallback(
-    (event: WebViewMessageEvent) => {
-      let msg: { type?: string; index?: number; url?: string; height?: number };
+    (event: WebViewMessageEvent, open?: (index?: number) => void) => {
+      let msg: { type?: string; id?: string; index?: number; url?: string; height?: number };
       try {
         msg = JSON.parse(event.nativeEvent.data);
       } catch {
@@ -639,15 +663,21 @@ function ArticleHtmlWebViewBase({
         }
         return;
       }
+      if (msg.type === "article" && typeof msg.id === "string" && /^[a-zA-Z0-9_-]+$/.test(msg.id)) {
+        if (msg.id !== String(article?.id)) {
+          router.push({ pathname: "/article/[id]", params: { id: msg.id } });
+        }
+        return;
+      }
       if (msg.type === "image" && typeof msg.index === "number") {
-        openRef.current?.(msg.index);
+        open?.(msg.index);
         return;
       }
       if (msg.type === "link" && typeof msg.url === "string") {
         void Linking.openURL(msg.url).catch(() => {});
       }
     },
-    [onReady, readyToken],
+    [onReady, readyToken, article?.id],
   );
 
   const handleShouldStartLoadWithRequest = useCallback(
@@ -691,7 +721,6 @@ function ArticleHtmlWebViewBase({
 
   const renderBody = useCallback(
     (open?: (index?: number) => void) => {
-      openRef.current = open ?? null;
       if (!preparedHtml) {
         return <View style={[{ width: contentWidth, height: 0 }, style]} />;
       }
@@ -707,7 +736,7 @@ function ArticleHtmlWebViewBase({
             scrollEnabled={false}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
-            onMessage={handleMessage}
+            onMessage={(event) => handleMessage(event, open)}
             onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
             onError={handleError}
             onRenderProcessGone={handleRenderProcessGone}
@@ -748,7 +777,7 @@ function ArticleHtmlWebViewBase({
     );
   }
 
-  return renderBody();
+  return renderBody(undefined);
 }
 
 const styles = StyleSheet.create({

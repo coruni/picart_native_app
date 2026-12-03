@@ -1,6 +1,7 @@
 // 把 web 编辑器（Quill）产出的 HTML 收敛成原生编辑器能正确渲染的形态。
 import { EDITOR_BASE_FONT_SIZE } from "@/constants/editorTextStyles";
 import { normalizeImageUrl } from "@/lib/image";
+import { prepareInlineArticleAttachments, restoreInlineArticleAttachments } from "@/lib/inlineArticle";
 import { Image } from "react-native";
 
 /** 量不到真实尺寸时的占位比例，至少让图片占一块可见的版面 */
@@ -115,6 +116,7 @@ function stripTags(html: string) {
 function centerImageParagraphs(html: string) {
   return html.replace(PARAGRAPH_RE, (match, attrs: string, inner: string) => {
     if (!/<img\b/i.test(inner)) return match;
+    if (inner.includes("picart-article://card/")) return match;
     // 段里还有正文就不动，否则正文会跟着居中
     if (stripTags(inner)) return match;
     // 用户手选过的对齐保留，不覆盖
@@ -163,6 +165,7 @@ interface PendingImage {
 export async function prepareArticleHtml(
   html: string,
   contentWidth: number,
+  dark = false,
 ): Promise<string> {
   if (!html) return "";
 
@@ -170,7 +173,7 @@ export async function prepareArticleHtml(
     Math.round(contentWidth) - ARTICLE_IMAGE_EDGE_GAP,
     1,
   );
-  let output = html;
+  let output = prepareInlineArticleAttachments(html, contentWidth, dark);
 
   // 原生只认行内 font-size，Quill 存的是 ql-size-* 类
   output = output.replace(
@@ -279,7 +282,12 @@ export async function prepareArticleHtml(
 // 提交前把原生序列化出的裸 `<img>` 收敛成 web 端认识的结构。
 export function toArticleHtml(html: string): string {
   if (!html) return "";
-  return stripDividerAnchors(html).replace(
+  const cards: string[] = [];
+  const protectedHtml = html.replace(
+    /<img\b[^>]*\bsrc=["']picart-article:\/\/card\/[^"']+["'][^>]*\/?\s*>/gi,
+    (tag) => `@@INLINE_ARTICLE_${cards.push(tag) - 1}@@`,
+  );
+  const converted = stripDividerAnchors(protectedHtml).replace(
     /<p\b([^>]*)>\s*<img\b([^>]*?)\/?>\s*<\/p>|<img\b([^>]*?)\/?>/gi,
     (
       _match,
@@ -313,6 +321,10 @@ export function toArticleHtml(html: string): string {
         : buildWebBlockImage(tag);
     },
   );
+  const restored = restoreInlineArticleAttachments(
+    converted.replace(/@@INLINE_ARTICLE_(\d+)@@/g, (_token, index: string) => cards[Number(index)]),
+  );
+  return restored.replace(/<p\b[^>]*>\s*(<div class="ql-inline-article-list"[\s\S]*?<\/div>)\s*<\/p>/gi, "$1");
 }
 
 /** 表情图上限定：超过这个尺寸就当正文照片处理 */

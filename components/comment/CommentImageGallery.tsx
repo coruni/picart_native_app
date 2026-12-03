@@ -148,7 +148,7 @@ function CommentImageGallery({
               >
                 <AsyncImage
                   source={imageUrl}
-                  contentFit="contain"
+                  contentFit="cover"
                   style={styles.multiImage}
                 />
               </Pressable>

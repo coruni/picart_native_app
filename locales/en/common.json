@@ -682,6 +682,8 @@
     "videoHint": "You can pick a cover frame in the editor",
     "removeVideo": "Remove video",
     "editor": {
+      "editCard": "Edit",
+      "deleteCard": "Delete",
       "undo": "Undo",
       "redo": "Redo",
       "bold": "Bold",

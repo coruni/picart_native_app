@@ -35,8 +35,8 @@ const SLOT_WIDTH = DOT_SIZE + DOT_MARGIN * 2;
 const VISIBLE_COUNT = 5;
 const PADDING_H = 2;
 const LOCK_SLOT = 3;
-// 下限压得很低是故意的：只要比图片本身比例高，contain 就会在上下留白，所以宁可让横幅图矮一点，也不要撑高留白
-const MIN_IMAGE_HEIGHT = 100;
+// 给矮图保留最小展示区域，图片仍按 contain 完整显示
+const MIN_IMAGE_HEIGHT = 180;
 const MAX_IMAGE_HEIGHT = 480;
 /** 量不到尺寸时先按 4:3 占位，量到再换 */
 const FALLBACK_IMAGE_RATIO = 3 / 4;

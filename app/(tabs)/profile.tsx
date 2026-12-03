@@ -65,6 +65,7 @@ const HERO_HEIGHT = 208;
 const TAB_BAR_HEIGHT = 40;
 const CONTENT_TOP_RADIUS = 20;
 const HERO_CANVAS_HEIGHT = HERO_HEIGHT + CONTENT_TOP_RADIUS;
+const HERO_FALLBACK_COLOR = "#343844";
 const COLLAPSED_HERO_EXTRA = 8;
 /** 刷新动画最短展示时长：接口过快返回时补足，避免菊花一闪而过 */
 const MIN_REFRESH_VISIBLE_MS = 350;
@@ -222,7 +223,7 @@ export default function ProfileScreen() {
   const [refreshSignal, setRefreshSignal] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(layout.height);
   const [heroAccentColor, setHeroAccentColor] = useState<string>(
-    theme.secondaryBackground,
+    HERO_FALLBACK_COLOR,
   );
 
 
@@ -318,18 +319,18 @@ export default function ProfileScreen() {
     let cancelled = false;
 
     if (!background) {
-      setHeroAccentColor(theme.secondaryBackground);
+      setHeroAccentColor(HERO_FALLBACK_COLOR);
       return () => {
         cancelled = true;
       };
     }
 
-    setHeroAccentColor(theme.secondaryBackground);
+    setHeroAccentColor(HERO_FALLBACK_COLOR);
 
     ImageColors.getColors(background, {
       cache: true,
       key: background,
-      fallback: theme.secondaryBackground,
+      fallback: HERO_FALLBACK_COLOR,
     })
       .then((result: ImageColorsResult) => {
         if (cancelled) return;
@@ -340,25 +341,25 @@ export default function ProfileScreen() {
               result.primary ??
               result.secondary ??
               result.detail ??
-              theme.secondaryBackground)
+              HERO_FALLBACK_COLOR)
             : (result.dominant ??
               result.vibrant ??
               result.muted ??
               result.darkMuted ??
-              theme.secondaryBackground);
+              HERO_FALLBACK_COLOR);
 
-        setHeroAccentColor(nextColor || theme.secondaryBackground);
+        setHeroAccentColor(nextColor || HERO_FALLBACK_COLOR);
       })
       .catch(() => {
         if (!cancelled) {
-          setHeroAccentColor(theme.secondaryBackground);
+          setHeroAccentColor(HERO_FALLBACK_COLOR);
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [background, theme.secondaryBackground]);
+  }, [background]);
 
   const tabRoutes = useMemo<ProfileTabRoute[]>(
     () => [
@@ -900,8 +901,10 @@ export default function ProfileScreen() {
               >
                 <Animated.Image
                   source={typeof cover === "string" ? { uri: cover } : cover}
+                  defaultSource={backgroundPlaceholder}
+                  fadeDuration={0}
                   style={StyleSheet.absoluteFill}
-                  resizeMode="contain"
+                  resizeMode="cover"
                 />
               </Pressable>
             )}
@@ -913,7 +916,7 @@ export default function ProfileScreen() {
                 <Image
                   source={cover}
                   style={styles.heroBlurCoverImage}
-                  contentFit="contain"
+                  contentFit="cover"
                   transition={0}
                   blurRadius={24}
                   cachePolicy="memory-disk"

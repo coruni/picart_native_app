@@ -81,6 +81,8 @@ const HERO_HEIGHT = 208;
 const TAB_BAR_HEIGHT = 40;
 const CONTENT_TOP_RADIUS = 20;
 const HERO_CANVAS_HEIGHT = HERO_HEIGHT + CONTENT_TOP_RADIUS;
+const HERO_FALLBACK_COLOR = "#343844";
+const MIN_REFRESH_VISIBLE_MS = 350;
 const COLLAPSED_HERO_EXTRA = 8;
 
 function formatCount(value?: number | null): string {
@@ -320,13 +322,14 @@ export default function UserScreen() {
     [initialProfile, userId],
   );
   const [tabIndex, setTabIndex] = useState(0);
+  const refreshingRef = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshSignal, setRefreshSignal] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(layout.height);
   const [followLoading, setFollowLoading] = useState(false);
   const actionSheetRef = useRef<UserActionSheetRef>(null);
   const [heroAccentColor, setHeroAccentColor] = useState<string>(
-    theme.secondaryBackground,
+    HERO_FALLBACK_COLOR,
   );
 
 
@@ -373,18 +376,18 @@ export default function UserScreen() {
     let cancelled = false;
 
     if (!background) {
-      setHeroAccentColor(theme.secondaryBackground);
+      setHeroAccentColor(HERO_FALLBACK_COLOR);
       return () => {
         cancelled = true;
       };
     }
 
-    setHeroAccentColor(theme.secondaryBackground);
+    setHeroAccentColor(HERO_FALLBACK_COLOR);
 
     ImageColors.getColors(background, {
       cache: true,
       key: background,
-      fallback: theme.secondaryBackground,
+      fallback: HERO_FALLBACK_COLOR,
     })
       .then((result: ImageColorsResult) => {
         if (cancelled) return;
@@ -395,25 +398,25 @@ export default function UserScreen() {
               result.primary ??
               result.secondary ??
               result.detail ??
-              theme.secondaryBackground)
+              HERO_FALLBACK_COLOR)
             : (result.dominant ??
               result.vibrant ??
               result.muted ??
               result.darkMuted ??
-              theme.secondaryBackground);
+              HERO_FALLBACK_COLOR);
 
-        setHeroAccentColor(nextColor || theme.secondaryBackground);
+        setHeroAccentColor(nextColor || HERO_FALLBACK_COLOR);
       })
       .catch(() => {
         if (!cancelled) {
-          setHeroAccentColor(theme.secondaryBackground);
+          setHeroAccentColor(HERO_FALLBACK_COLOR);
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [background, theme.secondaryBackground]);
+  }, [background]);
 
   const isViewingSelf =
     !!userId && !!currentUserId && Number(userId) === Number(currentUserId);
@@ -584,14 +587,26 @@ export default function UserScreen() {
   );
 
   const handleRefresh = useCallback(async () => {
+    if (refreshingRef.current) return;
+
+    refreshingRef.current = true;
     setRefreshing(true);
     setRefreshSignal((value) => value + 1);
+
+    const startedAt = Date.now();
     try {
       await refreshUser();
     } finally {
+      // 补足最短展示时长，让刷新出现和收起的节奏与 profile 一致
+      const remaining = MIN_REFRESH_VISIBLE_MS - (Date.now() - startedAt);
+      if (remaining > 0) {
+        await new Promise((resolve) => setTimeout(resolve, remaining));
+      }
+
+      refreshingRef.current = false;
       setRefreshing(false);
 
-      // 刷新结束：把下拉位移收回去
+      // 刷新结束后原生容器不再上报位移，这里把封面收回去
       isPullingRef.current = false;
       lastPullDistanceRef.current = 0;
 
@@ -1008,8 +1023,10 @@ export default function UserScreen() {
             {!!cover && (
               <Animated.Image
                 source={typeof cover === "string" ? { uri: cover } : cover}
+                defaultSource={backgroundPlaceholder}
+                fadeDuration={0}
                 style={styles.heroCoverImage}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             )}
             {!!cover ? (
@@ -1020,7 +1037,7 @@ export default function UserScreen() {
                 <Image
                   source={cover}
                   style={styles.heroBlurCoverImage}
-                  contentFit="contain"
+                  contentFit="cover"
                   transition={0}
                   blurRadius={24}
                   cachePolicy="memory-disk"

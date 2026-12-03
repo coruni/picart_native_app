@@ -125,7 +125,7 @@ function ReactionButton({
     backgroundColor: interpolateColor(
       progress.value,
       [0, 1],
-      [theme.secondaryBackground, theme.primary + "40"],
+      [theme.border, theme.primary + "40"],
     ),
   }));
 

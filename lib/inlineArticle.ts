@@ -10,6 +10,78 @@ export interface InlineArticleMeta {
   views: number;
 }
 
+const CARD_URI_PREFIX = "picart-article://card/";
+export const INLINE_ARTICLE_HEIGHT = 84;
+
+export function inlineArticleUri(post: InlineArticleMeta | InlineArticleMeta[], dark = false): string {
+  return CARD_URI_PREFIX + encodeURIComponent(JSON.stringify({ posts: Array.isArray(post) ? post : [post], dark })).replace(/'/g, "%27");
+}
+
+export function decodeCardUri(uri: string): InlineArticleMeta[] | null {
+  if (!uri.startsWith(CARD_URI_PREFIX)) return null;
+  try {
+    const value = JSON.parse(decodeURIComponent(uri.slice(CARD_URI_PREFIX.length)));
+    const posts = Array.isArray(value?.posts) ? value.posts : [value];
+    if (!posts.length || posts.some((post: InlineArticleMeta) => !post || typeof post.id !== "string" || typeof post.title !== "string")) return null;
+    return posts.map((post: InlineArticleMeta) => ({
+      id: post.id,
+      title: post.title,
+      authorName: typeof post.authorName === "string" ? post.authorName : "",
+      authorAvatar: typeof post.authorAvatar === "string" ? post.authorAvatar : "",
+      cover: typeof post.cover === "string" ? post.cover : "",
+      views: typeof post.views === "number" && Number.isFinite(post.views) ? Math.max(0, post.views) : 0,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+export function restoreInlineArticleAttachments(html: string): string {
+  return html.replace(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*\/?\s*>/gi, (tag, uri: string) => {
+    const post = decodeCardUri(uri);
+    return post ? buildInlineArticleListHtml(post) : tag;
+  });
+}
+
+// 按 div 深度取完整块，卡片内部还有多层 div，不能用非贪婪正则截取。
+export function prepareInlineArticleAttachments(html: string, width: number, dark = false): string {
+  const opening = /<div\b[^>]*class=["'][^"']*\bql-inline-article-list\b[^"']*["'][^>]*>/gi;
+  return replaceBlocks(html);
+
+  function replaceBlocks(source: string): string {
+    let result = "";
+    let cursor = 0;
+    let match: RegExpExecArray | null;
+    while ((match = opening.exec(source))) {
+      const tags = /<\/?div\b[^>]*>/gi;
+      tags.lastIndex = opening.lastIndex;
+      let depth = 1;
+      let end = opening.lastIndex;
+      let tag: RegExpExecArray | null;
+      while ((tag = tags.exec(source))) {
+        depth += /^<\//.test(tag[0]) ? -1 : 1;
+        if (depth === 0) { end = tags.lastIndex; break; }
+      }
+      if (depth !== 0) break;
+      const attr = /data-articles\s*=\s*(?:'([^']*)'|"([^"]*)")/i.exec(match[0]);
+      let replacement = source.slice(match.index, end);
+      try {
+        const json = (attr?.[1] ?? attr?.[2] ?? "[]")
+          .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+          .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+        const posts: InlineArticleMeta[] = JSON.parse(json);
+        if (Array.isArray(posts) && posts.length) {
+          replacement = `<p style="text-align:center"><img src="${inlineArticleUri(posts, dark)}" width="${Math.max(120, Math.round(width - 32))}" height="${INLINE_ARTICLE_HEIGHT * posts.length}" /></p>`;
+        }
+      } catch { /* 无法识别的旧块保留，不静默删除正文。 */ }
+      result += source.slice(cursor, match.index) + replacement;
+      cursor = end;
+      opening.lastIndex = end;
+    }
+    return result + source.slice(cursor);
+  }
+}
+
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
 
 export const postLink = (id: string) => `${WEB_URL}/article/${id}`;
@@ -122,12 +194,19 @@ export function upgradeInlinePosts(
   map: Record<string, InlineArticleMeta>,
 ): string {
   if (!html || Object.keys(map).length === 0) return html;
-  return html.replace(
-    INLINE_POST_LINK,
-    (_match, _pre: string, _href: string, id: string) => {
-      const meta = map[id];
-      if (!meta) return _match;
-      return buildInlineArticleListHtml([meta]);
-    },
+  const linkRun = new RegExp(`(?:${INLINE_POST_LINK.source})(?:\\s*(?:${INLINE_POST_LINK.source}))*`, "gi");
+  const upgraded = html.replace(linkRun, (run) => {
+    const posts = Array.from(run.matchAll(new RegExp(INLINE_POST_LINK.source, "gi")));
+    if (posts.some((match) => !map[match[3]])) {
+      return run.replace(INLINE_POST_LINK, (link, _pre: string, _href: string, id: string) =>
+        map[id] ? buildInlineArticleListHtml([map[id]]) : link,
+      );
+    }
+    return buildInlineArticleListHtml(posts.map((match) => map[match[3]]));
+  });
+  // 卡片是块元素，不能留在只包着卡片的段落里，否则 WebView 会自动拆出空段。
+  return upgraded.replace(
+    /<p(?:\s[^>]*)?>\s*(<div class="ql-inline-article-list"[\s\S]*?<\/div>)\s*<\/p>/gi,
+    "$1",
   );
 }

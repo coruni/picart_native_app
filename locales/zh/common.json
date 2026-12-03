@@ -682,6 +682,8 @@
     "videoHint": "选好后可以进编辑器挑一帧做封面",
     "removeVideo": "移除视频",
     "editor": {
+      "editCard": "编辑",
+      "deleteCard": "删除",
       "undo": "撤销",
       "redo": "重做",
       "bold": "加粗",

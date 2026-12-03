@@ -45,7 +45,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export type InlinePost = NonNullable<NonNullable<ArticleControllerFindAll200Response["data"]>["list"]>[number];
 
 export type InlinePostSheetRef = {
-  present: () => void;
+  present: (initialPosts?: InlinePost[]) => void;
   dismiss: () => void;
 };
 
@@ -84,6 +84,7 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
     const sheetRef = useRef<BottomSheetModal>(null);
 
     const [link, setLink] = useState("");
+    const [editing, setEditing] = useState(false);
     const [posts, setPosts] = useState<InlinePost[]>([]);
     const [selected, setSelected] = useState<InlinePost[]>([]);
     const [loading, setLoading] = useState(false);
@@ -124,7 +125,10 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
     useImperativeHandle(
       ref,
       () => ({
-        present: () => {
+        present: (initialPosts = []) => {
+          setSelected(initialPosts);
+          setEditing(initialPosts.length > 0);
+          setLink("");
           sheetRef.current?.present();
           if (!loaded && !loading) void loadPosts();
         },
@@ -392,7 +396,7 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
               fontWeight="600"
               color={canConfirm ? "#FFFFFF" : theme.mutedForeground}
             >
-              {t("publish.editor.insert")}
+              {t(editing ? "common.confirm" : "publish.editor.insert")}
             </ThemedText>
           </Pressable>
         </BottomSheetView>

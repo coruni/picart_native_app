@@ -187,6 +187,8 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
     const url = `${WEB_URL}/article/${data.id}`;
     Clipboard.setString(url);
     dismiss();
+    // 复制链接本身已完成，计数失败不影响剪贴板。
+    void shareArticle(String(data.id), "link").catch(() => {});
   }, [data, dismiss]);
 
   const handleFollow = useCallback(async () => {
@@ -219,9 +221,9 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
     try {
       const result = await Share.share({ message: url, url });
       // 用户取消的不算一次分享
-      if (result.action !== Share.dismissedAction) {
-        // 计数失败不影响分享本身，也不打扰用户
-        void shareArticle(String(data.id), "link").catch(() => {});
+      if (result.action === Share.sharedAction) {
+        // 系统面板无法可靠识别目标平台，不把它冒记为复制链接。
+        void shareArticle(String(data.id), "other").catch(() => {});
       }
     } catch {
       // user cancelled
