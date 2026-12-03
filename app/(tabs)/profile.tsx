@@ -6,6 +6,7 @@ import ImageCropperSheet, {
 } from "@/components/media/ImageCropperSheet";
 import CommentsTab from "@/components/profile/CommentsTab";
 import FavoritesTab from "@/components/profile/FavoritesTab";
+import CollectionsTab from "@/components/profile/CollectionsTab";
 import HistoryTab from "@/components/profile/HistoryTab";
 import { NativePullToRefreshHeader } from "@/components/profile/NativePullToRefreshHeader";
 import PostsTab from "@/components/profile/PostsTab";
@@ -83,7 +84,7 @@ function getImageRecyclingKey(value: unknown, fallback: string): string {
 }
 
 type ProfileTabRoute = {
-  key: "posts" | "comments" | "favorites" | "topics" | "history";
+  key: "posts" | "comments" | "favorites" | "topics" | "collections" | "history";
   title: string;
 };
 
@@ -210,6 +211,7 @@ export default function ProfileScreen() {
     comments: 0,
     favorites: 0,
     topics: 0,
+    collections: 0,
     history: 0,
   });
   const activeTabKeyRef = useRef<ProfileTabRoute["key"]>("posts");
@@ -367,6 +369,7 @@ export default function ProfileScreen() {
       { key: "comments", title: t("profilePage.tabs.comments") },
       { key: "favorites", title: t("profilePage.tabs.favorites") },
       { key: "topics", title: t("profilePage.tabs.topics") },
+      { key: "collections", title: t("profilePage.tabs.collections") },
       { key: "history", title: t("profilePage.tabs.history") },
     ],
     [t],
@@ -574,6 +577,13 @@ export default function ProfileScreen() {
         case "topics":
           return (
             <TopicsTab
+              refreshSignal={refreshSignal}
+              onContentScroll={(event) => handleTabScroll(route.key, event)}
+            />
+          );
+        case "collections":
+          return (
+            <CollectionsTab
               refreshSignal={refreshSignal}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />

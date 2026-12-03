@@ -220,6 +220,32 @@
     "bioMaxLength": "签名最多 {{max}} 个字符",
     "selectGender": "选择性别"
   },
+  "collectionPage": {
+    "edit": "修改合集",
+    "save": "保存",
+    "saveFailed": "保存失败，请稍后重试",
+    "ownerOnly": "仅合集创建者可以修改",
+    "avatar": "合集头像",
+    "cover": "合集封面",
+    "selectImage": "选择图片",
+    "add": "添加合集",
+    "name": "合集名称",
+    "namePlaceholder": "输入合集名称",
+    "nameRequired": "请输入合集名称",
+    "description": "简介",
+    "descriptionPlaceholder": "填写合集简介（可选）",
+    "public": "公开合集",
+    "cancel": "取消",
+    "create": "创建",
+    "saving": "创建中…",
+    "createFailed": "创建失败，请稍后重试",
+    "untitled": "未命名合集",
+    "itemCount": "{{count}} 篇文章",
+    "private": "私密",
+    "close": "关闭",
+    "loadFailed": "加载失败，请稍后重试",
+    "retry": "重新加载"
+  },
   "profilePage": {
     "edit": "编辑",
     "passportId": "通行证ID: ",
@@ -231,6 +257,7 @@
       "comments": "评论",
       "favorites": "收藏",
       "topics": "话题",
+      "collections": "合集",
       "history": "我看过的"
     },
     "stats": {

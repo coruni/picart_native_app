@@ -220,6 +220,32 @@
     "bioMaxLength": "Bio up to {{max}} characters",
     "selectGender": "Select gender"
   },
+  "collectionPage": {
+    "edit": "Edit collection",
+    "save": "Save",
+    "saveFailed": "Failed to save. Please try again.",
+    "ownerOnly": "Only the collection owner can edit it",
+    "avatar": "Collection avatar",
+    "cover": "Collection cover",
+    "selectImage": "Choose image",
+    "add": "Add collection",
+    "name": "Collection name",
+    "namePlaceholder": "Enter collection name",
+    "nameRequired": "Please enter a collection name",
+    "description": "Description",
+    "descriptionPlaceholder": "Description (optional)",
+    "public": "Public collection",
+    "cancel": "Cancel",
+    "create": "Create",
+    "saving": "Creating…",
+    "createFailed": "Failed to create. Please try again.",
+    "untitled": "Untitled collection",
+    "itemCount": "{{count}} articles",
+    "private": "Private",
+    "close": "Close",
+    "loadFailed": "Failed to load. Please try again.",
+    "retry": "Retry"
+  },
   "profilePage": {
     "edit": "Edit",
     "passportId": "Passport ID: ",
@@ -231,6 +257,7 @@
       "comments": "Comments",
       "favorites": "Favorites",
       "topics": "Topics",
+      "collections": "Collections",
       "history": "History"
     },
     "stats": {

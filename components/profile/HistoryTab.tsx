@@ -62,6 +62,7 @@ export default function HistoryTab({
 
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
+  const clearingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const orderRef = useRef<SortOrder>(
     BROWSE_ORDER.Newest,
@@ -84,7 +85,7 @@ export default function HistoryTab({
 
   const fetchData = useCallback(
     async (isRefresh = false) => {
-      if (!currentUserId || loadingRef.current) return;
+      if (!currentUserId || loadingRef.current || clearingRef.current) return;
       loadingRef.current = true;
 
       if (isRefresh) {
@@ -145,12 +146,12 @@ export default function HistoryTab({
   }, [fetchData, refreshSignal]);
 
   const onEndReached = useCallback(() => {
-    if (!loadingRef.current) fetchData(false);
-  }, [fetchData]);
+    if (!loadingRef.current && !initialLoading && !clearing) fetchData(false);
+  }, [fetchData, initialLoading, clearing]);
 
   const handleSortChange = useCallback(
     (next: SortOrder) => {
-      if (next === orderRef.current || loadingRef.current) return;
+      if (next === orderRef.current || loadingRef.current || clearingRef.current) return;
       orderRef.current = next;
       setSortOrder(next);
       setInitialLoading(true);
@@ -160,12 +161,14 @@ export default function HistoryTab({
   );
 
   const handleClear = useCallback(() => {
-    if (clearing || data.length === 0) return;
+    if (clearing || initialLoading || loadingRef.current || data.length === 0) return;
     confirm({
       title: t("history.clearTitle"),
       message: t("history.clearMessage"),
       confirmText: t("history.clearConfirm"),
       onConfirm: async () => {
+        if (loadingRef.current || clearingRef.current) return;
+        clearingRef.current = true;
         setClearing(true);
         try {
           await api.articleControllerClearBrowseHistory();
@@ -175,11 +178,12 @@ export default function HistoryTab({
         } catch (e) {
           console.error("HistoryTab clear:", e);
         } finally {
+          clearingRef.current = false;
           setClearing(false);
         }
       },
     });
-  }, [clearing, confirm, data.length, t, updateHasMore]);
+  }, [clearing, initialLoading, confirm, data.length, t, updateHasMore]);
 
   const listData = useMemo<HistoryRow[]>(() => {
     const todayKey = formatDateYMD(new Date());
@@ -246,12 +250,10 @@ export default function HistoryTab({
 
   const keyExtractor = useCallback((item: HistoryRow) => item.key, []);
 
-  if (initialLoading) return <CommentCardSkeletonList count={5} />;
-
   return (
     <FlatList
       style={[styles.flex1, { backgroundColor: theme.card }]}
-      data={listData}
+      data={initialLoading ? [] : listData}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       stickyHeaderIndices={[0]}
@@ -328,18 +330,19 @@ export default function HistoryTab({
           </View>
           <Pressable
             onPress={handleClear}
-            disabled={clearing || data.length === 0}
+            disabled={clearing || initialLoading || loadingMore || data.length === 0}
             hitSlop={6}
             style={{
               borderRadius: 6,
-              padding: 6,
+              justifyContent: "center",
+              alignItems: "center",
+              paddingHorizontal: 6,
+              paddingVertical: 4,
               opacity: clearing || data.length === 0 ? 0.4 : 1,
               backgroundColor: theme.secondaryBackground,
             }}
           >
-            <ThemedText>
-              <HugeIcon icon={Delete02Icon} size={18} color={theme.secondary} />
-            </ThemedText>
+            <HugeIcon icon={Delete02Icon} size={18} color={theme.secondary} />
           </Pressable>
         </View>
       }
@@ -357,16 +360,16 @@ export default function HistoryTab({
       windowSize={10}
       removeClippedSubviews
       ListEmptyComponent={
-        !initialLoading ? (
+        initialLoading ? <CommentCardSkeletonList count={5} /> : (
           <View style={styles.emptyWrap}>
             <ThemedText size={14} color={theme.secondary}>
               {t("noContent")}
             </ThemedText>
           </View>
-        ) : null
+        )
       }
       ListFooterComponent={
-        data.length > 0 ? (
+        !initialLoading && data.length > 0 ? (
           <ListFooterLoadingComponent
             loading={loadingMore}
             hasMore={hasMore}

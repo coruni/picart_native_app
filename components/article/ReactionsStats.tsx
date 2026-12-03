@@ -125,7 +125,7 @@ function ReactionButton({
     backgroundColor: interpolateColor(
       progress.value,
       [0, 1],
-      [theme.border, theme.primary + "40"],
+      [theme.secondaryBackground, theme.primary + "1A"],
     ),
   }));
 
@@ -163,7 +163,7 @@ function ReactionButton({
           source={reactionImageMap[emoji]}
           style={[styles.reactionIcon, isReacted && styles.reactionIconActive]}
         />
-        <ThemedText size={13} color={textColor}>
+        <ThemedText size={13} color={textColor} fontWeight="400">
           {count}
         </ThemedText>
       </Pressable>
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   reactionBtn: {
-    borderRadius: 99,
+    borderRadius: 6,
     paddingRight: 8,
     overflow: "hidden",
   },

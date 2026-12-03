@@ -3,16 +3,23 @@ import type {
   DtoTagDto,
 } from "@/api";
 import { api, isAuthRedirectedError } from "@/api";
-import { toArticleCardData } from "@/types/article";
 import ArticleCard from "@/components/article/ArticleCard";
 import ArticleCardSkeletonList from "@/components/article/ArticleCardSkeleton";
 import AsyncImage from "@/components/ui/AsyncImage";
+import Button from "@/components/ui/Button";
+import HugeIcon from "@/components/ui/HugeIcon";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl, normalizeImageUrl } from "@/lib/image";
+import { ensureLoggedInForAction } from "@/lib/authGate";
+import { getImageUrl } from "@/lib/image";
 import { getCachedArticles, setCachedArticles } from "@/store/articleStore";
 import { useAuthStore } from "@/store/authStore";
+import { toArticleCardData } from "@/types/article";
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
+import Forward01Icon from "@hugeicons/core-free-icons/Forward01Icon";
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
+import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon";
 import {
   NestedScrollEvent,
   NestedScrollView,
@@ -20,11 +27,6 @@ import {
 } from "@sdcx/nested-scroll";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
-import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
-import Forward01Icon from "@hugeicons/core-free-icons/Forward01Icon";
-import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon";
-import HugeIcon, { TOPIC_STROKE_WIDTH } from "@/components/ui/HugeIcon";
 import React, {
   useCallback,
   useEffect,
@@ -34,7 +36,6 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Animated,
   FlatList,
   ListRenderItem,
@@ -234,7 +235,10 @@ const TopicArticleList = React.memo(function TopicArticleList({
 
   const renderItem: ListRenderItem<ArticleData> = useCallback(
     ({ item, index }) => (
-      <ArticleCard data={toArticleCardData(item)} isLast={index === articles.length - 1} />
+      <ArticleCard
+        data={toArticleCardData(item)}
+        isLast={index === articles.length - 1}
+      />
     ),
     [articles.length],
   );
@@ -267,12 +271,31 @@ const TopicArticleList = React.memo(function TopicArticleList({
       showsVerticalScrollIndicator={false}
       scrollEventThrottle={16}
       nestedScrollEnabled
-      bounces={false}
-      alwaysBounceVertical={false}
+      // 这里不能设 bounces={false}，否则 iOS 的下拉刷新触发不了
+      onScrollBeginDrag={(event) => {
+        if (__DEV__) {
+          console.debug("[TopicRefresh] drag", {
+            sortMode,
+            offsetY: event.nativeEvent.contentOffset.y,
+            contentHeight: event.nativeEvent.contentSize.height,
+            viewportHeight: event.nativeEvent.layoutMeasurement.height,
+          });
+        }
+      }}
       refreshControl={
         <RefreshControl
+          enabled
           refreshing={refreshing}
-          onRefresh={() => fetchArticles(true)}
+          onRefresh={() => {
+            if (__DEV__) {
+              console.debug("[TopicRefresh] onRefresh", {
+                sortMode,
+                loading: loadingRef.current,
+                initialLoading: initialLoadingRef.current,
+              });
+            }
+            void fetchArticles(true);
+          }}
           tintColor={theme.primary}
           colors={[theme.primary]}
         />
@@ -421,6 +444,8 @@ export default function TopicScreen() {
     outputRange: [1, 0],
     extrapolate: "clamp",
   });
+  // 话题信息现在盖在内容层上面，需要跟着上滑
+  const heroContentTranslateY = Animated.multiply(scrollY, -1);
   const collapsedHeaderOpacity = scrollY.interpolate({
     inputRange: [COLLAPSE_RANGE * 0.35, COLLAPSE_RANGE * 0.75],
     outputRange: [0, 1],
@@ -457,7 +482,7 @@ export default function TopicScreen() {
   );
 
   const handleToggleFollow = useCallback(async () => {
-    if (followLoading || !tag) return;
+    if (followLoading || !tag || !ensureLoggedInForAction()) return;
     const prev = isFollowed;
     const next = !prev;
     setTag((cur) =>
@@ -480,14 +505,17 @@ export default function TopicScreen() {
           ? {
               ...cur,
               is_followed: prev,
-              follow_count: Math.max(0, (cur.follow_count ?? 0) + (next ? -1 : 1)),
+              follow_count: Math.max(
+                0,
+                (cur.follow_count ?? 0) + (next ? -1 : 1),
+              ),
             }
           : cur,
       );
     } finally {
       setFollowLoading(false);
     }
-  }, [followLoading, tag, isFollowed, id, t]);
+  }, [followLoading, tag, isFollowed, id]);
 
   const handleShare = useCallback(async () => {
     try {
@@ -636,12 +664,12 @@ export default function TopicScreen() {
         </NestedScrollView>
       </View>
 
-      {/* Hero 浮层 */}
-      <Animated.View
-        pointerEvents="box-none"
+      {/* Hero 背景层：只放图片，位于内容层下面 */}
+      <View
+        pointerEvents="none"
         style={[styles.hero, { backgroundColor: theme.muted }]}
       >
-        <View pointerEvents="none" style={styles.heroImageLayer}>
+        <View style={styles.heroImageLayer}>
           {!!cover && (
             <AsyncImage
               source={{ uri: cover }}
@@ -668,7 +696,6 @@ export default function TopicScreen() {
             </Animated.View>
           )}
           <Animated.View
-            pointerEvents="none"
             style={[styles.heroMaskLayer, { opacity: heroContentOpacity }]}
           >
             <LinearGradient
@@ -681,7 +708,6 @@ export default function TopicScreen() {
           </Animated.View>
           {/* 上滑收起时渐显的 primary 覆盖层 */}
           <Animated.View
-            pointerEvents="none"
             style={[
               styles.heroPrimaryLayer,
               {
@@ -691,7 +717,10 @@ export default function TopicScreen() {
             ]}
           />
         </View>
+      </View>
 
+      {/* Hero 交互层：盖在内容层上面，空白处触摸穿透 */}
+      <View pointerEvents="box-none" style={styles.heroOverlay}>
         {/* 固定顶部导航栏 */}
         <View
           pointerEvents="box-none"
@@ -753,10 +782,16 @@ export default function TopicScreen() {
         {/* 话题头部（折叠时淡出） */}
         <Animated.View
           pointerEvents={isCollapsed ? "none" : "box-none"}
-          style={[styles.heroContent, { opacity: heroContentOpacity }]}
+          style={[
+            styles.heroContent,
+            {
+              opacity: heroContentOpacity,
+              transform: [{ translateY: heroContentTranslateY }],
+            },
+          ]}
         >
-          <View style={styles.heroInfoRow}>
-            <View style={styles.topicAvatar}>
+          <View pointerEvents="box-none" style={styles.heroInfoRow}>
+            <View pointerEvents="none" style={styles.topicAvatar}>
               <AsyncImage
                 source={{ uri: getImageUrl(tag?.avatar, "large") ?? cover }}
                 style={styles.fullSize}
@@ -765,7 +800,7 @@ export default function TopicScreen() {
                 cachePolicy="memory-disk"
               />
             </View>
-            <View style={styles.heroInfoText}>
+            <View pointerEvents="none" style={styles.heroInfoText}>
               <ThemedText
                 size={22}
                 color="white"
@@ -782,51 +817,32 @@ export default function TopicScreen() {
               </ThemedText>
             </View>
 
-            <Pressable
-              disabled={followLoading}
+            <Button
+              size="sm"
+              shape="pill"
+              tone="primary"
+              variant={isFollowed ? "outline" : "primary"}
+              loading={followLoading}
+              label={isFollowed ? t("followsPage.followed") : t("article.follow")}
+              icon={isFollowed ? Tick02Icon : UserAdd01Icon}
               onPress={handleToggleFollow}
-              style={[
-                styles.followBtn,
-                {
-                  borderColor: "#fff",
-                  backgroundColor: isFollowed ? "transparent" : theme.primary,
-                  opacity: followLoading ? 0.6 : 1,
-                },
-              ]}
-              hitSlop={6}
-            >
-              {followLoading ? (
-                <ActivityIndicator size={14} color="#fff" />
-              ) : isFollowed ? (
-                <>
-                  <HugeIcon icon={Tick02Icon} size={18} color="#fff" strokeWidth={TOPIC_STROKE_WIDTH} />
-                  <ThemedText size={13} color="#fff" fontWeight="600">
-                    {t("followsPage.followed")}
-                  </ThemedText>
-                </>
-              ) : (
-                <>
-                  <HugeIcon icon={UserAdd01Icon} size={18} color="#fff" />
-                  <ThemedText size={13} color="#fff" fontWeight="600">
-                    {t("article.follow")}
-                  </ThemedText>
-                </>
-              )}
-            </Pressable>
+            />
           </View>
 
           {!!description && (
-            <ThemedText
-              size={13}
-              color="rgba(255,255,255,0.85)"
-              numberOfLines={2}
-              style={styles.heroDescription}
-            >
-              {description}
-            </ThemedText>
+            <View pointerEvents="none">
+              <ThemedText
+                size={13}
+                color="rgba(255,255,255,0.85)"
+                numberOfLines={2}
+                style={styles.heroDescription}
+              >
+                {description}
+              </ThemedText>
+            </View>
           )}
         </Animated.View>
-      </Animated.View>
+      </View>
     </SafeAreaView>
   );
 }
@@ -851,7 +867,7 @@ const styles = StyleSheet.create({
   },
   slotWrap: { flexGrow: 1 },
 
-  listContainer: { paddingVertical: 12 },
+  listContainer: { flexGrow: 1, paddingVertical: 12 },
   emptyWrap: {
     paddingTop: 48,
     alignItems: "center",
@@ -865,8 +881,16 @@ const styles = StyleSheet.create({
     right: 0,
     height: HERO_HEIGHT,
     overflow: "hidden",
-    justifyContent: "flex-end",
     zIndex: 1,
+  },
+  heroOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: HERO_HEIGHT,
+    justifyContent: "flex-end",
+    zIndex: 3,
   },
   heroImageLayer: {
     position: "absolute",
@@ -953,18 +977,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   fullSize: { width: "100%", height: "100%" },
-
-  followBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    minWidth: 76,
-    height: 34,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
 
   tabBar: {
     flex: 1,

@@ -4,6 +4,7 @@ import backgroundPlaceholder from "@/assets/images/placeholder/background_placeh
 import CommentCardSkeletonList from "@/components/profile/CommentCardSkeleton";
 import CommentsTab from "@/components/profile/CommentsTab";
 import FavoritesTab from "@/components/profile/FavoritesTab";
+import CollectionsTab from "@/components/profile/CollectionsTab";
 import HistoryTab from "@/components/profile/HistoryTab";
 import { NativePullToRefreshHeader } from "@/components/profile/NativePullToRefreshHeader";
 import PostsTab from "@/components/profile/PostsTab";
@@ -94,7 +95,7 @@ function formatCount(value?: number | null): string {
 }
 
 type UserTabRoute = {
-  key: "posts" | "comments" | "favorites" | "topics" | "history";
+  key: "posts" | "comments" | "favorites" | "topics" | "collections" | "history";
   title: string;
 };
 
@@ -289,6 +290,7 @@ export default function UserScreen() {
     comments: 0,
     favorites: 0,
     topics: 0,
+    collections: 0,
     history: 0,
   });
   const activeTabKeyRef = useRef<UserTabRoute["key"]>("posts");
@@ -440,6 +442,7 @@ export default function UserScreen() {
       if (isViewingSelf || !config?.hide_tags) {
         routes.push({ key: "topics", title: t("profilePage.tabs.topics") });
       }
+      routes.push({ key: "collections", title: t("profilePage.tabs.collections") });
       if (isViewingSelf) {
         routes.push({ key: "history", title: t("profilePage.tabs.history") });
       }
@@ -663,6 +666,14 @@ export default function UserScreen() {
         case "topics":
           return (
             <TopicsTab
+              refreshSignal={refreshSignal}
+              onContentScroll={(event) => handleTabScroll(route.key, event)}
+            />
+          );
+        case "collections":
+          return (
+            <CollectionsTab
+              userId={userId}
               refreshSignal={refreshSignal}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
