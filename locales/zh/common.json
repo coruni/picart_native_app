@@ -241,9 +241,11 @@
     "createFailed": "创建失败，请稍后重试",
     "untitled": "未命名合集",
     "itemCount": "{{count}} 篇文章",
+    "stats": "{{views}}浏览 · {{count}}个帖子 · {{date}}",
     "private": "私密",
     "close": "关闭",
     "loadFailed": "加载失败，请稍后重试",
+    "loading": "加载中…",
     "retry": "重新加载"
   },
   "profilePage": {

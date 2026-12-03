@@ -31,7 +31,7 @@ export default function EditCollectionScreen() {
   }, [id, retry]);
   const isOwner = !!viewerId && !!collection?.user_id && String(viewerId) === String(collection.user_id);
   return <>
-    {!collection || !isOwner ? <Stack.Screen options={{ headerShown: true, title: t("collectionPage.edit"), gestureEnabled: false }} /> : null}
+    <Stack.Screen options={{ headerShown: true, title: t("collectionPage.edit"), gestureEnabled: false }} />
     {collection && isOwner ? <CollectionForm key={collection.id} collection={collection} savingRef={savingRef}
       onClose={() => { if (!savingRef.current) router.back(); }} onCreated={() => router.back()} /> :
       <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: theme.card }}>

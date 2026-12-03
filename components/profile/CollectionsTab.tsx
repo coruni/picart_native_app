@@ -14,11 +14,12 @@ import { useTheme } from "@/hooks/useTheme";
 import { getApiErrorMessage } from "@/lib/apiMessage";
 import { toast } from "@/hooks/useToast";
 import { getImageUrl } from "@/lib/image";
+import { formatDateYMD } from "@/lib/time";
 import { useAuthStore } from "@/store/authStore";
 import { toArticleCardData } from "@/types/article";
-import { Stack, router, useFocusEffect, useNavigation } from "expo-router";
+import { router, useFocusEffect, useNavigation, Stack } from "expo-router";
 import { Image } from "expo-image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, RefreshControl, StyleSheet, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -97,26 +98,28 @@ function ListMessage({ failed, retry }: { failed: boolean; retry: () => void }) 
   </View>;
 }
 
-export function CollectionArticles({ collection }: { collection: DtoCollectionDto }) {
+export function CollectionArticleList({ collection, header, onScroll }: { collection: DtoCollectionDto; header?: ReactElement; onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void }) {
   const { theme } = useTheme();
   const fetchPage = useCallback(async (page: number) => {
     const { data: res } = await api.collectionControllerFindItems({ id: collection.id!, page, limit: LIMIT });
     return { list: (res.data?.list ?? []).flatMap((item) => item.article?.id ? [item.article] : []), meta: res.data?.meta };
   }, [collection.id]);
   const list = usePages<DtoArticleDto>(fetchPage, 0);
-  return <SafeAreaView edges={["bottom"]} style={[styles.flex, { backgroundColor: theme.card }]}>
-    <FlatList
-      data={list.initialLoading ? [] : list.items}
-      keyExtractor={(item) => item.id!}
-      renderItem={({ item, index }) => <ArticleCard data={toArticleCardData(item)} isLast={index === list.items.length - 1} />}
-      refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={() => void list.load(true, true)} tintColor={theme.primary} colors={[theme.primary]} />}
-      contentContainerStyle={{ flexGrow: 1 }}
-      onEndReached={() => { if (!list.failed) void list.load(); }}
-      onEndReachedThreshold={0.5}
-      ListEmptyComponent={list.initialLoading ? <ArticleCardSkeletonList count={5} /> : <ListMessage failed={list.failed} retry={() => void list.load(true)} />}
-      ListFooterComponent={!list.initialLoading && list.items.length > 0 ? list.failed ? <ListMessage failed retry={() => void list.load()} /> : <ListFooterLoadingComponent loading={list.loading} hasMore={list.hasMore} /> : null}
-    />
-  </SafeAreaView>;
+  return <FlatList
+    style={styles.flex}
+    data={list.initialLoading ? [] : list.items}
+    keyExtractor={(item) => item.id!}
+    ListHeaderComponent={header}
+    onScroll={onScroll}
+    scrollEventThrottle={16}
+    renderItem={({ item, index }) => <ArticleCard data={toArticleCardData(item)} isLast={index === list.items.length - 1} />}
+    refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={() => void list.load(true, true)} tintColor={theme.primary} colors={[theme.primary]} />}
+    contentContainerStyle={{ flexGrow: 1 }}
+    onEndReached={() => { if (!list.failed) void list.load(); }}
+    onEndReachedThreshold={0.5}
+    ListEmptyComponent={list.initialLoading ? <ArticleCardSkeletonList count={5} /> : <ListMessage failed={list.failed} retry={() => void list.load(true)} />}
+    ListFooterComponent={!list.initialLoading && list.items.length > 0 ? list.failed ? <ListMessage failed retry={() => void list.load()} /> : <ListFooterLoadingComponent loading={list.loading} hasMore={list.hasMore} /> : null}
+  />;
 }
 
 type Props = {
@@ -192,7 +195,6 @@ export function CollectionForm({ onClose, onCreated, savingRef, collection }: { 
     <Stack.Screen options={{
       headerShown: true,
       title: t(collection ? "collectionPage.edit" : "collectionPage.add"),
-      headerLeft: () => <Button variant="ghost" size="sm" tone="neutral" disabled={saving} onPress={onClose} label={t("collectionPage.cancel")} />,
       headerRight: () => <Button variant="ghost" size="sm" loading={saving} disabled={saving || !name.trim()} onPress={() => void submit()} label={t(collection ? "collectionPage.save" : "collectionPage.create")} />,
     }} />
     <View style={styles.flex}>
@@ -262,13 +264,18 @@ function CollectionsList({ userId, refreshSignal = 0, onContentScroll }: Props &
       data={list.initialLoading ? [] : visibleItems}
       keyExtractor={(item) => item.id!}
       renderItem={({ item }) => {
-        const cover = getImageUrl(item.cover, "small") || getImageUrl(item.avatar, "large");
-        return <Pressable onPress={() => router.push({ pathname: "/collection/[id]", params: { id: item.id! } })} style={[styles.row, { borderBottomColor: theme.border }]}>
-          {cover ? <Image source={{ uri: cover }} contentFit="cover" style={styles.cover} /> : <View style={[styles.cover, { backgroundColor: theme.muted }]} />}
-          <View style={styles.flex}>
+        const avatar = getImageUrl(item.avatar, "large") || getImageUrl(item.cover, "small");
+        return <Pressable onPress={() => router.push({ pathname: "/collection/[id]", params: { id: item.id!, data: JSON.stringify(item) } })} style={[styles.row, { borderBottomColor: theme.border }]}>
+          <View style={styles.avatarStack}>
+            <View style={[styles.stackLayer, styles.stackFar, { backgroundColor: theme.border }]} />
+            <View style={[styles.stackLayer, styles.stackNear, { backgroundColor: theme.muted, borderColor: theme.card }]} />
+            <View style={[styles.stackFront, { backgroundColor: theme.muted }]}>
+              {avatar && <Image source={{ uri: avatar }} contentFit="cover" style={styles.stackImage} />}
+            </View>
+          </View>
+          <View style={[styles.flex, styles.rowInfo]}>
             <ThemedText numberOfLines={1} style={styles.name}>{item.name || t("collectionPage.untitled")}</ThemedText>
-            {!!item.description && <ThemedText numberOfLines={2} size={13} color={theme.secondary}>{item.description}</ThemedText>}
-            <ThemedText size={12} color={theme.secondary}>{t("collectionPage.itemCount", { count: item.item_count ?? 0 })}{item.is_public === false ? ` · ${t("collectionPage.private")}` : ""}</ThemedText>
+            <ThemedText numberOfLines={1} size={12} color={theme.secondary}>{t("collectionPage.stats", { views: item.views ?? 0, count: item.item_count ?? 0, date: formatDateYMD(item.updated_at).slice(5) || "--" })}</ThemedText>
           </View>
         </Pressable>;
       }}
@@ -305,11 +312,16 @@ const styles = StyleSheet.create({
   addBar: { height: 32, paddingHorizontal: 16, alignItems: "flex-end", justifyContent: "center" },
   addButton: { height: "auto", paddingVertical: 4, paddingHorizontal: 12, borderRadius: 6 },
   flex: { flex: 1 },
-  row: { flexDirection: "row", gap: 12, padding: 16, borderBottomWidth: StyleSheet.hairlineWidth },
-  cover: { width: 80, height: 80, borderRadius: 10 },
-  name: { fontSize: 16, fontWeight: "600", marginBottom: 4 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowInfo: { gap: 4 },
+  // 底板逐层收窄并居中，只在上方露出一点边缘，宽度一样就成了两条平行横线
+  avatarStack: { width: 56, height: 66 },
+  stackLayer: { position: "absolute", borderRadius: 6 },
+  stackFar: { left: 8, top: 0, width: 40, height: 40, opacity: 0.45 },
+  stackNear: { left: 4, top: 4, width: 48, height: 48, borderWidth: 2 },
+  stackFront: { position: "absolute", top: 10, left: 0, width: 56, height: 56, borderRadius: 6, overflow: "hidden" },
+  stackImage: { width: "100%", height: "100%" },
+  name: { fontSize: 16, fontWeight: "600" },
   message: { padding: 32, alignItems: "center" },
   retry: { padding: 12 },
-  header: { flexDirection: "row", alignItems: "center", padding: 16, gap: 16, borderBottomWidth: StyleSheet.hairlineWidth },
-  title: { flex: 1, fontSize: 18, fontWeight: "600" },
 });

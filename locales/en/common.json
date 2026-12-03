@@ -241,9 +241,11 @@
     "createFailed": "Failed to create. Please try again.",
     "untitled": "Untitled collection",
     "itemCount": "{{count}} articles",
+    "stats": "{{views}} views · {{count}} posts · {{date}}",
     "private": "Private",
     "close": "Close",
     "loadFailed": "Failed to load. Please try again.",
+    "loading": "Loading…",
     "retry": "Retry"
   },
   "profilePage": {

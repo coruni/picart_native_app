@@ -230,17 +230,18 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
     }
   }, [data, dismiss]);
 
+  // 图标跟随主题前景色：dark 下 currentColor 不会变成浅色，黑夜模式会看不见
   const icons = useMemo(
     () => ({
-      dislike: <HugeIcon icon={HeartCrackIcon} size={20} />,
-      report: <HugeIcon icon={Flag01Icon} size={20} />,
-      block: <HugeIcon icon={BanIcon} size={20} />,
-      copy: <HugeIcon icon={Link01Icon} size={20} />,
-      followAdd: <HugeIcon icon={UserAdd01Icon} size={20} />,
-      followRemove: <HugeIcon icon={UserRemove01Icon} size={20} />,
-      share: <HugeIcon icon={MoreHorizontalIcon} size={20} />,
+      dislike: <HugeIcon icon={HeartCrackIcon} size={20} color={theme.foreground} />,
+      report: <HugeIcon icon={Flag01Icon} size={20} color={theme.foreground} />,
+      block: <HugeIcon icon={BanIcon} size={20} color={theme.foreground} />,
+      copy: <HugeIcon icon={Link01Icon} size={20} color={theme.foreground} />,
+      followAdd: <HugeIcon icon={UserAdd01Icon} size={20} color={theme.foreground} />,
+      followRemove: <HugeIcon icon={UserRemove01Icon} size={20} color={theme.foreground} />,
+      share: <HugeIcon icon={MoreHorizontalIcon} size={20} color={theme.foreground} />,
     }),
-    [],
+    [theme.foreground],
   );
 
   const menuItems = useMemo((): ShareMenuItem[] => {
@@ -303,9 +304,9 @@ const ShareModal = forwardRef<BottomSheetModal, Props>(function ShareModal(
   const iconContainerStyle = useMemo(
     () => [
       styles.iconContainer,
-      { backgroundColor: theme.secondaryBackground },
+      { backgroundColor: theme.muted },
     ],
-    [theme.secondaryBackground],
+    [theme.muted],
   );
 
   return (
