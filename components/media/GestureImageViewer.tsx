@@ -662,7 +662,8 @@ function ViewerModal({
     Boolean(articleAuthorId) &&
     isLoggedIn &&
     !articleAuthorFollowLoading &&
-    Number(currentUserId) !== Number(articleAuthorId);
+    !!currentUserId &&
+    String(currentUserId) !== String(articleAuthorId);
   const articleAuthorFollowed =
     articleAuthorFollowState.author_id === articleAuthorId
       ? articleAuthorFollowState.is_followed
@@ -830,7 +831,7 @@ function ViewerModal({
     if (
       !article?.author?.id ||
       articleAuthorFollowLoading ||
-      Number(currentUserId) === Number(article.author.id)
+      String(currentUserId) === String(article.author.id)
     ) {
       return;
     }

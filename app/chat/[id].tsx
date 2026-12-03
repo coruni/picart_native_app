@@ -28,6 +28,7 @@ import FloatingActionMenu, {
 } from "@/components/feedback/FloatingActionMenu";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { toast } from "@/hooks/useToast";
 import {
   loadCachedMessagesSync,
   markCachedMessageRecalled,
@@ -222,8 +223,9 @@ function matchesPendingMessage(
     return false;
   }
 
+  // uid 是 UUID，Number() 恒为 NaN，NaN !== NaN 会让匹配永远失败（乐观气泡永远换不掉）
   if (
-    Number(pending.sender_id || 0) !== Number(incoming.sender_id || 0) ||
+    String(pending.sender_id ?? "") !== String(incoming.sender_id ?? "") ||
     pending.message_kind !== incoming.message_kind ||
     (pending.content || "") !== (incoming.content || "")
   ) {
@@ -810,7 +812,8 @@ export default function ChatScreen() {
           limit: CHAT_PAGE_SIZE,
         });
         if (mountedRef.current) {
-          const data = res.data?.data?.data ?? [];
+          // 后端过渡期同时给 data 与 list（同一份切片），新代码读 list
+          const data = res.data?.data?.list ?? res.data?.data?.data ?? [];
           const meta = res.data?.data?.meta;
           const hasMoreData = meta?.has_more ?? false;
           const nextCursorData = meta?.next_cursor ?? null;
@@ -848,30 +851,31 @@ export default function ChatScreen() {
               .filter(
                 (item) =>
                   item.receiver_id != null &&
-                  user?.id != null &&
-                  Number(item.receiver_id) === Number(user.id) &&
+                  viewerId !== "" &&
+                  String(item.receiver_id) === String(viewerId) &&
                   !item.is_read,
               )
               .map((item) => String(item.id));
 
             if (unreadIds.length > 0) {
-              const socket = messageSocketClient.instance;
-              if (socket?.connected) {
-                socket.emit("readPrivateMessages", {
-                  messageIds: unreadIds,
-                });
-              } else {
-                try {
+              try {
+                if (messageSocketClient.isConnected) {
+                  await messageSocketClient.markPrivateMessagesRead(unreadIds);
+                } else {
                   await api.messageControllerMarkPrivateConversationRead({
                     userId: userId,
-                    dtoBatchMessageRequest: { action: "read" as const, message_ids: unreadIds },
-                  });
-                } catch (markErr: any) {
-                  console.warn("markPrivateMessagesRead failed:", {
-                    status: markErr?.response?.status,
-                    body: markErr?.response?.data,
+                    dtoBatchMessageRequest: {
+                      action: "read" as const,
+                      message_ids: unreadIds,
+                    },
                   });
                 }
+              } catch (markErr: any) {
+                console.warn("markPrivateMessagesRead failed:", {
+                  status: markErr?.response?.status,
+                  body: markErr?.response?.data,
+                  code: markErr?.code,
+                });
               }
             }
 
@@ -1098,6 +1102,40 @@ export default function ChatScreen() {
     setPlainContent(getRichPlainText(next));
   }, []);
 
+  // 乐观气泡落库：WS 通了走 WS，没通退回 REST（后端两条链路都会把消息推给双方）
+  const deliverMessage = useCallback(
+    async (pendingId: string, html: string) => {
+      try {
+        let sent: ChatMessage | undefined;
+
+        if (messageSocketClient.isConnected) {
+          // ack 回的就是落库后的私信 DTO，字段与 REST 同构
+          sent = (await messageSocketClient.sendPrivateMessage(
+            userId,
+            html,
+          )) as ChatMessage;
+        } else {
+          const res = await api.messageControllerSendPrivateMessage({
+            userId,
+            dtoSendPrivateRequest: { content: html, message_kind: "text" },
+          });
+          sent = res.data?.data as ChatMessage | undefined;
+        }
+
+        if (!sent?.id) throw new Error("send private message failed");
+
+        setMessages((prev) =>
+          prev.map((msg) => (msg.id === pendingId ? sent! : msg)),
+        );
+      } catch {
+        // 发不出去就撤掉假气泡，否则它会一直挂在列表里等一个永远不来的回包
+        setMessages((prev) => prev.filter((msg) => msg.id !== pendingId));
+        toast.show(t("chat.sendFailed"));
+      }
+    },
+    [userId, t],
+  );
+
   const handleSend = useCallback(() => {
     if (!userId || sending) return;
 
@@ -1143,22 +1181,11 @@ export default function ChatScreen() {
     // Add optimistic message immediately
     setMessages((prev) => [optimisticMsg, ...prev]);
 
-    // SentIcon via WebSocket (only if connected)
-    const socket = messageSocketClient.instance;
-    if (socket?.connected) {
-      socket.emit("sendMessage", {
-        toUserId: Number(userId),
-        type: "private",
-        messageKind: "text",
-        content: html,
-      });
-    } else {
-      // Socket not connected - message won't be received, could show error
-      console.warn("MessageSocket: not connected, message not sent");
-    }
+    // 乐观消息先上屏，落库结果回来再整条替换
+    void deliverMessage(pendingId, html);
 
     setSending(false);
-  }, [userId, sending, user, richContent, emojiGroups]);
+  }, [userId, sending, user, richContent, emojiGroups, deliverMessage]);
 
   const keyboardIsVisible = useKeyboardState((s) => s.isVisible);
   const pendingPanelOpenRef = useRef(false);
@@ -1266,26 +1293,24 @@ export default function ChatScreen() {
 
   const handleRecallMessage = useCallback(
     (messageId: string) => {
-      // Use websocket to recall message (fire and forget, like web version)
-      const socket = messageSocketClient.instance;
-      if (socket?.connected) {
-        socket.emit("recallPrivateMessage", {
-          messageId,
-          reason: t("chat.recallReason"),
+      // 等 ack 再改本地状态：撤回有 2 分钟时限，先改后失败会出现「看着撤了其实没撤」
+      void messageSocketClient
+        .recallPrivateMessage(messageId, t("chat.recallReason"))
+        .then(() => {
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === messageId ? { ...msg, is_recalled: true } : msg,
+            ),
+          );
+
+          const viewerId = user?.id ?? "";
+          if (viewerId && !messageId.startsWith(LOCAL_ID_PREFIX)) {
+            void markCachedMessageRecalled(viewerId, messageId);
+          }
+        })
+        .catch(() => {
+          toast.show(t("chat.recallFailed"));
         });
-      }
-
-      // Update local state to mark message as recalled (optimistic update)
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === messageId ? { ...msg, is_recalled: true } : msg,
-        ),
-      );
-
-      const viewerId = user?.id ?? "";
-      if (viewerId && !messageId.startsWith(LOCAL_ID_PREFIX)) {
-        void markCachedMessageRecalled(viewerId, messageId);
-      }
     },
     [t, user?.id],
   );

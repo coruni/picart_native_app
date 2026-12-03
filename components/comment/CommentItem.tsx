@@ -89,7 +89,7 @@ function CommentItem({ data, articleId, articleAuthorId, onDeleted }: Props) {
 
   const author = commentState.author;
   const isCommentOwner =
-    author?.id != null && Number(currentUserId) === Number(author.id);
+    author?.id != null && String(currentUserId) === String(author.id);
   // 文章作者（楼主）与评论作者都可以删除评论
   const isArticleAuthor =
     articleAuthorId != null &&

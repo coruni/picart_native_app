@@ -524,7 +524,8 @@ export default function ArticleScreen() {
   );
 
   const handleToggleFollow = useCallback(async () => {
-    if (Number(currentUserId) === Number(articleAuthor?.id)) {
+    // uid 是 UUID：Number() 两端都是 NaN，NaN === NaN 恒 false，判自己会一直判不出来
+    if (!!currentUserId && String(currentUserId) === String(articleAuthor?.id)) {
       showToast(t("article.cannotFollowSelf"));
       return;
     }

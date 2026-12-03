@@ -87,3 +87,8 @@
 - 证书 / 密码在 `keystore/signing.properties`（`/keystore` 已 gitignore）。别名 `com.xboundless.tool`，SHA1 `D4:EB:8B:C4:83:B3:19:2C:9F:B5:45:2A:DF:03:39:B5:CB:EA:75:4C`，2046 到期（微信 / QQ 平台填这个）。
 - `plugins/withReleaseSigning.js` 往 `app/build.gradle` 末尾追加 `@release-signing-*` 段，**debug 也挂同一张证书**（SDK 按指纹校验；包名相同、签名不同没法覆盖安装）；别手改 `android/app/build.gradle`；证书缺失时插件只 warn，两个变体退回 debug 签名。
 - 校验 `android/gradlew :app:signingReport`：debug / release / debugOptimized 的 Store 与 SHA1 必须一致；换签名后旧包要先卸载。
+
+## 主键一律 UUID 字符串
+
+- 后端所有主键（user / article / comment / message / conversation / topic）都是 **UUID 字符串**，不是自增数字。判断「是不是本人 / 是不是作者」一律 `String(a) === String(b)`（`store/authStore.ts` 的 `setProfile` 早就是这个写法）。
+- **不要写 `Number(id)`**：UUID 过 `Number()` 得 `NaN`，`NaN === NaN` 恒 false → 判定永远不成立（历史坑：`isViewingSelf`、`isCommentOwner`、文章作者判断、推送点击跳转都中过）。`nick_id` 是数字但只用于展示，取 `nick_id_str`。

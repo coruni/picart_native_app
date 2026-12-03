@@ -32,6 +32,8 @@
     "image": "Image",
     "file": "File",
     "recallReason": "Sent by mistake",
+    "sendFailed": "Failed to send, please try again",
+    "recallFailed": "Failed to recall, please try again",
     "yesterday": "Yesterday",
     "today": "Today",
     "sunday": "Sun",

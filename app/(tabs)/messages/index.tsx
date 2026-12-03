@@ -150,7 +150,10 @@ export default function MessagesScreen() {
       try {
         const res = await api.messageControllerGetPrivateConversations({ limit: 50 });
         if (mountedRef.current) {
-          setConversations(res.data?.data?.data ?? []);
+          // 过渡期 data 与 list 同源，新代码读 list
+          setConversations(
+            res.data?.data?.list ?? res.data?.data?.data ?? [],
+          );
         }
       } catch (e) {
         if (isAuthRedirectedError(e)) return;

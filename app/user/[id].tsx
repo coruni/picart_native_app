@@ -419,7 +419,7 @@ export default function UserScreen() {
   }, [background]);
 
   const isViewingSelf =
-    !!userId && !!currentUserId && Number(userId) === Number(currentUserId);
+    !!userId && !!currentUserId && String(userId) === String(currentUserId);
 
   const tabRoutes = useMemo<UserTabRoute[]>(() => {
     const routes: UserTabRoute[] = [
@@ -764,7 +764,7 @@ export default function UserScreen() {
 
   const handleToggleFollow = useCallback(async () => {
     if (!profile?.id || followLoading) return;
-    if (Number(currentUserId) === Number(profile.id)) {
+    if (!!currentUserId && String(currentUserId) === String(profile.id)) {
       showToast(t("article.cannotFollowSelf"));
       return;
     }

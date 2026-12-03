@@ -356,9 +356,10 @@ function navigateByNotificationData(data: Record<string, unknown>): void {
   const targetType = asString(
     data.targetType ?? data.target_type,
   )?.toLowerCase();
-  const targetId = asNumber(data.targetId ?? data.target_id);
-  const articleId = asNumber(data.articleId ?? data.article_id);
-  const commentId = asNumber(data.commentId ?? data.comment_id);
+  // 主键是 UUID 字符串，不能过 Number()（会得 NaN，点了通知跳不动）
+  const targetId = asString(data.targetId ?? data.target_id);
+  const articleId = asString(data.articleId ?? data.article_id);
+  const commentId = asString(data.commentId ?? data.comment_id);
 
   // 评论详情依赖 articleId 定位主评论，优先级最高
   if (commentId) {
@@ -423,15 +424,6 @@ function navigateByNotificationData(data: Record<string, unknown>): void {
 function asString(value: unknown): string | undefined {
   if (typeof value === "string" && value.trim()) return value;
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  return undefined;
-}
-
-function asNumber(value: unknown): number | undefined {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim()) {
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) return parsed;
-  }
   return undefined;
 }
 
