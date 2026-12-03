@@ -8,7 +8,6 @@ import {
 export type CachedChatMessage = DtoPrivateMessageDto;
 
 const SCHEMA_SQL = `
-PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS messages (
   viewer_id TEXT NOT NULL,
   counterpart_id TEXT NOT NULL,
@@ -31,11 +30,59 @@ CREATE INDEX IF NOT EXISTS idx_messages_conv_created
   ON messages (viewer_id, counterpart_id, created_at DESC, id DESC);
 `;
 
+// busy_timeout：撞上写锁时先等一会儿，别直接 BUSY。
+// journal_mode / busy_timeout 都是连接级设置，
+// 换号时正好有别的连接在写就拿不到锁，失败也不影响用，所以两条分开跑、各自带 try。
+const PRAGMA_SQL = [
+  "PRAGMA journal_mode = WAL;",
+  "PRAGMA busy_timeout = 5000;",
+];
+
 const DEFAULT_PAGE_SIZE = 50;
 
 type DBHandle = { viewerId: string; db: SQLiteDatabase };
 
 let current: DBHandle | null = null;
+
+// 换号时旧的连接不能在事务进行中被关掉：事务里的语句 finalize 会失败。
+// 先挂着，等在途写结束再关。
+let pendingCloses: DBHandle[] = [];
+let inFlightWrites = 0;
+
+// 写操作全部串行。
+// withExclusiveTransactionAsync 会另开一个 native 连接指向同一个文件，
+// 它一写，主连接上的其它写语句就 SQLITE_BUSY（database is locked）；
+// 分页拉取、socket 收消息、撤回标记又都是并发触发的，所以这里排成一条队。
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(task, task);
+  writeQueue = next.catch(() => undefined);
+  return next;
+}
+
+function closeHandle(handle: DBHandle): void {
+  try {
+    handle.db.closeSync();
+  } catch {}
+}
+
+function releasePendingCloses(): void {
+  if (inFlightWrites > 0 || pendingCloses.length === 0) return;
+  const handles = pendingCloses;
+  pendingCloses = [];
+  handles.forEach(closeHandle);
+}
+
+async function runWrite<T>(task: () => Promise<T>): Promise<T> {
+  inFlightWrites += 1;
+  try {
+    return await task();
+  } finally {
+    inFlightWrites -= 1;
+    releasePendingCloses();
+  }
+}
 
 function dbNameFor(viewerId: string): string {
   return `chat-cache-${viewerId.replace(/[^A-Za-z0-9_-]/g, "_")}.db`;
@@ -46,15 +93,25 @@ function ensureDB(viewerId: string): SQLiteDatabase | null {
   if (current && current.viewerId === viewerId) return current.db;
 
   // Viewer changed (login switch). Close previous handle.
-  if (current) {
-    try {
-      current.db.closeSync();
-    } catch {}
-    current = null;
+  const previous = current;
+  current = null;
+  if (previous) {
+    if (inFlightWrites > 0) {
+      pendingCloses.push(previous);
+    } else {
+      closeHandle(previous);
+    }
   }
 
   try {
     const db = openDatabaseSync(dbNameFor(viewerId));
+    for (const pragma of PRAGMA_SQL) {
+      try {
+        db.execSync(pragma);
+      } catch {
+        // ignore：拿不到 WAL / busy_timeout 也能用，只是并发时更容易撞锁
+      }
+    }
     db.execSync(SCHEMA_SQL);
     current = { viewerId, db };
     return db;
@@ -153,48 +210,53 @@ export async function upsertCachedMessages(
   counterpartId: string,
   messages: readonly CachedChatMessage[],
 ): Promise<void> {
-  const db = ensureDB(viewerId);
-  if (!db || !counterpartId || messages.length === 0) return;
-
   const rows = messages.filter((m) => !!m.id && !!m.created_at);
-  if (rows.length === 0) return;
+  if (!viewerId || !counterpartId || rows.length === 0) return;
 
-  try {
-    await db.withExclusiveTransactionAsync(async (txn) => {
-      const stmt = await txn.prepareAsync(
-        `INSERT OR REPLACE INTO messages (
-          viewer_id, counterpart_id, id, sender_id, receiver_id,
-          content, message_kind, payload, created_at, is_read,
-          is_recalled, recalled_at, recall_reason, sender_json, receiver_json
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      );
+  await enqueueWrite(async () => {
+    // 连接在队列里取：排队期间可能换号，用旧连接会写进上一个人的库
+    const db = ensureDB(viewerId);
+    if (!db) return;
+
+    await runWrite(async () => {
       try {
-        for (const m of rows) {
-          await stmt.executeAsync([
-            viewerId,
-            counterpartId,
-            m.id!,
-            String(m.sender_id ?? ""),
-            String(m.receiver_id ?? ""),
-            m.content ?? null,
-            m.message_kind ?? null,
-            safeJSONStringify(m.payload),
-            m.created_at!,
-            m.is_read == null ? null : m.is_read ? 1 : 0,
-            m.is_recalled == null ? null : m.is_recalled ? 1 : 0,
-            m.recalled_at ?? null,
-            m.recall_reason ?? null,
-            safeJSONStringify(m.sender),
-            safeJSONStringify(m.receiver),
-          ]);
-        }
-      } finally {
-        await stmt.finalizeAsync();
+        // 用 withTransactionAsync（同一个连接），不用 withExclusiveTransactionAsync：
+        // 后者会另开一个连接写同一个文件，主连接上的写全被 database is locked 顶掉。
+        // 语句也不自己 prepare/finalize，交给 runAsync 管，
+        // 省得 finalize 在事务里失败时把真正的错误盖掉。
+        await db.withTransactionAsync(async () => {
+          for (const m of rows) {
+            await db.runAsync(
+              `INSERT OR REPLACE INTO messages (
+                viewer_id, counterpart_id, id, sender_id, receiver_id,
+                content, message_kind, payload, created_at, is_read,
+                is_recalled, recalled_at, recall_reason, sender_json, receiver_json
+              ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+              [
+                viewerId,
+                counterpartId,
+                m.id!,
+                String(m.sender_id ?? ""),
+                String(m.receiver_id ?? ""),
+                m.content ?? null,
+                m.message_kind ?? null,
+                safeJSONStringify(m.payload),
+                m.created_at!,
+                m.is_read == null ? null : m.is_read ? 1 : 0,
+                m.is_recalled == null ? null : m.is_recalled ? 1 : 0,
+                m.recalled_at ?? null,
+                m.recall_reason ?? null,
+                safeJSONStringify(m.sender),
+                safeJSONStringify(m.receiver),
+              ],
+            );
+          }
+        });
+      } catch (e) {
+        console.warn("chat-cache: upsert failed", e);
       }
     });
-  } catch (e) {
-    console.warn("chat-cache: upsert failed", e);
-  }
+  });
 }
 
 export async function markCachedMessageRecalled(
@@ -203,34 +265,48 @@ export async function markCachedMessageRecalled(
   recalledAt?: string,
   recallReason?: string,
 ): Promise<void> {
-  const db = ensureDB(viewerId);
-  if (!db || !messageId) return;
-  try {
-    await db.runAsync(
-      `UPDATE messages
-       SET is_recalled = 1,
-           recalled_at = COALESCE(?, recalled_at),
-           recall_reason = COALESCE(?, recall_reason)
-       WHERE viewer_id = ? AND id = ?`,
-      [recalledAt ?? null, recallReason ?? null, viewerId, messageId],
-    );
-  } catch (e) {
-    console.warn("chat-cache: mark recalled failed", e);
-  }
+  if (!viewerId || !messageId) return;
+
+  await enqueueWrite(async () => {
+    const db = ensureDB(viewerId);
+    if (!db) return;
+
+    await runWrite(async () => {
+      try {
+        await db.runAsync(
+          `UPDATE messages
+           SET is_recalled = 1,
+               recalled_at = COALESCE(?, recalled_at),
+               recall_reason = COALESCE(?, recall_reason)
+           WHERE viewer_id = ? AND id = ?`,
+          [recalledAt ?? null, recallReason ?? null, viewerId, messageId],
+        );
+      } catch (e) {
+        console.warn("chat-cache: mark recalled failed", e);
+      }
+    });
+  });
 }
 
 // Wipe a user's cache. 传 viewerId 就能删掉没打开过的那个账号的库文件。
 export async function clearChatCache(viewerId?: string): Promise<void> {
+  // 等在途写事务结束：事务里把连接关掉，里面的语句 finalize 会失败
+  await writeQueue.catch(() => undefined);
+
   const handle = current;
   current = null;
 
   const targets = new Set<string>();
   if (handle) {
-    try {
-      handle.db.closeSync();
-    } catch {}
+    closeHandle(handle);
     targets.add(handle.viewerId);
   }
+  for (const stale of pendingCloses) {
+    closeHandle(stale);
+    targets.add(stale.viewerId);
+  }
+  pendingCloses = [];
+
   if (viewerId) targets.add(viewerId);
 
   for (const id of targets) {
