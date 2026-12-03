@@ -189,7 +189,11 @@ async function redirectToLogin(error: AxiosError): Promise<void> {
   // 无论是否真的执行跳转，都要打上标记：调用方靠它跳过 toast，
   // 并且据此刻意回滚乐观更新（见 lib/authGate.ts 的说明）。
   (error as AuthRedirectedError).authRedirected = true;
+  await expireSession();
+}
 
+/** 会话确实失效时的统一清理：socket 收到 401 也走这条，口径和 REST 一致 */
+export async function expireSession(): Promise<void> {
   if (authRedirectInFlight) return;
   authRedirectInFlight = true;
 
@@ -206,6 +210,19 @@ async function redirectToLogin(error: AxiosError): Promise<void> {
     setTimeout(() => {
       authRedirectInFlight = false;
     }, 1000);
+  }
+}
+
+/**
+ * socket 连不上时自救：用 refresh_token 换一个新 access token。
+ * 换不到就返回 null（说明 refresh_token 也不是这套后端签发的，或已失效），
+ * 由调用方决定收手 —— 别让连接无限重试。
+ */
+export async function refreshSessionForSocket(): Promise<string | null> {
+  try {
+    return await refreshAccessToken();
+  } catch {
+    return null;
   }
 }
 

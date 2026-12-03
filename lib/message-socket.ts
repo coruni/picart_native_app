@@ -1,10 +1,12 @@
-import { API_BASE_PATH } from "@/api/client";
+import { API_BASE_PATH, expireSession, refreshSessionForSocket } from "@/api/client";
 import { getAuthState } from "@/store/authStore";
 import { AppState, type AppStateStatus } from "react-native";
 import { io, type Socket } from "socket.io-client";
 
 const SOCKET_REQUEST_TIMEOUT = 10000;
 const RECONNECT_DELAY = 2000;
+// 401 后最多换两次 token：再不行就是 token 本身有问题，继续重试只会刷屏
+const MAX_AUTH_RETRIES = 2;
 
 export interface MessageSocketUser {
   id?: string;
@@ -108,6 +110,35 @@ function isErrorPayload(value: unknown): value is MessageSocketErrorPayload {
   return typeof code === "string" && /^[A-Z][A-Z0-9_]*$/.test(code);
 }
 
+function decodeBase64Url(input: string): string {
+  const base64 = input.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  const atobFn = (globalThis as { atob?: (value: string) => string }).atob;
+  if (!atobFn) throw new Error("atob unavailable");
+  return atobFn(padded);
+}
+
+/**
+ * connect_error 时打一行人话：token 里的 uid 是这套后端签发的凭证，
+ * 老 NestJS 的 token 只有 sub（数字 id）、有效期 30 天 —— 这种 token 换到
+ * testend 必然 Invalid token，光看「我传了 token」是看不出来的。
+ */
+function describeToken(token: string | null | undefined): string {
+  if (!token) return "没有 token";
+  const parts = token.split(".");
+  if (parts.length !== 3) return `不是 JWT（长度 ${token.length}）`;
+
+  try {
+    const payload = JSON.parse(decodeBase64Url(parts[1])) as Record<string, unknown>;
+    const exp = typeof payload.exp === "number" ? payload.exp : null;
+    const left = exp === null ? "无 exp" : `剩余 ${Math.round(exp - Date.now() / 1000)}s`;
+    const owner = payload.uid ? `uid=${String(payload.uid)}` : "无 uid（不是这套后端签发的）";
+    return `${owner} · ${left}`;
+  } catch {
+    return "载荷解析失败";
+  }
+}
+
 function resolveMessageSocketUrl(): string {
   const baseUrl = API_BASE_PATH || "https://localhost:3000";
   try {
@@ -138,6 +169,8 @@ class MessageSocketClient {
   private isManualDisconnect = false;
   private appStateSubscription: { remove: () => void } | null = null;
   private pendingListeners: PendingSocketListener[] = [];
+  private authRetryInFlight = false;
+  private authRetryCount = 0;
 
   connect(token: string): Socket {
     if (this.socket && this.token === token) {
@@ -151,6 +184,8 @@ class MessageSocketClient {
 
     this.token = token;
     this.isManualDisconnect = false;
+    this.authRetryCount = 0;
+    this.authRetryInFlight = false;
 
     this.socket = io(resolveMessageSocketUrl(), {
       path: "/socket.io/",
@@ -200,6 +235,7 @@ class MessageSocketClient {
     });
 
     this.socket.on("connect", () => {
+      this.authRetryCount = 0;
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
         this.reconnectTimer = null;
@@ -207,12 +243,22 @@ class MessageSocketClient {
     });
 
     this.socket.on("connect_error", (error: Error & { data?: unknown }) => {
-      // 401 = token 过期：留着让 socket.io 用最新 token 重试，别把连接判死刑
+      const data = error?.data as { status_code?: number } | undefined;
       console.warn(
         "MessageSocket: connect_error",
         error?.message,
-        (error as { data?: unknown })?.data,
+        data,
+        "| 后端:",
+        API_BASE_PATH,
+        "| token:",
+        describeToken(getAuthState().token ?? this.token),
       );
+
+      // 401 = token 被拒（过期，或压根不是这套后端签发的）。先换 token 再重连，
+      // 换不到就收手 —— 无限重连只会每 2 秒刷一条同样的日志。
+      if (data?.status_code === 401 || /invalid token|please log in/i.test(error?.message ?? "")) {
+        void this.handleAuthFailure(error?.message ?? "");
+      }
     });
 
     this.socket.on("error", (payload: MessageSocketErrorPayload) => {
@@ -253,6 +299,39 @@ class MessageSocketClient {
     }, RECONNECT_DELAY);
   }
 
+  /** 401：先拿 refresh_token 换新的 access token 再重连；换不到就按会话失效处理 */
+  private async handleAuthFailure(message: string): Promise<void> {
+    if (this.authRetryInFlight || this.isManualDisconnect) return;
+
+    if (this.authRetryCount >= MAX_AUTH_RETRIES) {
+      console.warn(
+        "MessageSocket: token 仍被拒，停止重连（大概率是用另一套后端签发的 token）",
+        message,
+      );
+      this.disconnect();
+      await expireSession();
+      return;
+    }
+
+    this.authRetryCount += 1;
+    this.authRetryInFlight = true;
+
+    try {
+      const nextToken = await refreshSessionForSocket();
+      if (!nextToken) {
+        console.warn("MessageSocket: 刷新 token 失败，按会话失效处理");
+        this.disconnect();
+        await expireSession();
+        return;
+      }
+
+      // auth 是函数，重连时会现取 store 里的新 token
+      this.socket?.connect();
+    } finally {
+      this.authRetryInFlight = false;
+    }
+  }
+
   disconnect() {
     this.isManualDisconnect = true;
 
@@ -268,6 +347,8 @@ class MessageSocketClient {
     this.socket = null;
     this.token = null;
     this.pendingListeners = [];
+    this.authRetryCount = 0;
+    this.authRetryInFlight = false;
   }
 
   /**

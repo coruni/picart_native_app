@@ -115,6 +115,7 @@ messageSocketClient.isConnected
 | 6 | `request()` 靠监听响应事件等回包 | 会把别人的广播当成回包（`privateMessage` 是同名广播） | 改成 ack 回调，错误帧按 `code` 转异常 |
 | 7 | `reconnectionAttempts: 5` + 固定 token | 断网久一点、token 过期后就永久离线，只能重启 App | 无限重连；`auth` 改成函数，每次重连现取 store 里的 token |
 | 8 | 只认 `res.data.data.data` | 后端删 `data` 后列表全空 | 读 `list`，`data` 兜底 |
+| 9 | 401 时无限重连、不换 token | 控制台每 2 秒一条 `Invalid token`，永远不会自己恢复 | 收到 401 先换 access token 再重连；连换两次仍失败就停连并按会话失效处理（清会话回登录页） |
 
 验证：用真实账号在 `testend.cerylab.com` 跑通两端 —— ack 回消息体、对端收到
 `privateMessage`（13 字段全 snake_case）、`readPrivateMessages` 回执、撤回、会话列表 `{data,list,meta}`。
@@ -125,6 +126,7 @@ messageSocketClient.isConnected
 | 现象 | 原因 |
 |---|---|
 | 连上了收不到事件 | namespace 写成 `/`（URL 少了 `/ws-message`） |
+| `Invalid token` 但确认传了 token | token 不是这套后端签发的，或已过期。看 `connect_error` 日志尾部：`token: 无 uid…` = 老 NestJS 的 token（只有 `sub`、数字 id、30 天有效期），换到新后端必然被拒；`剩余 -30s` = 过期 |
 | 400 带 Origin | 服务端 CORS 未修（需 ≥ commit `275becb`） |
 | 404 | path 写成 `/api/v1/socket.io/` |
 | 私信发送失败但连接正常 | 载荷字段名写成 camelCase，或 `to_user_id` 不是字符串 |
