@@ -3,9 +3,13 @@ import type { DtoTagDto } from "@/api/generated";
 import TopicListItem, {
     TopicListItemSkeleton,
 } from "@/components/topic/TopicListItem";
+import Button from "@/components/ui/Button";
+import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuthStore } from "@/store/authStore";
+import FireIcon from "@hugeicons/core-free-icons/FireIcon";
+import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,6 +20,8 @@ import {
     StyleSheet,
     View,
 } from "react-native";
+
+const PAGE_SIZE = 20;
 
 type TopicsTabProps = {
   refreshSignal?: number;
@@ -34,24 +40,42 @@ export default function TopicsTab({
   const [topics, setTopics] = useState<
     DtoTagDto[]
   >([]);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
 
-  const fetchTopics = useCallback(async () => {
-    if (!currentUserId || loadingRef.current) return;
-    loadingRef.current = true;
+  const fetchPage = useCallback(
+    async (nextPage: number, replace: boolean) => {
+      if (!currentUserId || loadingRef.current) return;
+      loadingRef.current = true;
+      if (!replace) setLoadingMore(true);
 
-    try {
-      // 后端关注话题接口一次返回全量，没有分页，不需要追加逻辑
-      const { data: res } = await api.tagControllerGetFollowedTags();
-      setTopics(res.data?.list ?? []);
-    } catch (error) {
-      console.error("TopicsTab fetchTopics:", error);
-      setTopics([]);
-    } finally {
-      loadingRef.current = false;
-      setInitialLoading(false);
-    }
-  }, [currentUserId]);
+      try {
+        // `/tag/followed` 是 page/limit 分页接口，meta.total_pages 决定还有没有下一页
+        const { data: res } = await api.tagControllerGetFollowedTags({
+          page: nextPage,
+          limit: PAGE_SIZE,
+          userId: String(currentUserId),
+        });
+        const list = res.data?.list ?? [];
+        const totalPages = res.data?.meta?.total_pages;
+
+        setTopics((prev) => (replace ? list : [...prev, ...list]));
+        setPage(nextPage);
+        setHasMore(nextPage < (totalPages ?? nextPage));
+      } catch (error) {
+        console.error("TopicsTab fetchPage:", error);
+        // 首屏失败清空；加载更多失败保持 hasMore，滑动可重试
+        if (replace) setTopics([]);
+      } finally {
+        loadingRef.current = false;
+        setInitialLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [currentUserId],
+  );
 
   // 挂载时拉一次；之后只在父组件下拉刷新（refreshSignal 自增）时再拉。
   // 合成一个 effect：分开写会在「挂载时 refreshSignal 已非 0」的场景下双发请求。
@@ -61,10 +85,16 @@ export default function TopicsTab({
     fetchedSignalRef.current = refreshSignal;
 
     const task = setTimeout(() => {
-      void fetchTopics();
+      setHasMore(true);
+      void fetchPage(1, true);
     }, 0);
     return () => clearTimeout(task);
-  }, [fetchTopics, refreshSignal]);
+  }, [fetchPage, refreshSignal]);
+
+  const handleEndReached = useCallback(() => {
+    if (loadingRef.current || !hasMore) return;
+    void fetchPage(page + 1, false);
+  }, [fetchPage, hasMore, page]);
 
   const renderItem: ListRenderItem<DtoTagDto> =
     useCallback(
@@ -94,12 +124,39 @@ export default function TopicsTab({
       ListEmptyComponent={
         !initialLoading ? (
           <View style={styles.emptyWrap}>
-            <ThemedText size={14} color={theme.secondary}>
-              {t("noContent")}
+            <ThemedText
+              size={14}
+              color={theme.secondary}
+              style={styles.emptyText}
+            >
+              {t("topicsPage.emptyFollowed")}
             </ThemedText>
+            <Button
+              size="sm"
+              variant="outline"
+              tone="primary"
+              icon={FireIcon}
+              label={t("topicsPage.exploreHot")}
+              onPress={() =>
+                router.push({
+                  pathname: "/topics",
+                  params: { mode: "hot" },
+                })
+              }
+            />
           </View>
         ) : null
       }
+      ListFooterComponent={
+        topics.length > 0 ? (
+          <ListFooterLoadingComponent
+            loading={loadingMore}
+            hasMore={hasMore}
+          />
+        ) : null
+      }
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.4}
       nestedScrollEnabled
       showsVerticalScrollIndicator={false}
       onScroll={onContentScroll}
@@ -114,5 +171,6 @@ export default function TopicsTab({
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
   container: { paddingVertical: 12 },
-  emptyWrap: { paddingTop: 48, alignItems: "center" },
+  emptyWrap: { paddingTop: 48, alignItems: "center", gap: 12 },
+  emptyText: { paddingHorizontal: 32, textAlign: "center" },
 });

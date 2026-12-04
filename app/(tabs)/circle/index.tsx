@@ -193,7 +193,6 @@ const ArticleList = React.memo(function ArticleList({
       scrollEventThrottle={16}
       nestedScrollEnabled
       bounces={false}
-      
       refreshControl={
         <RefreshControl
           refreshing={refreshing}

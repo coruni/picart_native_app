@@ -16,6 +16,8 @@ import {
   NestedScrollView,
   NestedScrollViewHeader,
 } from "@sdcx/nested-scroll";
+import { PullToRefresh } from "@sdcx/pull-to-refresh";
+import { NativePullToRefreshHeader } from "@/components/profile/NativePullToRefreshHeader";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, Slot, useLocalSearchParams } from "expo-router";
 import React, {
@@ -46,11 +48,14 @@ import { TabBar } from "react-native-tab-view";
 type TagDetail = DtoTagDto;
 export type TopicSort = "popular" | "latest";
 
-export const HERO_HEIGHT = 248;
+export const HERO_HEIGHT = 208;
+// 下拉时头图等比放大补住内容下沉露出的那一段，不再留纯色填充
 const NAV_BAR_HEIGHT = 46; // navIcon(40) + 顶部留白(6)
 export const TAB_HEIGHT = 40;
 const CONTENT_TOP_RADIUS = 20;
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
+// 下拉刷新最短展示时长：让原生菊花的出现/收起有稳定节奏
+const MIN_REFRESH_VISIBLE_MS = 350;
 
 export interface TopicContextType {
   tagId: string;
@@ -63,6 +68,8 @@ export interface TopicContextType {
   tabViewPositionRef: React.MutableRefObject<
     Animated.AnimatedInterpolation<number> | null
   >;
+  /** 下拉刷新信号：只有当前 tab 的计数自增，对应列表据此重拉 */
+  tabRefreshSignals: Record<string, number>;
 }
 
 export const TopicContext = createContext<TopicContextType | null>(null);
@@ -148,6 +155,17 @@ export default function TopicLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
   const [heroAccentColor, setHeroAccentColor] = useState<string>(theme.muted);
+  // 下拉刷新：与 profile / user 页同一套做法——刷新头挂在外层，各 tab 收 signal 自己重拉
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshingRef = useRef(false);
+  const [tabRefreshSignals, setTabRefreshSignals] = useState<
+    Record<string, number>
+  >(() => ({ popular: 0, latest: 0 }));
+  // 下拉位移（px）：由原生刷新头回报，驱动话题信息跟着下沉
+  // 惰性初始化：Animated.Value 是不可变对象，放 state 里比 useRef().current 少一次渲染期读取
+  const [pullDistance] = useState(() => new Animated.Value(0));
+  const isPullingRef = useRef(false);
+  const lastPullDistanceRef = useRef(0);
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const tabViewPositionRef =
@@ -171,22 +189,19 @@ export default function TopicLayout() {
     [t],
   );
 
-  // 拉取话题详情刷新计数 / isFollowed
-  useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const { data: res } = await api.tagControllerFindOne({ id: String(id) });
-        if (!active) return;
-        if (res?.data) setTag(res.data as TagDetail);
-      } catch {
-        // 静默失败，保留序列化传入的初值
-      }
-    })();
-    return () => {
-      active = false;
-    };
+  // 拉取话题详情刷新计数 / isFollowed（首次进入与下拉刷新共用）
+  const fetchTag = useCallback(async () => {
+    try {
+      const { data: res } = await api.tagControllerFindOne({ id: String(id) });
+      if (res?.data) setTag(res.data as TagDetail);
+    } catch {
+      // 静默失败，保留序列化传入的初值
+    }
   }, [id]);
+
+  useEffect(() => {
+    void fetchTag();
+  }, [fetchTag]);
 
   useEffect(() => {
     const sub = scrollY.addListener(({ value }) => {
@@ -248,8 +263,31 @@ export default function TopicLayout() {
     outputRange: [1, 0],
     extrapolate: "clamp",
   });
-  // 话题信息现在盖在内容层上面，需要跟着上滑
-  const heroContentTranslateY = Animated.multiply(scrollY, -1);
+  // 话题信息是独立于滚动容器的一层：上滑位移（负）+ 下拉位移（正），下拉时整块跟着手势下沉
+  const heroContentTranslateY = Animated.add(
+    Animated.multiply(scrollY, -1),
+    pullDistance,
+  );
+  // 下拉位移 -> 头图 transform：与 profile 封面同一套算法（中心缩放 + 半程位移补偿），
+  // 缩放后底边正好多出「下拉距离」那么多，补齐内容下沉露出的空档
+  const heroPullTranslateY = useMemo(
+    () =>
+      pullDistance.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, 0.5],
+        extrapolate: "extend",
+      }),
+    [pullDistance],
+  );
+  const heroPullScale = useMemo(
+    () =>
+      pullDistance.interpolate({
+        inputRange: [0, 1],
+        outputRange: [1, 1 + 1 / HERO_HEIGHT],
+        extrapolate: "extend",
+      }),
+    [pullDistance],
+  );
   const collapsedHeaderOpacity = scrollY.interpolate({
     inputRange: [COLLAPSE_RANGE * 0.35, COLLAPSE_RANGE * 0.75],
     outputRange: [0, 1],
@@ -330,6 +368,63 @@ export default function TopicLayout() {
     }
   }, [id]);
 
+  // 下拉刷新：刷新话题详情 + 让当前 tab 的列表重拉；其它 tab 的 signal 不动，不会被误刷
+  const handleRefresh = useCallback(async () => {
+    if (refreshingRef.current) return;
+
+    refreshingRef.current = true;
+    setRefreshing(true);
+
+    const activeKey = routes[tabIndex]?.key ?? "popular";
+    setTabRefreshSignals((prev) => ({
+      ...prev,
+      [activeKey]: (prev[activeKey] ?? 0) + 1,
+    }));
+
+    const startedAt = Date.now();
+    await fetchTag();
+
+    // 补足最短展示时长，避免请求太快时菊花一闪而过
+    const remaining = MIN_REFRESH_VISIBLE_MS - (Date.now() - startedAt);
+    if (remaining > 0) {
+      await new Promise((resolve) => setTimeout(resolve, remaining));
+    }
+
+    refreshingRef.current = false;
+    isPullingRef.current = false;
+    lastPullDistanceRef.current = 0;
+    setRefreshing(false);
+
+    // 刷新结束后原生容器回弹期间不再上报位移，这里把下拉位移收回去
+    Animated.timing(pullDistance, {
+      toValue: 0,
+      duration: 250,
+      useNativeDriver: false,
+    }).start();
+  }, [fetchTag, pullDistance, routes, tabIndex]);
+
+  // 原生给的是「已下拉距离」，库回调里取了负号；< 0.5px 视为回弹到位
+  const handlePullOffsetChanged = useCallback(
+    (offset: number) => {
+      const pullDown = Math.max(-offset, 0);
+      const pulling = pullDown > 0.5;
+      const next = pulling ? pullDown : 0;
+
+      // 亚像素抖动直接丢掉：每帧最多一次桥接，别让 setValue 空转
+      if (
+        pulling === isPullingRef.current &&
+        Math.abs(next - lastPullDistanceRef.current) < 0.5
+      ) {
+        return;
+      }
+
+      isPullingRef.current = pulling;
+      lastPullDistanceRef.current = next;
+      pullDistance.setValue(next);
+    },
+    [pullDistance],
+  );
+
   const contextValue = useMemo<TopicContextType>(
     () => ({
       tagId,
@@ -340,8 +435,18 @@ export default function TopicLayout() {
       scrollY,
       tabIndexAnim,
       tabViewPositionRef,
+      tabRefreshSignals,
     }),
-    [tagId, tag, tabIndex, routes, scrollY, tabIndexAnim, tabViewPositionRef],
+    [
+      tagId,
+      tag,
+      tabIndex,
+      routes,
+      scrollY,
+      tabIndexAnim,
+      tabViewPositionRef,
+      tabRefreshSignals,
+    ],
   );
 
   return (
@@ -361,163 +466,183 @@ export default function TopicLayout() {
             },
           ]}
         >
-          <NestedScrollView
-            bounces={false}
-            style={styles.scrollLayer}
-            contentContainerStyle={[
-              styles.nestedContent,
-              { minHeight: scrollViewportHeight },
-            ]}
+          <PullToRefresh
+            header={
+              <NativePullToRefreshHeader
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                onPullOffsetChanged={handlePullOffsetChanged}
+              />
+            }
           >
-            <NestedScrollViewHeader
-              onScroll={handleHeaderScroll}
-              stickyHeaderBeginIndex={1}
-              stickyHeaderHeight={TAB_HEIGHT}
-            >
-              <View style={{ height: heroSpacerHeight }} />
-              <View
-                pointerEvents="box-none"
-                style={[
-                  styles.tabSurface,
-                  {
-                    backgroundColor: theme.card,
-                    borderTopLeftRadius: CONTENT_TOP_RADIUS,
-                    borderTopRightRadius: CONTENT_TOP_RADIUS,
-                  },
-                ]}
-              >
-                <TabBar
-                  navigationState={{ index: tabIndex, routes }}
-                  position={
-                    (tabViewPositionRef.current ??
-                      tabIndexAnim) as Animated.AnimatedInterpolation<number>
-                  }
-                  onTabPress={({ route }) => {
-                    const idx = routes.findIndex((r) => r.key === route.key);
-                    if (idx !== -1) setTabIndex(idx);
-                  }}
-                  jumpTo={(key) => {
-                    const idx = routes.findIndex((r) => r.key === key);
-                    if (idx !== -1) setTabIndex(idx);
-                  }}
-                  layout={{ width: windowWidth, height: TAB_HEIGHT }}
-                  style={[styles.tabBar, { backgroundColor: theme.card }]}
-                  tabStyle={styles.tabStyle}
-                  renderIndicator={({ getTabWidth }) => {
-                    const pos = tabViewPositionRef.current ?? tabIndexAnim;
-                    const inputRange = routes.map((_, i) => i);
-                    const outputRange = inputRange.map((i) => {
-                      let offset = 0;
-                      for (let j = 0; j < i; j++) {
-                        offset += getTabWidth(j);
-                      }
-                      return offset + getTabWidth(i) / 2 - 10;
-                    });
-                    const translateX =
-                      inputRange.length >= 2
-                        ? pos.interpolate({ inputRange, outputRange })
-                        : (outputRange[0] ?? 0);
-                    return (
-                      <Animated.View
-                        style={[
-                          styles.tabIndicator,
-                          {
-                            transform: [{ translateX }],
-                            backgroundColor: theme.primary,
-                          },
-                        ]}
-                      />
-                    );
-                  }}
-                  renderTabBarItem={({ route, onPress, onLayout }) => {
-                    const idx = routes.findIndex((r) => r.key === route.key);
-                    const isFocused = idx === tabIndex;
-                    return (
-                      <Pressable
-                        key={route.key}
-                        onLayout={onLayout}
-                        onPress={onPress}
-                        style={styles.tabButton}
-                      >
-                        <ThemedText
-                          fontWeight="600"
-                          color={isFocused ? theme.primary : theme.secondary}
-                        >
-                          {route.title}
-                        </ThemedText>
-                      </Pressable>
-                    );
-                  }}
-                />
-              </View>
-            </NestedScrollViewHeader>
-
-            <View
-              style={[
-                styles.slotWrap,
-                { minHeight: tabViewMinHeight, backgroundColor: theme.card },
+            <NestedScrollView
+              bounces={false}
+              style={styles.scrollLayer}
+              contentContainerStyle={[
+                styles.nestedContent,
+                { minHeight: scrollViewportHeight },
               ]}
             >
-              {/* 与 circle 一致：TabView 放在子路由里（[id].tsx），layout 只负责
-                  吸顶 TabBar 和渲染子路由，避免 Slot 在多个 scene 里被重复挂载 */}
-              <Slot />
-            </View>
-          </NestedScrollView>
+              <NestedScrollViewHeader
+                onScroll={handleHeaderScroll}
+                stickyHeaderBeginIndex={1}
+                stickyHeaderHeight={TAB_HEIGHT}
+              >
+                <View style={{ height: heroSpacerHeight }} />
+                <View
+                  pointerEvents="box-none"
+                  style={[
+                    styles.tabSurface,
+                    {
+                      backgroundColor: theme.card,
+                      borderTopLeftRadius: CONTENT_TOP_RADIUS,
+                      borderTopRightRadius: CONTENT_TOP_RADIUS,
+                    },
+                  ]}
+                >
+                  <TabBar
+                    navigationState={{ index: tabIndex, routes }}
+                    position={
+                      (tabViewPositionRef.current ??
+                        tabIndexAnim) as Animated.AnimatedInterpolation<number>
+                    }
+                    onTabPress={({ route }) => {
+                      const idx = routes.findIndex((r) => r.key === route.key);
+                      if (idx !== -1) setTabIndex(idx);
+                    }}
+                    jumpTo={(key) => {
+                      const idx = routes.findIndex((r) => r.key === key);
+                      if (idx !== -1) setTabIndex(idx);
+                    }}
+                    layout={{ width: windowWidth, height: TAB_HEIGHT }}
+                    style={[styles.tabBar, { backgroundColor: theme.card }]}
+                    tabStyle={styles.tabStyle}
+                    renderIndicator={({ getTabWidth }) => {
+                      const pos = tabViewPositionRef.current ?? tabIndexAnim;
+                      const inputRange = routes.map((_, i) => i);
+                      const outputRange = inputRange.map((i) => {
+                        let offset = 0;
+                        for (let j = 0; j < i; j++) {
+                          offset += getTabWidth(j);
+                        }
+                        return offset + getTabWidth(i) / 2 - 10;
+                      });
+                      const translateX =
+                        inputRange.length >= 2
+                          ? pos.interpolate({ inputRange, outputRange })
+                          : (outputRange[0] ?? 0);
+                      return (
+                        <Animated.View
+                          style={[
+                            styles.tabIndicator,
+                            {
+                              transform: [{ translateX }],
+                              backgroundColor: theme.primary,
+                            },
+                          ]}
+                        />
+                      );
+                    }}
+                    renderTabBarItem={({ route, onPress, onLayout }) => {
+                      const idx = routes.findIndex((r) => r.key === route.key);
+                      const isFocused = idx === tabIndex;
+                      return (
+                        <Pressable
+                          key={route.key}
+                          onLayout={onLayout}
+                          onPress={onPress}
+                          style={styles.tabButton}
+                        >
+                          <ThemedText
+                            fontWeight="600"
+                            color={isFocused ? theme.primary : theme.secondary}
+                          >
+                            {route.title}
+                          </ThemedText>
+                        </Pressable>
+                      );
+                    }}
+                  />
+                </View>
+              </NestedScrollViewHeader>
+
+              <View
+                style={[
+                  styles.slotWrap,
+                  { minHeight: tabViewMinHeight, backgroundColor: theme.card },
+                ]}
+              >
+                {/* 与 circle 一致：TabView 放在子路由里（[id].tsx），layout 只负责
+                    吸顶 TabBar 和渲染子路由，避免 Slot 在多个 scene 里被重复挂载 */}
+                <Slot />
+              </View>
+            </NestedScrollView>
+          </PullToRefresh>
         </View>
 
-        {/* Hero 背景层：只放图片，位于内容层下面 */}
-        <View
-          pointerEvents="none"
-          style={[styles.hero, { backgroundColor: theme.muted }]}
-        >
-          <View style={styles.heroImageLayer}>
-            {!!cover && (
-              <AsyncImage
-                source={{ uri: cover }}
-                style={styles.heroCoverImage}
-                contentFit="cover"
-                showLoading={false}
-                transition={0}
-                cachePolicy="memory-disk"
-              />
-            )}
-            {!!cover && (
-              <Animated.View
-                style={[styles.heroBlurLayer, { opacity: heroContentOpacity }]}
-              >
+        {/* Hero 背景层：只放图片，位于内容层下面。下拉时整层等比放大补住露出的那一段 */}
+        <View pointerEvents="none" style={styles.hero}>
+          <Animated.View
+            style={[
+              styles.heroPullLayer,
+              {
+                backgroundColor: heroAccentColor,
+                transform: [
+                  { translateY: heroPullTranslateY },
+                  { scale: heroPullScale },
+                ],
+              },
+            ]}
+          >
+            <View style={styles.heroImageLayer}>
+              {!!cover && (
                 <AsyncImage
                   source={{ uri: cover }}
                   style={styles.heroCoverImage}
                   contentFit="cover"
                   showLoading={false}
                   transition={0}
-                  blurRadius={24}
                   cachePolicy="memory-disk"
                 />
+              )}
+              {!!cover && (
+                <Animated.View
+                  style={[styles.heroBlurLayer, { opacity: heroContentOpacity }]}
+                >
+                  <AsyncImage
+                    source={{ uri: cover }}
+                    style={styles.heroCoverImage}
+                    contentFit="cover"
+                    showLoading={false}
+                    transition={0}
+                    blurRadius={24}
+                    cachePolicy="memory-disk"
+                  />
+                </Animated.View>
+              )}
+              <Animated.View
+                style={[styles.heroMaskLayer, { opacity: heroContentOpacity }]}
+              >
+                <LinearGradient
+                  colors={heroMaskColors}
+                  locations={[0, 0.56, 1]}
+                  start={{ x: 0.5, y: 1 }}
+                  end={{ x: 0.5, y: 0 }}
+                  style={StyleSheet.absoluteFill}
+                />
               </Animated.View>
-            )}
-            <Animated.View
-              style={[styles.heroMaskLayer, { opacity: heroContentOpacity }]}
-            >
-              <LinearGradient
-                colors={heroMaskColors}
-                locations={[0, 0.56, 1]}
-                start={{ x: 0.5, y: 1 }}
-                end={{ x: 0.5, y: 0 }}
-                style={StyleSheet.absoluteFill}
+              {/* 上滑收起时渐显的 primary 覆盖层 */}
+              <Animated.View
+                style={[
+                  styles.heroPrimaryLayer,
+                  {
+                    backgroundColor: colors.primary,
+                    opacity: collapsedHeaderOpacity,
+                  },
+                ]}
               />
-            </Animated.View>
-            {/* 上滑收起时渐显的 primary 覆盖层 */}
-            <Animated.View
-              style={[
-                styles.heroPrimaryLayer,
-                {
-                  backgroundColor: colors.primary,
-                  opacity: collapsedHeaderOpacity,
-                },
-              ]}
-            />
-          </View>
+            </View>
+          </Animated.View>
         </View>
 
         {/* Hero 交互层：盖在内容层上面，空白处触摸穿透 */}
@@ -603,7 +728,7 @@ export default function TopicLayout() {
               </View>
               <View pointerEvents="none" style={styles.heroInfoText}>
                 <ThemedText
-                  size={22}
+                  size={18}
                   color="white"
                   fontWeight="700"
                   numberOfLines={1}
@@ -617,19 +742,6 @@ export default function TopicLayout() {
                   })}
                 </ThemedText>
               </View>
-
-              <Button
-                size="sm"
-                shape="pill"
-                tone="primary"
-                variant={isFollowed ? "outline" : "primary"}
-                loading={followLoading}
-                label={
-                  isFollowed ? t("followsPage.followed") : t("article.follow")
-                }
-                icon={isFollowed ? Tick02Icon : UserAdd01Icon}
-                onPress={handleToggleFollow}
-              />
             </View>
 
             {!!description && (
@@ -644,6 +756,22 @@ export default function TopicLayout() {
                 </ThemedText>
               </View>
             )}
+
+            {/* 关注按钮放到信息下方、通栏 */}
+            <Button
+              size="sm"
+              shape="pill"
+              tone="primary"
+              variant={isFollowed ? "outline" : "primary"}
+              loading={followLoading}
+              fullWidth
+              style={styles.followButton}
+              label={
+                isFollowed ? t("followsPage.followed") : t("article.follow")
+              }
+              icon={isFollowed ? Tick02Icon : UserAdd01Icon}
+              onPress={handleToggleFollow}
+            />
           </Animated.View>
         </View>
       </SafeAreaView>
@@ -652,7 +780,7 @@ export default function TopicLayout() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, overflow: "hidden" },
   flex1: { flex: 1 },
 
   contentShell: {
@@ -677,8 +805,16 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: HERO_HEIGHT,
-    overflow: "hidden",
+    // 不裁切：下拉时整层靠 transform 等比放大，裁切只会让 GPU 多走一遍离屏合成
+    overflow: "visible",
     zIndex: 1,
+  },
+  heroPullLayer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: HERO_HEIGHT,
   },
   heroOverlay: {
     position: "absolute",
@@ -695,7 +831,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: HERO_HEIGHT,
-    overflow: "hidden",
+    overflow: "visible",
     zIndex: 0,
   },
   heroMaskLayer: { ...StyleSheet.absoluteFill },
@@ -751,7 +887,7 @@ const styles = StyleSheet.create({
   heroContent: {
     paddingHorizontal: 16,
     paddingBottom: 14,
-    marginBottom: TAB_HEIGHT,
+    marginBottom: 18,
     gap: 10,
     zIndex: 2,
   },
@@ -761,9 +897,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   topicAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 10,
     overflow: "hidden",
   },
   heroInfoText: {
@@ -772,6 +908,9 @@ const styles = StyleSheet.create({
   },
   heroDescription: {
     lineHeight: 18,
+  },
+  followButton: {
+    height: 32,
   },
   fullSize: { width: "100%", height: "100%" },
 

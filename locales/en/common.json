@@ -61,7 +61,17 @@
   "goLogin": "Login",
   "followTopics": {
     "title": "Followed topics",
+    "seeMore": "See more",
     "meta": "{{articles}} posts / {{followers}} members"
+  },
+  "topicsPage": {
+    "followedTitle": "My topics",
+    "hotTitle": "Trending topics",
+    "emptyFollowed": "You haven't followed any topics yet",
+    "emptyHot": "No trending topics yet",
+    "exploreHot": "Discover trending topics",
+    "loadFailed": "Failed to load, please try again later",
+    "retry": "Reload"
   },
   "topic": {
     "followFailed": "Action failed, please try again"

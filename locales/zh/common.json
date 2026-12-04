@@ -61,7 +61,17 @@
   "goLogin": "去登录",
   "followTopics": {
     "title": "关注的话题",
+    "seeMore": "查看更多",
     "meta": "{{articles}} 投稿数 / {{followers}} 成员数"
+  },
+  "topicsPage": {
+    "followedTitle": "我的话题",
+    "hotTitle": "热门话题",
+    "emptyFollowed": "你还没有关注任何话题",
+    "emptyHot": "暂无热门话题",
+    "exploreHot": "去发现热门话题",
+    "loadFailed": "加载失败，请稍后重试",
+    "retry": "重新加载"
   },
   "topic": {
     "followFailed": "操作失败，请稍后重试"
