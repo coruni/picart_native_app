@@ -222,7 +222,18 @@ export default function ProfileScreen() {
 
   const [tabIndex, setTabIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshSignal, setRefreshSignal] = useState(0);
+  // 每个 tab 各存一个刷新信号：下拉只让当前 tab 的 signal 变化，
+  // 其它 tab 的 signal 保持原值，它们的 effect 不会因为父组件重渲染而重跑。
+  const [tabRefreshSignals, setTabRefreshSignals] = useState<
+    Record<ProfileTabRoute["key"], number>
+  >({
+    posts: 0,
+    comments: 0,
+    favorites: 0,
+    topics: 0,
+    collections: 0,
+    history: 0,
+  });
   const [viewportHeight, setViewportHeight] = useState(layout.height);
   const [heroAccentColor, setHeroAccentColor] = useState<string>(
     HERO_FALLBACK_COLOR,
@@ -508,7 +519,12 @@ export default function ProfileScreen() {
 
     refreshingRef.current = true;
     setRefreshing(true);
-    setRefreshSignal((value) => value + 1);
+    // 只刷新当前 tab：各 tab 的 signal 分开存，其它 tab 的值不动，挂在上面的 effect 就不会跟着触发
+    const activeKey = tabRoutes[tabIndex]?.key ?? "posts";
+    setTabRefreshSignals((prev) => ({
+      ...prev,
+      [activeKey]: (prev[activeKey] ?? 0) + 1,
+    }));
 
     const startedAt = Date.now();
     try {
@@ -537,7 +553,7 @@ export default function ProfileScreen() {
 
     // 头像透明度归位(scrollY=0 时应为 1)
     setAvatarVisible(true);
-  }, [refreshProfile, pullDistance, setAvatarVisible]);
+  }, [refreshProfile, pullDistance, setAvatarVisible, tabIndex, tabRoutes]);
 
   const handleTabScroll = useCallback(
     (key: ProfileTabRoute["key"], event: ContentScrollEvent) => {
@@ -556,42 +572,42 @@ export default function ProfileScreen() {
         case "posts":
           return (
             <PostsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.posts}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "comments":
           return (
             <CommentsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.comments}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "favorites":
           return (
             <FavoritesTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.favorites}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "topics":
           return (
             <TopicsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.topics}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "collections":
           return (
             <CollectionsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.collections}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "history":
           return (
             <HistoryTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.history}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
@@ -599,7 +615,7 @@ export default function ProfileScreen() {
           return null;
       }
     },
-    [handleTabScroll, refreshSignal],
+    [handleTabScroll, tabRefreshSignals],
   );
 
   const handleTabIndexChange = useCallback((nextIndex: number) => {
