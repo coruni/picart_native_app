@@ -428,24 +428,24 @@ export default function UserScreen() {
       { key: "posts", title: t("profilePage.tabs.posts") },
     ];
 
-    if (isViewingSelf || profile?.config) {
-      const config = profile?.config;
-      if (isViewingSelf || !config?.hide_comments) {
-        routes.push({ key: "comments", title: t("profilePage.tabs.comments") });
-      }
-      if (isViewingSelf || !config?.hide_favorites) {
-        routes.push({
-          key: "favorites",
-          title: t("profilePage.tabs.favorites"),
-        });
-      }
-      if (isViewingSelf || !config?.hide_tags) {
-        routes.push({ key: "topics", title: t("profilePage.tabs.topics") });
-      }
-      routes.push({ key: "collections", title: t("profilePage.tabs.collections") });
-      if (isViewingSelf) {
-        routes.push({ key: "history", title: t("profilePage.tabs.history") });
-      }
+    // config 不是每个接口都会回（GET /user/{id} 可能整个省略），不能拿它是否存在来决定要不要出 tab。
+    // hide_* 只是「隐藏某个板块」的开关：字段缺失 = 没开隐藏 = 正常显示。
+    const config = profile?.config;
+    if (isViewingSelf || !config?.hide_comments) {
+      routes.push({ key: "comments", title: t("profilePage.tabs.comments") });
+    }
+    if (isViewingSelf || !config?.hide_favorites) {
+      routes.push({
+        key: "favorites",
+        title: t("profilePage.tabs.favorites"),
+      });
+    }
+    if (isViewingSelf || !config?.hide_tags) {
+      routes.push({ key: "topics", title: t("profilePage.tabs.topics") });
+    }
+    routes.push({ key: "collections", title: t("profilePage.tabs.collections") });
+    if (isViewingSelf) {
+      routes.push({ key: "history", title: t("profilePage.tabs.history") });
     }
 
     return routes;

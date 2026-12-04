@@ -223,10 +223,6 @@ function TopicResults({ keyword }: { keyword: string }) {
     [keyword],
   );
 
-  const handleTopicFollowChange = useCallback((topic: Topic) => {
-    setItems((prev) => prev.map((item) => (item.id === topic.id ? topic : item)));
-  }, []);
-
   useEffect(() => {
     fetchData(true);
   }, [fetchData]);
@@ -246,11 +242,7 @@ function TopicResults({ keyword }: { keyword: string }) {
       data={items}
       keyExtractor={(item) => String(item.id)}
       renderItem={({ item }) => (
-        <TopicListItem
-          topic={item}
-          compact
-          onFollowChange={handleTopicFollowChange}
-        />
+        <TopicListItem topic={item} showChevron compact />
       )}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -470,12 +462,6 @@ export default function SearchScreen() {
       })
       .catch(() => {})
       .finally(() => setRecommendLoading(false));
-  }, []);
-
-  const handleRecommendFollowChange = useCallback((topic: Topic) => {
-    setRecommendTopics((prev) =>
-      prev.map((item) => (item.id === topic.id ? topic : item)),
-    );
   }, []);
 
   const submitSearch = useCallback((word: string) => {
@@ -800,7 +786,6 @@ export default function SearchScreen() {
                     key={topic.id}
                     topic={topic}
                     showChevron
-                    onFollowChange={handleRecommendFollowChange}
                   />
                 ))}
           </View>

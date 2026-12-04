@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **organization_name** | **string** |  | [optional] [default to undefined]
 **real_name** | **string** |  | [optional] [default to undefined]
 **slogan** | **string** |  | [optional] [default to undefined]
-**type** | **string** |  | [default to undefined]
+**type** | **string** | Type 认证身份类型 code，**必须是 GET /user/certification/types 里返回的某个 code** （2026-12-02：身份有多种，存表可后台增减，客户端不要写死）。 传不存在的 code → 10008；传已停用（enabled&#x3D;false）的 code → 20032。 | [default to undefined]
 
 ## Example
 

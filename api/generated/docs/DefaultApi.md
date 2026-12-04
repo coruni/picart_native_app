@@ -267,6 +267,7 @@ All URIs are relative to *http://localhost*
 |[**uploadControllerUploadAvatar**](#uploadcontrolleruploadavatar) | **POST** /upload/avatar | 上传头像（走图片审核，固定 scene&#x3D;avatar，不加水印）|
 |[**uploadControllerUploadFile**](#uploadcontrolleruploadfile) | **POST** /upload/file | 上传文件|
 |[**userCertificationControllerFindMine**](#usercertificationcontrollerfindmine) | **GET** /user/certification/me | 我的认证记录|
+|[**userCertificationControllerFindTypes**](#usercertificationcontrollerfindtypes) | **GET** /user/certification/types | 可申请的认证身份类型|
 |[**userControllerApply**](#usercontrollerapply) | **POST** /user/certification/apply | 提交认证申请|
 |[**userControllerAudit**](#usercontrolleraudit) | **PATCH** /user/certification/admin/applications/{id}/audit | 认证审核|
 |[**userControllerBatchCheckMembershipStatus**](#usercontrollerbatchcheckmembershipstatus) | **POST** /user/membership/batch-check | 批量会员状态检查|
@@ -15736,14 +15737,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let did: string; //设备标识（**必填**，请求头 `did`，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.qqOAuthControllerWebURL(
-    did,
     authorization,
     deviceId,
     deviceName,
@@ -15755,7 +15754,6 @@ const { status, data } = await apiInstance.qqOAuthControllerWebURL(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **did** | [**string**] | 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -19351,6 +19349,73 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **userCertificationControllerFindTypes**
+> UserCertificationControllerFindTypes200Response userCertificationControllerFindTypes()
+
+
+
+### Example
+
+```typescript
+import {
+    DefaultApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new DefaultApi(configuration);
+
+let authorization: string; // (optional) (default to 'Bearer {{token}}')
+let deviceId: string; // (optional) (default to '{{deviceId}}')
+let deviceName: string; // (optional) (default to '{{deviceName}}')
+let deviceType: string; // (optional) (default to '{{deviceType}}')
+
+const { status, data } = await apiInstance.userCertificationControllerFindTypes(
+    authorization,
+    deviceId,
+    deviceName,
+    deviceType
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
+| **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
+| **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
+| **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
+
+
+### Return type
+
+**UserCertificationControllerFindTypes200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+|**400** | Invalid request (10001) |  -  |
+|**401** | Unauthorized (10002) |  -  |
+|**403** | Permission denied (10003) |  -  |
+|**404** | Resource not found (10004) |  -  |
+|**409** | Resource conflict (10005) |  -  |
+|**429** | Too many requests, please try again later (10006) |  -  |
+|**500** | Internal server error (10007) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **userControllerApply**
 > UserControllerGetMyCertification200Response userControllerApply(dtoApplyCertificationRequest)
 
@@ -20592,14 +20657,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let did: string; //设备标识（**必填**，请求头 `did`，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerGetGithubOAuthUrl(
-    did,
     authorization,
     deviceId,
     deviceName,
@@ -20611,7 +20674,6 @@ const { status, data } = await apiInstance.userControllerGetGithubOAuthUrl(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **did** | [**string**] | 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
@@ -21637,15 +21699,15 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let dtoLoginRequest: DtoLoginRequest; //
-let deviceId: string; //设备标识，缺省 default (optional) (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
+let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerLogin(
     dtoLoginRequest,
-    deviceId,
     authorization,
+    deviceId,
     deviceName,
     deviceType
 );
@@ -21656,8 +21718,8 @@ const { status, data } = await apiInstance.userControllerLogin(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **dtoLoginRequest** | **DtoLoginRequest**|  | |
-| **deviceId** | [**string**] | 设备标识，缺省 default | (optional) defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
+| **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
 | **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
 
@@ -21774,16 +21836,16 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let deviceId: string; //设备标识 (default to undefined)
 let dtoRefreshTokenRequest: DtoRefreshTokenRequest; //
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
+let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.userControllerRefreshToken(
-    deviceId,
     dtoRefreshTokenRequest,
     authorization,
+    deviceId,
     deviceName,
     deviceType
 );
@@ -21794,8 +21856,8 @@ const { status, data } = await apiInstance.userControllerRefreshToken(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **dtoRefreshTokenRequest** | **DtoRefreshTokenRequest**|  | |
-| **deviceId** | [**string**] | 设备标识 | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
+| **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|
 | **deviceType** | [**string**] |  | (optional) defaults to '{{deviceType}}'|
 
@@ -23484,14 +23546,12 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let did: string; //设备标识（**必填**，请求头 `did`，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required (default to undefined)
 let authorization: string; // (optional) (default to 'Bearer {{token}}')
 let deviceId: string; // (optional) (default to '{{deviceId}}')
 let deviceName: string; // (optional) (default to '{{deviceName}}')
 let deviceType: string; // (optional) (default to '{{deviceType}}')
 
 const { status, data } = await apiInstance.wechatOAuthControllerWebURL(
-    did,
     authorization,
     deviceId,
     deviceName,
@@ -23503,7 +23563,6 @@ const { status, data } = await apiInstance.wechatOAuthControllerWebURL(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **did** | [**string**] | 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required | defaults to undefined|
 | **authorization** | [**string**] |  | (optional) defaults to 'Bearer {{token}}'|
 | **deviceId** | [**string**] |  | (optional) defaults to '{{deviceId}}'|
 | **deviceName** | [**string**] |  | (optional) defaults to '{{deviceName}}'|

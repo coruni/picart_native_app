@@ -1841,6 +1841,9 @@ export interface DtoApplyCertificationRequest {
     'organization_name'?: string;
     'real_name'?: string;
     'slogan'?: string;
+    /**
+     * Type 认证身份类型 code，**必须是 GET /user/certification/types 里返回的某个 code** （2026-12-02：身份有多种，存表可后台增减，客户端不要写死）。 传不存在的 code → 10008；传已停用（enabled=false）的 code → 20032。
+     */
     'type': string;
 }
 export interface DtoArticleCollectionBriefDto {
@@ -1848,6 +1851,29 @@ export interface DtoArticleCollectionBriefDto {
     'is_public'?: boolean;
     'name'?: string;
     'user_id'?: string;
+}
+export interface DtoArticleCollectionDto {
+    /**
+     * Avatar / Cover 图片对象（origin + 三档缩略图，与全站图片口径一致）。
+     */
+    'avatar'?: DtoImageDto;
+    'cover'?: DtoImageDto;
+    'created_at'?: string;
+    /**
+     * Current 当前文章在合集中的位置。
+     */
+    'current'?: DtoCollectionCurrentDto;
+    'description'?: string;
+    'id'?: string;
+    'is_public'?: boolean;
+    'item_count'?: number;
+    'name'?: string;
+    /**
+     * Navigation 上一篇 / 下一篇（首篇时 prev 不传，末篇时 next 不传）。
+     */
+    'navigation'?: DtoCollectionNavigationDto;
+    'updated_at'?: string;
+    'views'?: number;
 }
 export interface DtoArticleCollectionInfoDto {
     'article_id'?: string;
@@ -1898,6 +1924,10 @@ export interface DtoArticleDto {
     'author_id'?: string;
     'category'?: DtoCategoryBriefDto;
     'category_id'?: string;
+    /**
+     * Collection 合集导航（2026-12-03 用户指定）：当前文章所属的作者合集 + 上一篇/下一篇。  仅当文章被**作者本人**收进某个合集时才有值；否则整个字段不传（omitempty）。 列表页与详情页共用同一结构（BuildViews 批量填充，无 N+1）。
+     */
+    'collection'?: DtoArticleCollectionDto;
     'comment_count'?: number;
     'content'?: string;
     /**
@@ -2000,7 +2030,13 @@ export interface DtoAssignPermissionsRequest {
     'permission_ids'?: Array<string>;
 }
 export interface DtoAuditCertificationRequest {
+    /**
+     * Reason 审核意见（拒绝时建议填写，会回显给申请人）。
+     */
     'reason'?: string;
+    /**
+     * Status 审核结论：**只有 APPROVED / REJECTED 两个合法值**（PENDING/REVOKED 传进来是 10008）。
+     */
     'status': string;
 }
 export interface DtoAuditConfigDto {
@@ -2310,6 +2346,10 @@ export interface DtoCertificationBriefDto {
     'real_name'?: string;
     'slogan'?: string;
     'type'?: string;
+    /**
+     * TypeName 身份展示名（「创作者」/「观测者」/「审核员」/「评论家」…），角标直接显示。
+     */
+    'type_name'?: string;
 }
 export interface DtoCertificationDto {
     /**
@@ -2332,7 +2372,28 @@ export interface DtoCertificationDto {
     'slogan'?: string;
     'status'?: string;
     'type'?: string;
+    /**
+     * TypeName 身份展示名（如「创作者」），直接用于角标文案，前端不必自己维护映射。
+     */
+    'type_name'?: string;
     'user_id'?: string;
+}
+export interface DtoCertificationTypeDto {
+    'code'?: string;
+    /**
+     * Description 这个身份代表什么（申请页说明文字）。
+     */
+    'description'?: string;
+    /**
+     * Icon 角标图标（origin + 三档缩略图对象，与全站图片口径一致）。
+     */
+    'icon'?: DtoImageDto;
+    'name'?: string;
+    /**
+     * RequireMaterials 申请时是否必须提交材料。
+     */
+    'require_materials'?: boolean;
+    'sort'?: number;
 }
 export interface DtoChangePasswordRequest {
     'new_password': string;
@@ -2374,6 +2435,18 @@ export interface DtoCollectionCheckBriefDto {
 export interface DtoCollectionCheckDto {
     'collections'?: Array<DtoCollectionCheckBriefDto>;
     'in_collection'?: boolean;
+}
+export interface DtoCollectionCurrentDto {
+    'article_id'?: string;
+    /**
+     * Index 1-based 序号（第几篇）。找不到时为 0。
+     */
+    'index'?: number;
+    /**
+     * ItemID collection_items 行 ID（不是文章 ID）。
+     */
+    'item_id'?: string;
+    'sort'?: number;
 }
 export interface DtoCollectionDetailDto {
     'avatar'?: DtoImageDto;
@@ -2429,6 +2502,20 @@ export interface DtoCollectionItemDto {
      */
     'note'?: string;
     'sort'?: number;
+}
+export interface DtoCollectionNavItemDto {
+    'article_id'?: string;
+    'cover'?: DtoImageDto;
+    /**
+     * Index 1-based 序号（与 current.index 同口径）。
+     */
+    'index'?: number;
+    'item_id'?: string;
+    'title'?: string;
+}
+export interface DtoCollectionNavigationDto {
+    'next'?: DtoCollectionNavItemDto;
+    'prev'?: DtoCollectionNavItemDto;
 }
 export interface DtoCollectionReorderResultDto {
     'reordered'?: number;
@@ -4926,11 +5013,34 @@ export interface DtoUploadVideoProcessingDto {
     'video_bitrate'?: string;
 }
 export interface DtoUploadWatermarkDto {
+    /**
+     * Enabled 水印总开关（config 键 upload_watermark_enabled）。
+     */
     'enabled'?: boolean;
+    /**
+     * Location 单点定位的九宫格位置（type=2 生效）：   1 左上  2 上中  3 右上   4 中左  5 中中  6 中右   7 左下  8 下中  9 右下
+     */
+    'location'?: number;
+    /**
+     * Opacity 不透明度 0~1（config 键 upload_watermark_opacity_percent 除以 100）。 默认 0.16 —— 淡到不干扰看图，但截图外传时仍能追溯来源。
+     */
     'opacity'?: number;
+    /**
+     * Position 【已废弃】旧字符串位置，type/location 生效后被忽略；仅为兼容旧前端保留。
+     */
     'position'?: string;
+    /**
+     * SkipScenes 不加水印的上传场景（固定含 avatar：头像不加水印）。
+     */
     'skip_scenes'?: Array<string>;
+    /**
+     * TextTemplate 水印文案模板（config 键 upload_watermark_text_template）。 占位符：{nickname} 上传者昵称、{username} 用户名、{site} 站点名。
+     */
     'text_template'?: string;
+    /**
+     * Type 水印形态（2026-12-02）：1=全屏平铺（斜向铺满），2=单点定位。
+     */
+    'type'?: number;
 }
 export interface DtoUseInviteRequest {
     'invite_code': string;
@@ -7737,6 +7847,14 @@ export interface UseInviteDto {
 }
 export interface UserCertificationControllerFindMine200Response {
     'data'?: Array<DtoCertificationDto>;
+    'message'?: string;
+    'message_args'?: Array<string>;
+    'status_code'?: number;
+    'timestamp'?: number;
+    'trace_id'?: string;
+}
+export interface UserCertificationControllerFindTypes200Response {
+    'data'?: Array<DtoCertificationTypeDto>;
     'message'?: string;
     'message_args'?: Array<string>;
     'status_code'?: number;
@@ -19476,7 +19594,6 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary QQ 网页登录（取授权链接）
-         * @param {string} did 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -19484,9 +19601,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqOAuthControllerWebURL: async (did: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'did' is not null or undefined
-            assertParamExists('qqOAuthControllerWebURL', 'did', did)
+        qqOAuthControllerWebURL: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/oauth/qq/web/url`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -19501,9 +19616,6 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
-            if (did != null) {
-                localVarHeaderParameter['did'] = String(did);
-            }
             if (authorization != null) {
                 localVarHeaderParameter['Authorization'] = String(authorization);
             }
@@ -22211,6 +22323,52 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary 可申请的认证身份类型
+         * @param {string} [authorization] 
+         * @param {string} [deviceId] 
+         * @param {string} [deviceName] 
+         * @param {string} [deviceType] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userCertificationControllerFindTypes: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/user/certification/types`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            if (authorization != null) {
+                localVarHeaderParameter['Authorization'] = String(authorization);
+            }
+            if (deviceId != null) {
+                localVarHeaderParameter['Device-Id'] = String(deviceId);
+            }
+            if (deviceName != null) {
+                localVarHeaderParameter['Device-Name'] = String(deviceName);
+            }
+            if (deviceType != null) {
+                localVarHeaderParameter['Device-Type'] = String(deviceType);
+            }
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 提交认证申请
          * @param {DtoApplyCertificationRequest} dtoApplyCertificationRequest 
          * @param {string} [authorization] 
@@ -23121,7 +23279,6 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary GitHub 授权链接
-         * @param {string} did 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -23129,9 +23286,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGetGithubOAuthUrl: async (did: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'did' is not null or undefined
-            assertParamExists('userControllerGetGithubOAuthUrl', 'did', did)
+        userControllerGetGithubOAuthUrl: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/oauth/github/url`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -23146,9 +23301,6 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
-            if (did != null) {
-                localVarHeaderParameter['did'] = String(did);
-            }
             if (authorization != null) {
                 localVarHeaderParameter['Authorization'] = String(authorization);
             }
@@ -23872,14 +24024,14 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * 
          * @summary 用户登录
          * @param {DtoLoginRequest} dtoLoginRequest 
-         * @param {string} [deviceId] 设备标识，缺省 default
          * @param {string} [authorization] 
+         * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerLogin: async (dtoLoginRequest: DtoLoginRequest, deviceId?: string, authorization?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        userControllerLogin: async (dtoLoginRequest: DtoLoginRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'dtoLoginRequest' is not null or undefined
             assertParamExists('userControllerLogin', 'dtoLoginRequest', dtoLoginRequest)
             const localVarPath = `/user/login`;
@@ -23897,11 +24049,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
-            if (deviceId != null) {
-                localVarHeaderParameter['Device-Id'] = String(deviceId);
-            }
             if (authorization != null) {
                 localVarHeaderParameter['Authorization'] = String(authorization);
+            }
+            if (deviceId != null) {
+                localVarHeaderParameter['Device-Id'] = String(deviceId);
             }
             if (deviceName != null) {
                 localVarHeaderParameter['Device-Name'] = String(deviceName);
@@ -23968,17 +24120,15 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 刷新 access token
-         * @param {string} deviceId 设备标识
          * @param {DtoRefreshTokenRequest} dtoRefreshTokenRequest 
          * @param {string} [authorization] 
+         * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerRefreshToken: async (deviceId: string, dtoRefreshTokenRequest: DtoRefreshTokenRequest, authorization?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'deviceId' is not null or undefined
-            assertParamExists('userControllerRefreshToken', 'deviceId', deviceId)
+        userControllerRefreshToken: async (dtoRefreshTokenRequest: DtoRefreshTokenRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'dtoRefreshTokenRequest' is not null or undefined
             assertParamExists('userControllerRefreshToken', 'dtoRefreshTokenRequest', dtoRefreshTokenRequest)
             const localVarPath = `/user/refresh-token`;
@@ -23996,11 +24146,11 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
-            if (deviceId != null) {
-                localVarHeaderParameter['Device-Id'] = String(deviceId);
-            }
             if (authorization != null) {
                 localVarHeaderParameter['Authorization'] = String(authorization);
+            }
+            if (deviceId != null) {
+                localVarHeaderParameter['Device-Id'] = String(deviceId);
             }
             if (deviceName != null) {
                 localVarHeaderParameter['Device-Name'] = String(deviceName);
@@ -25209,7 +25359,6 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary 微信扫码登录（取授权链接）
-         * @param {string} did 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -25217,9 +25366,7 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        wechatOAuthControllerWebURL: async (did: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'did' is not null or undefined
-            assertParamExists('wechatOAuthControllerWebURL', 'did', did)
+        wechatOAuthControllerWebURL: async (authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/user/oauth/wechat/web/url`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -25234,9 +25381,6 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
-            if (did != null) {
-                localVarHeaderParameter['did'] = String(did);
-            }
             if (authorization != null) {
                 localVarHeaderParameter['Authorization'] = String(authorization);
             }
@@ -29028,7 +29172,6 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary QQ 网页登录（取授权链接）
-         * @param {string} did 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -29036,8 +29179,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async qqOAuthControllerWebURL(did: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetGithubOAuthUrl200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.qqOAuthControllerWebURL(did, authorization, deviceId, deviceName, deviceType, options);
+        async qqOAuthControllerWebURL(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetGithubOAuthUrl200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.qqOAuthControllerWebURL(authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.qqOAuthControllerWebURL']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -29916,6 +30059,22 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 可申请的认证身份类型
+         * @param {string} [authorization] 
+         * @param {string} [deviceId] 
+         * @param {string} [deviceName] 
+         * @param {string} [deviceType] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async userCertificationControllerFindTypes(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserCertificationControllerFindTypes200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userCertificationControllerFindTypes(authorization, deviceId, deviceName, deviceType, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.userCertificationControllerFindTypes']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 提交认证申请
          * @param {DtoApplyCertificationRequest} dtoApplyCertificationRequest 
          * @param {string} [authorization] 
@@ -30216,7 +30375,6 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary GitHub 授权链接
-         * @param {string} did 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30224,8 +30382,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerGetGithubOAuthUrl(did: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetGithubOAuthUrl200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetGithubOAuthUrl(did, authorization, deviceId, deviceName, deviceType, options);
+        async userControllerGetGithubOAuthUrl(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetGithubOAuthUrl200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerGetGithubOAuthUrl(authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerGetGithubOAuthUrl']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -30469,15 +30627,15 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * 
          * @summary 用户登录
          * @param {DtoLoginRequest} dtoLoginRequest 
-         * @param {string} [deviceId] 设备标识，缺省 default
          * @param {string} [authorization] 
+         * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerLogin(dtoLoginRequest: DtoLoginRequest, deviceId?: string, authorization?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerLogin(dtoLoginRequest, deviceId, authorization, deviceName, deviceType, options);
+        async userControllerLogin(dtoLoginRequest: DtoLoginRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<QqOAuthControllerWebCallback200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerLogin(dtoLoginRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerLogin']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -30501,16 +30659,16 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 刷新 access token
-         * @param {string} deviceId 设备标识
          * @param {DtoRefreshTokenRequest} dtoRefreshTokenRequest 
          * @param {string} [authorization] 
+         * @param {string} [deviceId] 
          * @param {string} [deviceName] 
          * @param {string} [deviceType] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerRefreshToken(deviceId: string, dtoRefreshTokenRequest: DtoRefreshTokenRequest, authorization?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerRefreshToken200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRefreshToken(deviceId, dtoRefreshTokenRequest, authorization, deviceName, deviceType, options);
+        async userControllerRefreshToken(dtoRefreshTokenRequest: DtoRefreshTokenRequest, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerRefreshToken200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerRefreshToken(dtoRefreshTokenRequest, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerRefreshToken']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -30913,7 +31071,6 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary 微信扫码登录（取授权链接）
-         * @param {string} did 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
          * @param {string} [authorization] 
          * @param {string} [deviceId] 
          * @param {string} [deviceName] 
@@ -30921,8 +31078,8 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async wechatOAuthControllerWebURL(did: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetGithubOAuthUrl200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.wechatOAuthControllerWebURL(did, authorization, deviceId, deviceName, deviceType, options);
+        async wechatOAuthControllerWebURL(authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerGetGithubOAuthUrl200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.wechatOAuthControllerWebURL(authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.wechatOAuthControllerWebURL']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -33073,8 +33230,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        qqOAuthControllerWebURL(requestParameters: DefaultApiQqOAuthControllerWebURLRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetGithubOAuthUrl200Response> {
-            return localVarFp.qqOAuthControllerWebURL(requestParameters.did, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+        qqOAuthControllerWebURL(requestParameters: DefaultApiQqOAuthControllerWebURLRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetGithubOAuthUrl200Response> {
+            return localVarFp.qqOAuthControllerWebURL(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33568,6 +33725,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary 可申请的认证身份类型
+         * @param {DefaultApiUserCertificationControllerFindTypesRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        userCertificationControllerFindTypes(requestParameters: DefaultApiUserCertificationControllerFindTypesRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserCertificationControllerFindTypes200Response> {
+            return localVarFp.userCertificationControllerFindTypes(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 提交认证申请
          * @param {DefaultApiUserControllerApplyRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
@@ -33743,8 +33910,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerGetGithubOAuthUrl(requestParameters: DefaultApiUserControllerGetGithubOAuthUrlRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetGithubOAuthUrl200Response> {
-            return localVarFp.userControllerGetGithubOAuthUrl(requestParameters.did, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+        userControllerGetGithubOAuthUrl(requestParameters: DefaultApiUserControllerGetGithubOAuthUrlRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetGithubOAuthUrl200Response> {
+            return localVarFp.userControllerGetGithubOAuthUrl(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33894,7 +34061,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerLogin(requestParameters: DefaultApiUserControllerLoginRequest, options?: RawAxiosRequestConfig): AxiosPromise<QqOAuthControllerWebCallback200Response> {
-            return localVarFp.userControllerLogin(requestParameters.dtoLoginRequest, requestParameters.deviceId, requestParameters.authorization, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerLogin(requestParameters.dtoLoginRequest, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -33914,7 +34081,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         userControllerRefreshToken(requestParameters: DefaultApiUserControllerRefreshTokenRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerRefreshToken200Response> {
-            return localVarFp.userControllerRefreshToken(requestParameters.deviceId, requestParameters.dtoRefreshTokenRequest, requestParameters.authorization, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+            return localVarFp.userControllerRefreshToken(requestParameters.dtoRefreshTokenRequest, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -34153,8 +34320,8 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        wechatOAuthControllerWebURL(requestParameters: DefaultApiWechatOAuthControllerWebURLRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetGithubOAuthUrl200Response> {
-            return localVarFp.wechatOAuthControllerWebURL(requestParameters.did, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
+        wechatOAuthControllerWebURL(requestParameters: DefaultApiWechatOAuthControllerWebURLRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerGetGithubOAuthUrl200Response> {
+            return localVarFp.wechatOAuthControllerWebURL(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -41020,11 +41187,6 @@ export interface DefaultApiQqOAuthControllerWebRedirectRequest {
  */
 export interface DefaultApiQqOAuthControllerWebURLRequest {
     /**
-     * 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
-     */
-    readonly did: string
-
-    /**
      * 
      */
     readonly authorization?: string
@@ -42669,6 +42831,31 @@ export interface DefaultApiUserCertificationControllerFindMineRequest {
 }
 
 /**
+ * Request parameters for userCertificationControllerFindTypes operation in DefaultApi.
+ */
+export interface DefaultApiUserCertificationControllerFindTypesRequest {
+    /**
+     * 
+     */
+    readonly authorization?: string
+
+    /**
+     * 
+     */
+    readonly deviceId?: string
+
+    /**
+     * 
+     */
+    readonly deviceName?: string
+
+    /**
+     * 
+     */
+    readonly deviceType?: string
+}
+
+/**
  * Request parameters for userControllerApply operation in DefaultApi.
  */
 export interface DefaultApiUserControllerApplyRequest {
@@ -43218,11 +43405,6 @@ export interface DefaultApiUserControllerGetFollowingsRequest {
  */
 export interface DefaultApiUserControllerGetGithubOAuthUrlRequest {
     /**
-     * 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
-     */
-    readonly did: string
-
-    /**
      * 
      */
     readonly authorization?: string
@@ -43652,14 +43834,14 @@ export interface DefaultApiUserControllerLoginRequest {
     readonly dtoLoginRequest: DtoLoginRequest
 
     /**
-     * 设备标识，缺省 default
+     * 
      */
-    readonly deviceId?: string
+    readonly authorization?: string
 
     /**
      * 
      */
-    readonly authorization?: string
+    readonly deviceId?: string
 
     /**
      * 
@@ -43701,17 +43883,17 @@ export interface DefaultApiUserControllerLogoutRequest {
  * Request parameters for userControllerRefreshToken operation in DefaultApi.
  */
 export interface DefaultApiUserControllerRefreshTokenRequest {
-    /**
-     * 设备标识
-     */
-    readonly deviceId: string
-
     readonly dtoRefreshTokenRequest: DtoRefreshTokenRequest
 
     /**
      * 
      */
     readonly authorization?: string
+
+    /**
+     * 
+     */
+    readonly deviceId?: string
 
     /**
      * 
@@ -44387,11 +44569,6 @@ export interface DefaultApiWechatOAuthControllerWebRedirectRequest {
  * Request parameters for wechatOAuthControllerWebURL operation in DefaultApi.
  */
 export interface DefaultApiWechatOAuthControllerWebURLRequest {
-    /**
-     * 设备标识（**必填**，请求头 &#x60;did&#x60;，最长 128 字节）。OAuth 回调是浏览器 302 跳转、前端加不了自定义 header，所以必须在这一步随 state 存下，回调时后端取回用于签发双 token（refresh_token 与设备绑定）。缺失返回 20016 auth.device_id_required
-     */
-    readonly did: string
-
     /**
      * 
      */
@@ -46767,8 +46944,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public qqOAuthControllerWebURL(requestParameters: DefaultApiQqOAuthControllerWebURLRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).qqOAuthControllerWebURL(requestParameters.did, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+    public qqOAuthControllerWebURL(requestParameters: DefaultApiQqOAuthControllerWebURLRequest = {}, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).qqOAuthControllerWebURL(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -47312,6 +47489,17 @@ export class DefaultApi extends BaseAPI {
 
     /**
      * 
+     * @summary 可申请的认证身份类型
+     * @param {DefaultApiUserCertificationControllerFindTypesRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public userCertificationControllerFindTypes(requestParameters: DefaultApiUserCertificationControllerFindTypesRequest = {}, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userCertificationControllerFindTypes(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 提交认证申请
      * @param {DefaultApiUserControllerApplyRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -47504,8 +47692,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public userControllerGetGithubOAuthUrl(requestParameters: DefaultApiUserControllerGetGithubOAuthUrlRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerGetGithubOAuthUrl(requestParameters.did, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+    public userControllerGetGithubOAuthUrl(requestParameters: DefaultApiUserControllerGetGithubOAuthUrlRequest = {}, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).userControllerGetGithubOAuthUrl(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -47670,7 +47858,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerLogin(requestParameters: DefaultApiUserControllerLoginRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerLogin(requestParameters.dtoLoginRequest, requestParameters.deviceId, requestParameters.authorization, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerLogin(requestParameters.dtoLoginRequest, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -47692,7 +47880,7 @@ export class DefaultApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public userControllerRefreshToken(requestParameters: DefaultApiUserControllerRefreshTokenRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).userControllerRefreshToken(requestParameters.deviceId, requestParameters.dtoRefreshTokenRequest, requestParameters.authorization, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+        return DefaultApiFp(this.configuration).userControllerRefreshToken(requestParameters.dtoRefreshTokenRequest, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -47955,8 +48143,8 @@ export class DefaultApi extends BaseAPI {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public wechatOAuthControllerWebURL(requestParameters: DefaultApiWechatOAuthControllerWebURLRequest, options?: RawAxiosRequestConfig) {
-        return DefaultApiFp(this.configuration).wechatOAuthControllerWebURL(requestParameters.did, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
+    public wechatOAuthControllerWebURL(requestParameters: DefaultApiWechatOAuthControllerWebURLRequest = {}, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).wechatOAuthControllerWebURL(requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

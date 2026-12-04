@@ -133,6 +133,7 @@ docs/DtoAddPointsRequest.md
 docs/DtoAdvertisementConfigDto.md
 docs/DtoApplyCertificationRequest.md
 docs/DtoArticleCollectionBriefDto.md
+docs/DtoArticleCollectionDto.md
 docs/DtoArticleCollectionInfoDto.md
 docs/DtoArticleDislikeRequest.md
 docs/DtoArticleDownloadRequest.md
@@ -173,6 +174,7 @@ docs/DtoCategoryBriefDto.md
 docs/DtoCategoryDto.md
 docs/DtoCertificationBriefDto.md
 docs/DtoCertificationDto.md
+docs/DtoCertificationTypeDto.md
 docs/DtoChangePasswordRequest.md
 docs/DtoClaimPointsResultDto.md
 docs/DtoCleanExpiredResultDto.md
@@ -181,9 +183,12 @@ docs/DtoCollectionArticleAddResultDto.md
 docs/DtoCollectionArticleRemoveResultDto.md
 docs/DtoCollectionCheckBriefDto.md
 docs/DtoCollectionCheckDto.md
+docs/DtoCollectionCurrentDto.md
 docs/DtoCollectionDetailDto.md
 docs/DtoCollectionDto.md
 docs/DtoCollectionItemDto.md
+docs/DtoCollectionNavItemDto.md
+docs/DtoCollectionNavigationDto.md
 docs/DtoCollectionReorderResultDto.md
 docs/DtoCommentArticleBriefDto.md
 docs/DtoCommentDto.md
@@ -668,6 +673,7 @@ docs/UploadControllerUploadAvatar200Response.md
 docs/UploadEmojiDto.md
 docs/UseInviteDto.md
 docs/UserCertificationControllerFindMine200Response.md
+docs/UserCertificationControllerFindTypes200Response.md
 docs/UserCommissionConfigDto.md
 docs/UserControllerBatchCheckMembershipStatus200Response.md
 docs/UserControllerCalculateCommission200Response.md

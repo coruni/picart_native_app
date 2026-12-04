@@ -96,7 +96,10 @@ function detectByScript(text: string): string | null {
 
 /** 本地检测文本语言，返回 BCP-47 主语言代码；无法识别时返回 null；纯数字/符号返回 "num" */
 function detectLangLocally(text: string): string | null {
-  const plain = text.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;/gi, " ").trim();
+  // 数字实体（编辑器存中文的形态）要先还原，否则整段中文会被判成 "num"
+  const plain = decodeEntitiesForTranslate(text.replace(/<[^>]*>/g, " "))
+    .replace(/&[a-z]+;/gi, " ")
+    .trim();
   if (!plain) return null;
   // 纯数字、标点、空白，无需翻译（短内容也要检测）
   if (/^[\d\s\p{P}\p{S}]+$/u.test(plain)) return "num";
@@ -162,8 +165,9 @@ function createDeferred(): Deferred {
 async function requestTranslate(
   texts: string[],
   to: TranslateLang,
+  from = "",
 ): Promise<MicrosoftTranslateItem[]> {
-  const url = `${TRANSLATE_ENDPOINT}?from=&to=${encodeURIComponent(to)}`;
+  const url = `${TRANSLATE_ENDPOINT}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
 
   const send = () =>
     fetch(url, {
@@ -175,11 +179,10 @@ async function requestTranslate(
       body: JSON.stringify(texts),
     });
 
+  // 限流 / 网关抖动 / 单条内容触发 400 都可能出现：重试两次，间隔退避
   let response = await send();
-
-  // 限流或网关抖动重试一次，避免列表并发翻译时整批失败
-  if (response.status === 429 || response.status >= 500) {
-    await new Promise((resolve) => setTimeout(resolve, 400));
+  for (let attempt = 0; attempt < 2 && (response.status === 429 || response.status >= 500); attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
     response = await send();
   }
 
@@ -195,18 +198,130 @@ async function requestTranslate(
   return data as MicrosoftTranslateItem[];
 }
 
+/** 端点自动识别出错时会原样回显（见 requestTranslateSafe 的说明），此时用显式源语言再发一次 */
+function guessSourceLang(text: string, to: TranslateLang): string {
+  // 目标英文 → 源语言多半是中文；目标中文 → 源语言多半是英文
+  return to === "en" ? "zh-Hans" : "en";
+}
+
+/**
+ * 重发结果是否明显丢内容。
+ * 硬指定 from 后，句子里不属于该语言的片段会被端点直接吞掉（`你好 hello world` → `Hello world`）；
+ * 这类结果看着像译文，实际少了原文的内容，不能拿来当译文用。
+ * 判断方式：数原文各语言的字符量，看译文长度够不够承载它们。
+ */
+function dropsContent(source: string, translated: string): boolean {
+  const cjkCount = (source.match(/[\u3400-\u9fff\uf900-\ufaff]/g) ?? []).length;
+  const latinWordCount = (source.match(/[A-Za-z]{3,}/g) ?? []).length;
+  // 只有中英混排才可能被吞字；单语文本的正常长度压缩不管
+  if (cjkCount === 0 || latinWordCount === 0) return false;
+
+  const cjkOut = (translated.match(/[\u3400-\u9fff\uf900-\ufaff]/g) ?? []).length;
+  const latinWordOut = (translated.match(/[A-Za-z]{3,}/g) ?? []).length;
+  // 原文的中文和英文都该在译文里有对应物：任一边全没了就是被吞
+  if (cjkCount > 0 && cjkOut === 0 && latinWordOut === latinWordCount) return true;
+  return false;
+}
+
+/**
+ * 翻译一段文本，失败或没有译文时返回 null（不抛错）。
+ * 整批失败 / 返回条数对不上时拆成单条再发一次：一批里只要有一条内容有问题，
+ * 整个批次都会 400，之前的结果就是「部分正文始终是原文」。
+ */
+async function requestTranslateSafe(
+  texts: string[],
+  to: TranslateLang,
+): Promise<(string | null)[]> {
+  if (texts.length === 0) return [];
+
+  const collect = (data: MicrosoftTranslateItem[], source: string[]) =>
+    source.map((text, index) => {
+      const translated = data[index]?.translations?.[0]?.text;
+      // 端点的 detectedLanguage 不可信：中文里夹英文时它会给出 en（score=1）并原样回显，
+      // 写进缓存会让「原文是否已是目标语言」判断整个翻车。只在本地都认不出来时才采信。
+      const detected = data[index]?.detectedLanguage?.language;
+      if (detected && !detectLangLocally(text)) {
+        setBounded(detectedLangCache, text, detected);
+      }
+      return typeof translated === "string" && translated.trim() ? translated : null;
+    });
+
+  // 「译文和原文一模一样」说明端点把这段判成目标语言、直接回显了原文。
+  // 中文里夹英文时它的置信度会误判（score 1 判成 en），只能指定 from 重发。
+  const retranslateEcho = async (
+    results: (string | null)[],
+    source: string[],
+  ): Promise<(string | null)[]> => {
+    const from = guessSourceLang(source[0] ?? "", to);
+    const echoed = results
+      .map((value, index) => (value !== null && value.trim() === source[index]!.trim() ? index : -1))
+      .filter((index) => index >= 0);
+    if (echoed.length === 0) return results;
+
+    const retried = await Promise.all(
+      echoed.map(async (index) => {
+        const original = source[index]!;
+        try {
+          const data = await requestTranslate([original], to, from);
+          const translated = data[0]?.translations?.[0]?.text;
+          if (typeof translated !== "string" || !translated.trim()) return null;
+          // 指定 from 是硬指定：句子里不属于该语言的片段会被直接吞掉（`你好 hello` → `Hello`）。
+          // 这种结果虽然「翻了」，但少了原文内容，宁可放弃也不要用。
+          return dropsContent(original, translated) ? null : translated;
+        } catch {
+          return null;
+        }
+      }),
+    );
+    const next = [...results];
+    // 重试没拿到更好结果的（null），保留端点的原样回显：等价于这一段不翻，
+    // 但绝不能变成 null 让整篇被判失败（那会把已经翻好的段落一起退回去）
+    echoed.forEach((index, position) => {
+      const value = retried[position];
+      if (value) next[index] = value;
+    });
+    return next;
+  };
+
+  try {
+    const data = await requestTranslate(texts, to);
+    const results = await retranslateEcho(collect(data, texts), texts);
+    if (results.every((item) => item !== null)) return results;
+    if (texts.length === 1) return results;
+  } catch {
+    if (texts.length === 1) {
+      return retranslateEcho([null], texts);
+    }
+  }
+
+  // 有漏翻就逐条补发：定位到底哪一条被端点拒了，其余照常翻译。
+  // 串行补发，一批 50 条全失败时不会一次性打出 50 个并发请求把端点打挂
+  const results: (string | null)[] = [];
+  for (const text of texts) {
+    try {
+      const data = await requestTranslate([text], to);
+      const [result] = await retranslateEcho(collect(data, [text]), [text]);
+      results.push(result ?? null);
+    } catch {
+      results.push(null);
+    }
+  }
+  return results;
+}
+
 /** 发出某目标语言队列中已收集的全部文本 */
 function flushLang(to: TranslateLang, texts: string[]): void {
   void (async () => {
     try {
-      const data = await requestTranslate(texts, to);
+      // 走 requestTranslateSafe 而不是裸 requestTranslate：标题 / 段落也都可能是
+      // 「英文技术词多、中文少」的混排，端点会误判成目标语言并原样回显，
+      // 那样正文翻好了、标题却还是原文，页面就显示得半中半英。
+      const results = await requestTranslateSafe(texts, to);
       texts.forEach((source, index) => {
-        const translated = data[index]?.translations?.[0]?.text;
-        const detected = data[index]?.detectedLanguage?.language;
-        if (detected) setBounded(detectedLangCache, source, detected);
+        const translated = results[index];
         const key = cacheKey(to, source);
         const deferred = inflight.get(key);
-        if (typeof translated === "string") {
+        if (typeof translated === "string" && translated.trim()) {
           setBounded(cache, key, translated);
           deferred?.resolve(translated);
         } else {
@@ -301,10 +416,37 @@ export function clearTranslateCache(): void {
 export interface TranslateHtmlResult {
   html: string;
   detectedLang: string | null;
+  /** 是否真的有内容被翻译（调用方据此决定要不要挂「已翻译 / 查看原文」） */
+  translated: boolean;
 }
 
 /** HTML 里不需要翻译的容器，内部的文本节点原样保留 */
 const HTML_SKIP_TAGS = new Set(["script", "style", "pre", "code", "kbd", "samp"]);
+
+/** 块级容器：新块开始时，如果外层的跳过标签没闭合，就当它已经结束 */
+const HTML_BLOCK_TAGS = new Set([
+  "p",
+  "div",
+  "section",
+  "article",
+  "blockquote",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "ul",
+  "ol",
+  "li",
+  "table",
+  "thead",
+  "tbody",
+  "tr",
+  "td",
+  "th",
+  "figure",
+]);
 
 /** 自闭合标签，不参与嵌套栈 */
 const HTML_VOID_TAGS = new Set([
@@ -326,13 +468,21 @@ const HTML_VOID_TAGS = new Set([
 
 type HtmlToken = { text: string; translatable: boolean };
 
-// 把 HTML 切成「标签」与「文本节点」两类 token。
+// 把 HTML 切成一串「标签」与「文本节点」。
 function tokenizeHtml(html: string): HtmlToken[] {
   const tokens: HtmlToken[] = [];
   const stack: string[] = [];
 
-  for (const part of html.split(/(<[^>]*>)/)) {
+  // 注释要整体吃掉：里面的 <pre> 之类会被当成真标签压栈，后面的正文就全被判成跳过区
+  const parts = html.split(/(<!--[\s\S]*?-->|<[^>]*>)/);
+
+  for (const part of parts) {
     if (!part) continue;
+
+    if (part.startsWith("<!--")) {
+      tokens.push({ text: part, translatable: false });
+      continue;
+    }
 
     if (part.startsWith("<")) {
       tokens.push({ text: part, translatable: false });
@@ -348,6 +498,13 @@ function tokenizeHtml(html: string): HtmlToken[] {
         const index = stack.lastIndexOf(name);
         if (index !== -1) stack.splice(index, 1);
       } else if (!isSelfClosing) {
+        // 跳过区不外溢到相邻块：编辑器导出的正文里 <pre> / <code> 常常没闭合，
+        // 一旦把它留在栈里，后面所有段落都会被判成「代码」漏翻。
+        if (HTML_BLOCK_TAGS.has(name) && stack.some((tag) => HTML_SKIP_TAGS.has(tag))) {
+          for (let i = stack.length - 1; i >= 0; i -= 1) {
+            if (HTML_SKIP_TAGS.has(stack[i]!)) stack.splice(i, 1);
+          }
+        }
         stack.push(name);
       }
       continue;
@@ -362,10 +519,51 @@ function tokenizeHtml(html: string): HtmlToken[] {
 
 /** 文本节点是否值得送翻译：至少含一个字母/汉字，纯数字与符号跳过 */
 function needsTranslation(text: string): boolean {
-  const plain = text.replace(/&[a-z#0-9]+;/gi, " ").trim();
+  // 先解码实体再判断：编辑器会把中文存成 &#20320; 这种数字实体，
+  // 直接抹掉实体等于把整段中文当成「纯符号」，段落就被跳过了
+  const plain = decodeEntitiesForTranslate(text).trim();
   if (!plain) return false;
   if (!/\p{L}/u.test(plain)) return false;
   return !/^[\d\s\p{P}\p{S}]+$/u.test(plain);
+}
+
+/** 送翻译前用的实体表：端点不认 HTML 实体，原样送过去会把词拆开（`a&nbsp;b` 译成「一个 b」） */
+const TRANSLATE_ENTITY_MAP: Record<string, string> = {
+  "&nbsp;": " ",
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&apos;": "'",
+  "&mdash;": "—",
+  "&ndash;": "–",
+  "&hellip;": "…",
+  "&middot;": "·",
+  "&ldquo;": "“",
+  "&rdquo;": "”",
+  "&lsquo;": "‘",
+  "&rsquo;": "’",
+};
+
+function decodeEntitiesForTranslate(text: string): string {
+  return text
+    // 数字实体是编辑器保存中文的实际形态（&#20320; = 你），不还原的话整段会被当成纯符号跳过
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
+      String.fromCodePoint(parseInt(hex, 16)),
+    )
+    .replace(
+      /&(?:nbsp|amp|lt|gt|quot|apos|mdash|ndash|hellip|middot|ldquo|rdquo|lsquo|rsquo);/gi,
+      (entity) => TRANSLATE_ENTITY_MAP[entity.toLowerCase()] ?? entity,
+    );
+}
+
+// 译文回填 HTML 时要重新转义：端点可能返回 < > & 等字面量，直接塞进 innerHTML 会把结构冲掉
+function encodeEntitiesForHtml(text: string): string {
+  return text
+    .replace(/&(?!(?:[a-z][a-z0-9]*|#\d+|#x[0-9a-f]+);)/gi, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 // 这段内容里有没有真正值得翻译的东西。
@@ -379,25 +577,26 @@ export function hasTranslatableContent(text: string): boolean {
   return needsTranslation(plain);
 }
 
-// 主脚本判定：汉字数量占优算中文，拉丁字母占优算拉丁文本。
-function dominantScriptIsZh(text: string): boolean | null {
-  const plain = text.replace(/<[^>]*>/g, " ");
-  const cjk = (plain.match(/[\u3400-\u9fff\uf900-\ufaff]/g) ?? []).length;
-  const latin = (plain.match(/[A-Za-z]/g) ?? []).length;
-  if (cjk === 0 && latin === 0) return null;
-  return cjk >= latin;
-}
-
 // 原文是否已经是目标语言（可跳过请求）。
 function isAlreadyTargetLang(detected: string | null, text: string, to: TranslateLang): boolean {
   if (!detected) return false;
   if (to === "zh-Hant") return false;
 
-  const zhDominant = dominantScriptIsZh(text);
-  if (zhDominant === null) return false;
+  // 整段里只要混着「非目标语言」的文字就必须送去翻，不能因为另一种文字占多数就整段跳过。
+  // 典型场景：中文正文里夹一段英文，拉丁字母数远超汉字，按占优判定会被当成「已是英文」而不翻。
+  const plain = decodeEntitiesForTranslate(text.replace(/<[^>]*>/g, " "));
+  const hasCjk = /[\u3400-\u9fff\uf900-\ufaff]/.test(plain);
+  const hasLatin = /[A-Za-z]/.test(plain);
 
-  if (to === "zh-Hans") return detected === "zh" && zhDominant;
-  return detected === to && !zhDominant;
+  if (to === "zh-Hans") {
+    // 目标中文：有拉丁字母就得翻（中文段落里夹英文单词也一样）
+    if (hasLatin && !hasCjk) return false;
+    return detected === "zh" && hasCjk;
+  }
+
+  // 目标英文：有汉字就得翻
+  if (hasCjk) return false;
+  return detected === to;
 }
 
 /** 按条数与字符总量把下标切成若干批 */
@@ -426,84 +625,87 @@ export async function translateHtml(
   html: string,
   to: TranslateLang = getCurrentTargetLang(),
 ): Promise<TranslateHtmlResult> {
-  if (!html || !html.trim()) return { html, detectedLang: null };
+  if (!html || !html.trim()) {
+    return { html, detectedLang: null, translated: false };
+  }
 
   const key = `html::${cacheKey(to, html)}`;
   const detectedKey = `detected::${cacheKey(to, html)}`;
   const cached = cache.get(key);
   if (cached !== undefined) {
     const detectedLang = cache.get(detectedKey) ?? detectLangLocally(html);
-    return { html: cached, detectedLang };
+    // 缓存里的 html 和入参不同，说明当时确实翻译过
+    return { html: cached, detectedLang, translated: cached !== html };
   }
 
   const localLang = detectLangLocally(html);
 
   // 正文里没有可翻的文字（纯数字、只有图片和标签）：原样返回
   if (!hasTranslatableContent(html)) {
-    return { html, detectedLang: localLang };
+    return { html, detectedLang: localLang, translated: false };
   }
 
-  // 原文已经是目标语言：不发请求，直接当译文用（调用方据此隐藏翻译标语）
-  if (isAlreadyTargetLang(localLang, html, to)) {
-    setBounded(cache, key, html);
-    setBounded(cache, detectedKey, localLang!);
-    return { html, detectedLang: localLang };
-  }
-
+  // 是否已是目标语言只能逐段判断：整篇判一次的话，中文正文里夹着的英文段落会被一起跳过
   const tokens = tokenizeHtml(html);
   const indices = tokens.reduce<number[]>((acc, token, index) => {
-    if (token.translatable && needsTranslation(token.text)) acc.push(index);
+    if (!token.translatable || !needsTranslation(token.text)) return acc;
+    if (isAlreadyTargetLang(detectLangLocally(token.text), token.text, to)) return acc;
+    acc.push(index);
     return acc;
   }, []);
 
   if (indices.length === 0) {
-    return { html, detectedLang: localLang };
+    // 一段要翻的都没有 → 整篇本来就是目标语言，缓存原文，调用方据此隐藏翻译标语
+    setBounded(cache, key, html);
+    if (localLang) setBounded(cache, detectedKey, localLang);
+    return { html, detectedLang: localLang, translated: false };
   }
 
-  let apiDetected: string | null = null;
-  let succeeded = 0;
-  let lastError: unknown = null;
+  // 送出翻译的条数 vs 真正拿回译文的条数：全都没翻出来时要让调用方知道是失败，而不是「翻译成功但没变化」
+  let attempted = 0;
+  let translatedCount = 0;
 
   for (const chunk of chunkIndices(indices, tokens.map((t) => t.text))) {
-    // 保留首尾空白，避免拼回去后内联元素之间粘连
+    // 保留首尾空白，避免拼回去后内联元素之间粘连；实体在这一步还原成真实字符再送，
+    // 不然 &nbsp; 会把英文单词拆开、译文跟着断词
     const payload = chunk.map((index) => {
       const raw = tokens[index]!.text;
       const lead = /^\s*/.exec(raw)?.[0] ?? "";
       const trail = /\s*$/.exec(raw)?.[0] ?? "";
-      return raw.slice(lead.length, raw.length - trail.length);
+      return decodeEntitiesForTranslate(raw.slice(lead.length, raw.length - trail.length));
     });
 
-    try {
-      const data = await requestTranslate(payload, to);
-      succeeded += 1;
+    // 单条失败不再连累整批：requestTranslateSafe 内部会拆条重试，返回 null 表示这条确实没翻出来
+    const results = await requestTranslateSafe(payload, to);
+    attempted += payload.length;
 
-      chunk.forEach((tokenIndex, position) => {
-        const raw = tokens[tokenIndex]!.text;
-        const lead = /^\s*/.exec(raw)?.[0] ?? "";
-        const trail = /\s*$/.exec(raw)?.[0] ?? "";
-        const translated = data[position]?.translations?.[0]?.text;
+    chunk.forEach((tokenIndex, position) => {
+      const raw = tokens[tokenIndex]!.text;
+      const lead = /^\s*/.exec(raw)?.[0] ?? "";
+      const trail = /\s*$/.exec(raw)?.[0] ?? "";
+      const translated = results[position];
 
-        if (typeof translated === "string" && translated.trim()) {
-          tokens[tokenIndex]!.text = `${lead}${translated.trim()}${trail}`;
-        }
-        if (!apiDetected) {
-          apiDetected = data[position]?.detectedLanguage?.language ?? null;
-        }
-      });
-    } catch (error) {
-      lastError = error;
-    }
+      if (translated) {
+        translatedCount += 1;
+        // 回填前重新转义，端点的译文字面量里可能带 < > & 这类字符
+        tokens[tokenIndex]!.text = `${lead}${encodeEntitiesForHtml(translated.trim())}${trail}`;
+      }
+    });
   }
 
-  // 一批都没成功才向上抛，交由调用方展示原文；部分失败保留原文片段
-  if (succeeded === 0 && lastError) {
-    throw lastError instanceof Error ? lastError : new Error("Translate failed");
+  // 一条都没翻出来才向上抛，交由调用方展示原文；零星的失败保留原文片段，不影响其余段落
+  if (attempted > 0 && translatedCount === 0) {
+    throw new Error("Translate failed");
   }
 
   const translatedHtml = tokens.map((token) => token.text).join("");
-  const detectedLang = apiDetected ?? localLang;
+  // 源语言用整篇的本地检测结果：tokens 里的文本此刻已经是译文，
+  // 再拿去检测会得到目标语言，调用方据此判断「原文是否已是目标语言」就会把翻译标识藏掉。
+  const detectedLang = localLang;
   setBounded(cache, key, translatedHtml);
+  // 读写要同一个 map：上面缓存命中时读的是 cache.get(detectedKey)
   if (detectedLang) setBounded(cache, detectedKey, detectedLang);
 
-  return { html: translatedHtml, detectedLang };
+  // 有段落真的拿到了译文才算「翻译过」：全是符号 / 数字时译文与原文相同，不该挂标语
+  return { html: translatedHtml, detectedLang, translated: translatedCount > 0 };
 }

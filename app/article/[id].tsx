@@ -3,6 +3,7 @@ import {
   isAuthRedirectedError,
 } from "@/api";
 import ArticleBottomBar from "@/components/article/ArticleBottomBar";
+import ArticleCollectionNav from "@/components/article/ArticleCollectionNav";
 import ArticleHeader from "@/components/article/ArticleHeader";
 import ArticleSwiper from "@/components/article/ArticleSwiper";
 import ArticleVideoPlayer from "@/components/article/ArticleVideoPlayer";
@@ -18,7 +19,7 @@ import {
   hasTranslatableContent,
   translateHtml,
 } from "@/lib/translate";
-import { resolveLanguage, useSettingsStore } from "@/store/settingsStore";
+import { useSettingsStore } from "@/store/settingsStore";
 import { router, useLocalSearchParams } from "expo-router";
 
 import MicroSoftPng from "@/assets/images/microsoft-color.png";
@@ -226,7 +227,6 @@ export default function ArticleScreen() {
 
   // 自动翻译 HTML 正文
   const autoTranslate = useSettingsStore((s) => s.autoTranslate);
-  const appLang = useSettingsStore((s) => resolveLanguage(s.language));
   const [translatedContent, setTranslatedContent] = useState<string | null>(
     null,
   );
@@ -237,21 +237,15 @@ export default function ArticleScreen() {
   // 用户手动切换到原文视图（不清缓存，可随时切回译文）
   const [showingOriginal, setShowingOriginal] = useState(false);
 
-  // 文章语言和当前 UI 语言相同时不需要显示已翻译 banner
-  const articleLangMatchesUi =
-    detectedLang !== null
-      ? appLang.startsWith(detectedLang) || detectedLang.startsWith(appLang)
-      : false;
-  // 译文必须真的和原文不一样才算「翻译过」：纯数字 / 纯符号的标题和正文翻出来和原文完全相同，不能挂标语
+  // 只要标题或正文真的被换掉了，就得给用户一个切回原文的入口。
+  // 不看语言是否相同（以前用 detectedLang 和 appLang 比对来隐藏，混排文章被判成同语言时按钮会整个消失）；
+  // 也不靠「译文 !== 原文」比较 —— 换文章 / 内容刷新时两边可能不同步，漏掉标识比多显示烦人得多。
   const titleWasTranslated =
     titleTranslation !== null &&
     titleTranslation.trim() !== (currentArticle?.title ?? "").trim();
-  const contentWasTranslated =
-    translateStatus === "done" &&
-    translatedContent !== null &&
-    translatedContent !== (currentArticle?.content ?? "");
-  const showTranslateBanner =
-    (titleWasTranslated || contentWasTranslated) && !articleLangMatchesUi;
+  // "done" 由 translateHtml 的 translated 结论决定（有段落真的换了），不是靠字符串比对
+  const contentWasTranslated = translateStatus === "done" && translatedContent !== null;
+  const showTranslateBanner = titleWasTranslated || contentWasTranslated;
   const contentFadeAnim = useRef(new Animated.Value(1)).current;
   const translatingContentRef = useRef<string | null>(null);
 
@@ -288,18 +282,20 @@ export default function ArticleScreen() {
     if (cachedTranslation !== null) {
       setTranslatedContent(cachedTranslation);
       setDetectedLang(getDetectedLang(html));
-      setTranslateStatus("done");
+      // 缓存里存的就是原文，说明这篇本来没有可翻内容
+      setTranslateStatus(cachedTranslation === html ? "idle" : "done");
       return;
     }
 
     setTranslateStatus("loading");
 
     void translateHtml(html)
-      .then(({ html: translated, detectedLang: detected }) => {
+      .then(({ html: translated, detectedLang: detected, translated: didTranslate }) => {
         if (translatingContentRef.current !== html) return;
         setTranslatedContent(translated);
         setDetectedLang(detected);
-        setTranslateStatus("done");
+        // 以翻译函数自己的结论为准：它知道有没有段落真的被换掉
+        setTranslateStatus(didTranslate ? "done" : "idle");
       })
       .catch(() => {
         if (translatingContentRef.current !== html) return;
@@ -625,11 +621,14 @@ export default function ArticleScreen() {
   );
 
   // 视频文章：视频作为固定头部置于 ScrollView 上方（始终吸顶），此时 ScrollView 内少了媒体子节点，评论标签索引比普通文章少 1。
+  // 合集导航只在有合集时才挂进 children（没合集直接不渲染），节点数会变，索引得跟着算。
+  // 非视频：媒体 0 / 正文 1 / 话题 2 / [合集] / 统计 / 操作 / 分隔条 / 评论标签 → 6（有合集 7）；视频整体前移一位 → 5（有合集 6）。
   const isVideoArticle = currentArticle?.type === "video";
-  const stickyHeaderIndices = useMemo(
-    () => (isVideoArticle ? [5] : [6]),
-    [isVideoArticle],
-  );
+  const hasCollectionNav = !!currentArticle?.collection?.id;
+  const stickyHeaderIndices = useMemo(() => {
+    const labelIndex = (isVideoArticle ? 5 : 6) + (hasCollectionNav ? 1 : 0);
+    return [labelIndex];
+  }, [hasCollectionNav, isVideoArticle]);
 
   return (
     <SafeAreaView
@@ -770,6 +769,14 @@ export default function ArticleScreen() {
                 </Pressable>
               ))}
             </View>
+
+            {/* 合集导航：文章被作者收进合集时才有数据，没有就整块不渲染 */}
+            {hasCollectionNav ? (
+              <ArticleCollectionNav
+                collection={currentArticle?.collection}
+                currentArticleId={articleId}
+              />
+            ) : null}
 
             {/* 统计 */}
 

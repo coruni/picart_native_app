@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **author_id** | **string** |  | [optional] [default to undefined]
 **category** | [**DtoCategoryBriefDto**](DtoCategoryBriefDto.md) |  | [optional] [default to undefined]
 **category_id** | **string** |  | [optional] [default to undefined]
+**collection** | [**DtoArticleCollectionDto**](DtoArticleCollectionDto.md) | Collection 合集导航（2026-12-03 用户指定）：当前文章所属的作者合集 + 上一篇/下一篇。  仅当文章被**作者本人**收进某个合集时才有值；否则整个字段不传（omitempty）。 列表页与详情页共用同一结构（BuildViews 批量填充，无 N+1）。 | [optional] [default to undefined]
 **comment_count** | **number** |  | [optional] [default to undefined]
 **content** | **string** |  | [optional] [default to undefined]
 **cover** | [**DtoImageDto**](DtoImageDto.md) | Cover 封面（对象：origin + large/medium/small）。 | [optional] [default to undefined]
@@ -59,6 +60,7 @@ const instance: DtoArticleDto = {
     author_id,
     category,
     category_id,
+    collection,
     comment_count,
     content,
     cover,

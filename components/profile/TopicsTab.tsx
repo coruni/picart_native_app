@@ -106,29 +106,12 @@ export default function TopicsTab({
     return () => clearTimeout(task);
   }, [fetchTopics, refreshSignal]);
 
-  const handleFollowChange = useCallback(
-    (topic: DtoTagDto) => {
-      setTopics((prev) =>
-        topic.is_followed
-          ? prev.map((item) => (item.id === topic.id ? topic : item))
-          : prev.filter((item) => item.id !== topic.id),
-      );
-    },
-    [],
-  );
-
   const renderItem: ListRenderItem<DtoTagDto> =
     useCallback(
       ({ item }) => (
-        <TopicListItem
-          topic={item}
-          showChevron={false}
-          compact
-          withDivider
-          onFollowChange={handleFollowChange}
-        />
+        <TopicListItem topic={item} showChevron compact withDivider />
       ),
-      [handleFollowChange],
+      [],
     );
 
   const onEndReached = useCallback(() => {

@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **real_name** | **string** |  | [optional] [default to undefined]
 **slogan** | **string** |  | [optional] [default to undefined]
 **type** | **string** |  | [optional] [default to undefined]
+**type_name** | **string** | TypeName 身份展示名（「创作者」/「观测者」/「审核员」/「评论家」…），角标直接显示。 | [optional] [default to undefined]
 
 ## Example
 
@@ -18,6 +19,7 @@ const instance: DtoCertificationBriefDto = {
     real_name,
     slogan,
     type,
+    type_name,
 };
 ```
 

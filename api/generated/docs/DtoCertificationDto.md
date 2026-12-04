@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **slogan** | **string** |  | [optional] [default to undefined]
 **status** | **string** |  | [optional] [default to undefined]
 **type** | **string** |  | [optional] [default to undefined]
+**type_name** | **string** | TypeName 身份展示名（如「创作者」），直接用于角标文案，前端不必自己维护映射。 | [optional] [default to undefined]
 **user_id** | **string** |  | [optional] [default to undefined]
 
 ## Example
@@ -35,6 +36,7 @@ const instance: DtoCertificationDto = {
     slogan,
     status,
     type,
+    type_name,
     user_id,
 };
 ```

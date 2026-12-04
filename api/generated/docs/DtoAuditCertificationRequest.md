@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**reason** | **string** |  | [optional] [default to undefined]
-**status** | **string** |  | [default to undefined]
+**reason** | **string** | Reason 审核意见（拒绝时建议填写，会回显给申请人）。 | [optional] [default to undefined]
+**status** | **string** | Status 审核结论：**只有 APPROVED / REJECTED 两个合法值**（PENDING/REVOKED 传进来是 10008）。 | [default to undefined]
 
 ## Example
 
