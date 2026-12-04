@@ -38,6 +38,35 @@ function hasImageSource(source: ImageProps["source"]): boolean {
   return true;
 }
 
+/**
+ * 把 `{ uri }` 这类每帧新建的对象收敛成同一个引用。
+ *
+ * expo-image 按 source 对象是否变化决定要不要重新解析图片：调用方写
+ * `source={{ uri }}` 时每次 render 都是新对象，图片会重新走一遍解码，
+ * 已经在屏上的封面就会闪一下。这里按 uri 字符串缓存对象，值不变就复用。
+ */
+const stableSourceCache = new Map<string, ImageProps["source"]>();
+
+function stabilizeSource(source: ImageProps["source"]): ImageProps["source"] {
+  if (!source || typeof source !== "object" || Array.isArray(source)) return source;
+  if (!("uri" in source)) return source;
+  const uri = (source as { uri?: unknown }).uri;
+  if (typeof uri !== "string" || !uri.trim()) return source;
+
+  const cached = stableSourceCache.get(uri);
+  // 只有「仅带 uri」的简单 source 才复用：带 headers 等额外字段的必须按原样传
+  const isPlainSource = Object.keys(source).every((key) => key === "uri");
+  if (!isPlainSource) return source;
+  if (cached) return cached;
+
+  stableSourceCache.set(uri, source);
+  if (stableSourceCache.size > MAX_CACHED_IMAGE_KEYS) {
+    const oldest = stableSourceCache.keys().next().value;
+    if (oldest !== undefined) stableSourceCache.delete(oldest);
+  }
+  return source;
+}
+
 function getImageSourceKey(source: ImageProps["source"]): string | null {
   if (!source) return null;
   if (typeof source === "string") return source.trim() || null;
@@ -85,7 +114,7 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
   const mountedRef = useRef(false);
 
   const hasSource = hasImageSource(source);
-  const imageSource = hasSource ? source : placeholder;
+  const imageSource = stabilizeSource(hasSource ? source : placeholder);
   const sourceKey = getImageSourceKey(imageSource) ?? undefined;
   // 会话内已加载过：跳过骨架、跳过淡入，直接显示（滚动回收复用时最常见）
   const hasLoadedSource = sourceKey

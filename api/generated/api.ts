@@ -5233,6 +5233,80 @@ export interface DtoUserProfileDto {
     'username'?: string;
     'wallet'?: number;
 }
+export interface DtoUserPublicConfigDto {
+    /**
+     * 六个隐私开关：true = 该用户对访客隐藏这个板块。
+     */
+    'hide_collections'?: boolean;
+    'hide_comments'?: boolean;
+    'hide_favorites'?: boolean;
+    'hide_followers'?: boolean;
+    'hide_followings'?: boolean;
+    'hide_tags'?: boolean;
+    'id'?: string;
+    'remark'?: string;
+    'updated_at'?: string;
+    'user_id'?: string;
+    'watermark_enabled'?: boolean;
+}
+export interface DtoUserPublicDto {
+    'address'?: string;
+    'article_count'?: number;
+    'avatar'?: DtoImageDto;
+    'background'?: DtoImageDto;
+    /**
+     * ---- 时间字段：空时不传（时间没有\"空\"的自然表示，见规范 §一）----
+     */
+    'birth_date'?: string;
+    /**
+     * Config 遮蔽内嵌 UserDto.Config —— 公开视图只给 10 字段。
+     */
+    'config'?: DtoUserPublicConfigDto;
+    'created_at'?: string;
+    'description'?: string;
+    'email'?: string;
+    /**
+     * EquippedDecorations 佩戴中的装饰品，按 type 分组（avatar_frame / comment_bubble）。  空时不传（不是 null、不是空对象）—— docs/21 §一 规则 ③。 列表接口批量装配走「一次 IN 查询」，不做逐用户查询（见 service.attachUserDecorations）。
+     */
+    'equipped_decorations'?: { [key: string]: DtoEquippedDecorationDto; };
+    'experience'?: number;
+    'follower_count'?: number;
+    'following_count'?: number;
+    'gender'?: string;
+    'id'?: string;
+    'invite_count'?: number;
+    'invite_earnings'?: number;
+    /**
+     * IsFollowed 当前登录用户是否已关注此人。  三个列表接口（GET /user、关注列表、粉丝列表）与详情都用它 —— 关注/粉丝列表 的按钮原本全是「关注」态，用户点一次才准（交接单 §二.3）。 值类型 bool（不 omitempty、不是 null）：未登录即 false，前端可直接判。 看自己主页恒为 false（不能出现「关注自己」）。
+     */
+    'is_followed'?: boolean;
+    'is_member'?: boolean;
+    'level'?: number;
+    'likes'?: number;
+    'membership_end_date'?: string;
+    'membership_level'?: number;
+    'membership_level_name'?: string;
+    'membership_status'?: string;
+    'my_invite_code'?: string;
+    /**
+     * NickID 对外展示用的号码（**bigint 自增，从 10001 起**；唯一主键仍是 id）。  是否可改 / 是否允许重名由**配置开关**决定（默认都关，见下）：   nick_id_allow_modify    false → 用户不能改，只能系统发号   nick_id_allow_duplicate false → 改号时查重，撞号 10005  ⚠️ 必须与 NickIDStr **成对使用**：   · NickID      number —— 方便前端直接比较/排序，但超过 2^53-1 会丢精度   · NickIDStr   string —— **精确值**，展示与回传一律用它 只给 number 的话，前端 JSON.parse 那一刻精度就已经丢了，之后无法补救。 老用户没有该值时输出 0 / \"\"（不是 null）。
+     */
+    'nick_id'?: number;
+    'nick_id_str'?: string;
+    /**
+     * ---- 字符串字段：值类型，空时 \"\"（不是 null、不是省略）---- 见 docs/21-JSON序列化规范.md §一。model 层保持 *string（数据库要区分 NULL）， 转换发生在 service.buildUserView → strOrEmpty()。
+     */
+    'nickname'?: string;
+    'phone'?: string;
+    'points'?: number;
+    /**
+     * ---- 数组字段：去掉 omitempty，空时输出 []（不是省略、不是 null）----
+     */
+    'roles'?: Array<DtoRoleBriefDto>;
+    'status'?: string;
+    'username'?: string;
+    'wallet'?: number;
+}
 export interface DtoUserSearchItemDto {
     'article_count'?: number;
     'avatar'?: string;
@@ -5389,6 +5463,75 @@ export interface GiftDecorationDto {
      * 赠送留言
      */
     'message'?: string;
+}
+/**
+ * ★ ID = 公会雪花 ID（YG 2026-10-29 终版：对外 id 即雪花，自增不出参）。 0.2.6 扩展（契约 §3.2）：badge/recruit_status/category + 统计四格。
+ */
+export interface GuildItemVO {
+    /**
+     * 雪花 ID（字符串）
+     */
+    'id': string;
+    /**
+     * guild_no
+     */
+    'guild_no': string;
+    /**
+     * 名称
+     */
+    'name': string;
+    /**
+     * type
+     */
+    'type': number;
+    /**
+     * 状态码（含义随接口语义）
+     */
+    'status': number;
+    /**
+     * member_count
+     */
+    'member_count': number;
+    /**
+     * cover
+     */
+    'cover': string;
+    /**
+     * Avatar 公会头像（YG 2026-11-25；与 Cover 封面不同：头像=小图标，封面=大图）
+     */
+    'avatar': string;
+    /**
+     * HasApplied 登录后标出当前用户是否已有该公会在途申请；未登录恒 false。
+     */
+    'has_applied': boolean;
+    /**
+     * IsMember 登录后标出当前用户是否已是该公会有效会员；未登录恒 false（0.2.6 契约 §3.2）。
+     */
+    'is_member': boolean;
+    /**
+     * Badge 认证徽章：\'\' 无 / official 官方认证 / gold 金牌公会（0.2.6）
+     */
+    'badge': string;
+    /**
+     * RecruitStatus 招募状态：1 正在招募 / 0 暂停招募（0.2.6）
+     */
+    'recruit_status': number;
+    /**
+     * Category 主营类目（0.2.6）
+     */
+    'category': string;
+    /**
+     * ProductCount 公会商品数（0.2.6 统计四格）
+     */
+    'product_count': number;
+    /**
+     * MonthGmvFen 本月成交额（分；账单域聚合，0.2.6）
+     */
+    'month_gmv_fen': number;
+    /**
+     * MonthSales 本月成交笔数（0.2.6）
+     */
+    'month_sales': number;
 }
 export interface InfraConfigInput {
     'description'?: string;
@@ -7942,6 +8085,14 @@ export interface UserControllerFindApplications200Response {
 export interface UserControllerFindApplications200ResponseAllOfData {
     'list'?: Array<DtoCertificationDto>;
     'meta'?: DtoPageMeta;
+}
+export interface UserControllerFindOne200Response {
+    'data'?: DtoUserPublicDto;
+    'message'?: string;
+    'message_args'?: Array<string>;
+    'status_code'?: number;
+    'timestamp'?: number;
+    'trace_id'?: string;
 }
 export interface UserControllerFollow200Response {
     'data'?: DtoFollowResultDto;
@@ -30259,7 +30410,7 @@ export const DefaultApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async userControllerFindOne(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerCreate200Response>> {
+        async userControllerFindOne(id: string, authorization?: string, deviceId?: string, deviceName?: string, deviceType?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<UserControllerFindOne200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.userControllerFindOne(id, authorization, deviceId, deviceName, deviceType, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DefaultApi.userControllerFindOne']?.[localVarOperationServerIndex]?.url;
@@ -33840,7 +33991,7 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        userControllerFindOne(requestParameters: DefaultApiUserControllerFindOneRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerCreate200Response> {
+        userControllerFindOne(requestParameters: DefaultApiUserControllerFindOneRequest, options?: RawAxiosRequestConfig): AxiosPromise<UserControllerFindOne200Response> {
             return localVarFp.userControllerFindOne(requestParameters.id, requestParameters.authorization, requestParameters.deviceId, requestParameters.deviceName, requestParameters.deviceType, options).then((request) => request(axios, basePath));
         },
         /**

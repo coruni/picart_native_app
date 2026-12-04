@@ -1,4 +1,5 @@
 import { api, isAuthRedirectedError } from "@/api";
+import type { DtoUserConfigDto } from "@/api";
 import type { DtoUserProfileDto } from "@/api/generated";
 import backgroundPlaceholder from "@/assets/images/placeholder/background_placeholder.webp";
 import CommentCardSkeletonList from "@/components/profile/CommentCardSkeleton";
@@ -428,22 +429,30 @@ export default function UserScreen() {
       { key: "posts", title: t("profilePage.tabs.posts") },
     ];
 
-    // config 不是每个接口都会回（GET /user/{id} 可能整个省略），不能拿它是否存在来决定要不要出 tab。
-    // hide_* 只是「隐藏某个板块」的开关：字段缺失 = 没开隐藏 = 正常显示。
+    // 看自己主页永远全显示；看别人主页只按对方的 hide_* 决定要不要出这个 tab。
+    // 字段缺失（接口没回 config / 后端 omitempty）= 没开隐藏 = 照常显示。
     const config = profile?.config;
-    if (isViewingSelf || !config?.hide_comments) {
+    const hidden = (key: keyof DtoUserConfigDto) =>
+      isViewingSelf ? false : Boolean(config?.[key]);
+
+    if (!hidden("hide_comments")) {
       routes.push({ key: "comments", title: t("profilePage.tabs.comments") });
     }
-    if (isViewingSelf || !config?.hide_favorites) {
+    if (!hidden("hide_favorites")) {
       routes.push({
         key: "favorites",
         title: t("profilePage.tabs.favorites"),
       });
     }
-    if (isViewingSelf || !config?.hide_tags) {
+    if (!hidden("hide_tags")) {
       routes.push({ key: "topics", title: t("profilePage.tabs.topics") });
     }
-    routes.push({ key: "collections", title: t("profilePage.tabs.collections") });
+    if (!hidden("hide_collections")) {
+      routes.push({
+        key: "collections",
+        title: t("profilePage.tabs.collections"),
+      });
+    }
     if (isViewingSelf) {
       routes.push({ key: "history", title: t("profilePage.tabs.history") });
     }
@@ -782,12 +791,14 @@ export default function UserScreen() {
 
     const nextFollowed = !profile.is_followed;
     setFollowLoading(true);
+    // 字段必须写 DTO 的蛇形名：界面读的是 profile.is_followed，写成驼峰 isFollowed 就没人读，
+    // 表现为点了关注按钮不变，要等重新拉一次接口才刷新。
     setProfile((prev) =>
       prev
         ? {
             ...prev,
-            isFollowed: nextFollowed,
-            followerCount: Math.max(
+            is_followed: nextFollowed,
+            follower_count: Math.max(
               0,
               (prev.follower_count || 0) + (nextFollowed ? 1 : -1),
             ),
@@ -806,8 +817,8 @@ export default function UserScreen() {
         prev
           ? {
               ...prev,
-              isFollowed: !nextFollowed,
-              followerCount: Math.max(
+              is_followed: !nextFollowed,
+              follower_count: Math.max(
                 0,
                 (prev.follower_count || 0) + (nextFollowed ? -1 : 1),
               ),

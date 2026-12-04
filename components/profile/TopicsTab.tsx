@@ -3,7 +3,6 @@ import type { DtoTagDto } from "@/api/generated";
 import TopicListItem, {
     TopicListItemSkeleton,
 } from "@/components/topic/TopicListItem";
-import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuthStore } from "@/store/authStore";
@@ -31,77 +30,38 @@ export default function TopicsTab({
   const { t } = useTranslation();
   // 关注的话题是当前账号的数据，换号要重新拉
   const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
-  const pageRef = useRef(1);
   const loadingRef = useRef(false);
-  const hasMoreRef = useRef(true);
-  const limit = 20;
   const [topics, setTopics] = useState<
     DtoTagDto[]
   >([]);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
-  const [hasMore, setHasMore] = useState(true);
 
-  const updateHasMore = useCallback((next: boolean) => {
-    hasMoreRef.current = next;
-    setHasMore(next);
-  }, []);
+  const fetchTopics = useCallback(async () => {
+    if (!currentUserId || loadingRef.current) return;
+    loadingRef.current = true;
 
-  const fetchTopics = useCallback(
-    async (isRefresh = false) => {
-      if (!currentUserId || loadingRef.current) return;
-      loadingRef.current = true;
+    try {
+      // 后端关注话题接口一次返回全量，没有分页，不需要追加逻辑
+      const { data: res } = await api.tagControllerGetFollowedTags();
+      setTopics(res.data?.list ?? []);
+    } catch (error) {
+      console.error("TopicsTab fetchTopics:", error);
+      setTopics([]);
+    } finally {
+      loadingRef.current = false;
+      setInitialLoading(false);
+    }
+  }, [currentUserId]);
 
-      if (isRefresh) {
-        pageRef.current = 1;
-        updateHasMore(true);
-      } else if (!hasMoreRef.current) {
-        loadingRef.current = false;
-        return;
-      } else {
-        setLoadingMore(true);
-      }
-
-      try {
-        // 后端关注话题接口现在一次返回全量，没有分页
-        const { data: res } = await api.tagControllerGetFollowedTags();
-        const newData = res.data?.list ?? [];
-        setTopics((prev) => {
-          if (isRefresh) return newData;
-          const existingIds = new Set(prev.map((item) => item.id));
-          return [
-            ...prev,
-            ...newData.filter((item) => !existingIds.has(item.id)),
-          ];
-        });
-        pageRef.current += 1;
-        if (!newData.length) {
-          updateHasMore(false);
-        }
-      } catch (error) {
-        console.error("TopicsTab fetchTopics:", error);
-        if (isRefresh) setTopics([]);
-      } finally {
-        loadingRef.current = false;
-        if (!isRefresh) setLoadingMore(false);
-        setInitialLoading(false);
-      }
-    },
-    [updateHasMore, currentUserId],
-  );
-
+  // 挂载时拉一次；之后只在父组件下拉刷新（refreshSignal 自增）时再拉。
+  // 合成一个 effect：分开写会在「挂载时 refreshSignal 已非 0」的场景下双发请求。
+  const fetchedSignalRef = useRef<number | null>(null);
   useEffect(() => {
-    const task = setTimeout(() => {
-      fetchTopics(true);
-    }, 0);
+    if (fetchedSignalRef.current === refreshSignal) return;
+    fetchedSignalRef.current = refreshSignal;
 
-    return () => clearTimeout(task);
-  }, [fetchTopics]);
-
-  useEffect(() => {
-    if (refreshSignal <= 0) return;
     const task = setTimeout(() => {
-      fetchTopics(true);
+      void fetchTopics();
     }, 0);
     return () => clearTimeout(task);
   }, [fetchTopics, refreshSignal]);
@@ -113,10 +73,6 @@ export default function TopicsTab({
       ),
       [],
     );
-
-  const onEndReached = useCallback(() => {
-    if (!loadingRef.current) fetchTopics(false);
-  }, [fetchTopics]);
 
   if (initialLoading) {
     return (
@@ -134,7 +90,6 @@ export default function TopicsTab({
       data={topics}
       keyExtractor={(item) => String(item.id)}
       renderItem={renderItem}
-      onEndReached={onEndReached}
       contentContainerStyle={styles.container}
       ListEmptyComponent={
         !initialLoading ? (
@@ -145,20 +100,10 @@ export default function TopicsTab({
           </View>
         ) : null
       }
-      ListFooterComponent={
-        topics.length > 0 ? (
-          <ListFooterLoadingComponent
-            loading={loadingMore}
-            hasMore={hasMore}
-            allLoadedText={t("allLoadedTopics")}
-          />
-        ) : null
-      }
       nestedScrollEnabled
       showsVerticalScrollIndicator={false}
       onScroll={onContentScroll}
       scrollEventThrottle={16}
-      onEndReachedThreshold={1}
       // 与 profile 其它 tab 保持一致：不回弹，避免与外层 NestedScrollView 的下拉刷新抢手势
       bounces={false}
       overScrollMode="never"

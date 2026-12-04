@@ -434,6 +434,8 @@ docs/DtoUserConfigDto.md
 docs/DtoUserDecorationDto.md
 docs/DtoUserDto.md
 docs/DtoUserProfileDto.md
+docs/DtoUserPublicConfigDto.md
+docs/DtoUserPublicDto.md
 docs/DtoUserSearchItemDto.md
 docs/DtoWalletBalanceDto.md
 docs/DtoWalletStatisticsDto.md
@@ -454,6 +456,7 @@ docs/EmojiPackControllerFindAll200ResponseAllOfData.md
 docs/EmojiPackControllerFindOne200Response.md
 docs/EmojiPackControllerRemoveEmoji200Response.md
 docs/GiftDecorationDto.md
+docs/GuildItemVO.md
 docs/InfraConfigInput.md
 docs/InfraS3Confirm.md
 docs/InternalHandlerArticleOrderRequest.md
@@ -683,6 +686,7 @@ docs/UserControllerFindAll200Response.md
 docs/UserControllerFindAll200ResponseAllOfData.md
 docs/UserControllerFindApplications200Response.md
 docs/UserControllerFindApplications200ResponseAllOfData.md
+docs/UserControllerFindOne200Response.md
 docs/UserControllerFollow200Response.md
 docs/UserControllerGetDeletionStatus200Response.md
 docs/UserControllerGetFollowerCount200Response.md

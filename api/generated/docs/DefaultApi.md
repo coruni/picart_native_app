@@ -20137,7 +20137,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **userControllerFindOne**
-> UserControllerCreate200Response userControllerFindOne()
+> UserControllerFindOne200Response userControllerFindOne()
 
 
 
@@ -20180,7 +20180,7 @@ const { status, data } = await apiInstance.userControllerFindOne(
 
 ### Return type
 
-**UserControllerCreate200Response**
+**UserControllerFindOne200Response**
 
 ### Authorization
 

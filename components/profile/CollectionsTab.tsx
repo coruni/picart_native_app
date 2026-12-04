@@ -5,6 +5,7 @@ import { KeyboardAwareScrollView, KeyboardController } from "react-native-keyboa
 import type { DtoArticleDto, DtoCollectionDto, DtoPageMeta } from "@/api/generated";
 import ArticleCard from "@/components/article/ArticleCard";
 import ArticleCardSkeletonList from "@/components/article/ArticleCardSkeleton";
+import AsyncImage from "@/components/ui/AsyncImage";
 import CommentCardSkeletonList from "@/components/profile/CommentCardSkeleton";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import Button from "@/components/ui/Button";
@@ -272,7 +273,8 @@ function CollectionsList({ userId, refreshSignal = 0, onContentScroll }: Props &
             <View style={[styles.stackLayer, styles.stackFar, { backgroundColor: theme.border }]} />
             <View style={[styles.stackLayer, styles.stackNear, { backgroundColor: theme.muted, borderColor: theme.card }]} />
             <View style={[styles.stackFront, { backgroundColor: theme.muted }]}>
-              {avatar && <Image source={{ uri: avatar }} contentFit="cover" style={styles.stackImage} />}
+              {/* 列表每帧都在重跑 renderItem（带 onScroll），用 AsyncImage 才能复用同一个 source 引用、不重复解码 */}
+              {avatar && <AsyncImage source={{ uri: avatar }} contentFit="cover" style={styles.stackImage} />}
             </View>
           </View>
           <View style={[styles.flex, styles.rowInfo]}>

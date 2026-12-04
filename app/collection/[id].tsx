@@ -35,6 +35,28 @@ const AVATAR_SIZE = 56;
 const NAV_BAR_HEIGHT = 46; // navIcon(40) + 顶部留白(6)
 const CONTENT_TOP_RADIUS = 20;
 
+/**
+ * 只比较「会影响这一屏渲染」的字段。
+ * 回到页面时接口会重新返回一份新对象（关注数、文章数可能变了），
+ * 如果直接 setCollection，封面会跟着重渲染，已加载好的图会闪一下。
+ */
+function isSameCollectionForRender(
+  a: DtoCollectionDto,
+  b: DtoCollectionDto,
+): boolean {
+  const imageKey = (value: DtoCollectionDto["cover"]) => getImageUrl(value, "large") ?? "";
+  return (
+    String(a.id) === String(b.id) &&
+    a.name === b.name &&
+    a.description === b.description &&
+    a.is_public === b.is_public &&
+    imageKey(a.cover) === imageKey(b.cover) &&
+    imageKey(a.avatar) === imageKey(b.avatar) &&
+    a.item_count === b.item_count &&
+    a.views === b.views
+  );
+}
+
 export default function CollectionScreen() {
   const { id, data } = useLocalSearchParams<{ id: string; data?: string }>();
   const { theme, colors } = useTheme();
@@ -64,7 +86,11 @@ export default function CollectionScreen() {
         setFailed(true);
         return;
       }
-      setCollection(res.data);
+      // 每次回到这个页面都会重新拉一次（关注数、文章数可能变了），
+      // 但封面和名字这些不变的话不该整页重渲染——那会让已加载的封面重新走一遍加载。
+      setCollection((prev) =>
+        prev && isSameCollectionForRender(prev, res.data!) ? prev : res.data!,
+      );
       setFailed(false);
     } catch {
       setFailed(true);
@@ -103,6 +129,13 @@ export default function CollectionScreen() {
     "";
   const name = collection?.name || t("collectionPage.untitled");
   const avatarUrl = getImageUrl(collection?.avatar, "large") ?? cover;
+  // source 用 memo 固定住：字面量对象每次 render 都是新引用，expo-image 会当成换图重新解析，
+  // 已加载好的封面就会闪一下。依赖只用 url 字符串，值不变引用就不变。
+  const coverSource = useMemo(() => (cover ? { uri: cover } : null), [cover]);
+  const avatarSource = useMemo(
+    () => (avatarUrl ? { uri: avatarUrl } : null),
+    [avatarUrl],
+  );
   const isOwner =
     !!viewerId &&
     !!collection?.user_id &&
@@ -181,9 +214,9 @@ export default function CollectionScreen() {
         style={[styles.hero, { backgroundColor: theme.muted }]}
       >
         <View pointerEvents="none" style={styles.heroImageLayer}>
-          {!!cover && (
+          {!!coverSource && (
             <AsyncImage
-              source={{ uri: cover }}
+              source={coverSource}
               style={styles.heroCoverImage}
               contentFit="cover"
               showLoading={false}
@@ -212,9 +245,9 @@ export default function CollectionScreen() {
               <View style={[styles.stackLayer, styles.stackFar]} />
               <View style={[styles.stackLayer, styles.stackNear]} />
               <View style={[styles.stackFront, { backgroundColor: theme.muted }]}>
-                {!!avatarUrl && (
+                {!!avatarSource && (
                   <AsyncImage
-                    source={{ uri: avatarUrl }}
+                    source={avatarSource}
                     style={styles.fullSize}
                     contentFit="cover"
                     transition={0}

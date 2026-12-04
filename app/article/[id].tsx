@@ -107,7 +107,7 @@ function getArticleAuthorSignature(author?: ArticleData["author"]) {
     username: author.username,
     nickname: author.nickname,
     avatar: author.avatar,
-    isFollowed: author.is_followed,
+    is_followed: author.is_followed,
     equipped_decorations: author.equipped_decorations,
   });
 }
@@ -247,7 +247,15 @@ export default function ArticleScreen() {
   const contentWasTranslated = translateStatus === "done" && translatedContent !== null;
   const showTranslateBanner = titleWasTranslated || contentWasTranslated;
   const contentFadeAnim = useRef(new Animated.Value(1)).current;
+  // 正在翻译中的内容（同一份内容不重复发请求）
   const translatingContentRef = useRef<string | null>(null);
+  // 已经翻译完成的内容（含确认无需翻译），效果里据它跳过重复翻译
+  const translatedSourceRef = useRef<string | null>(null);
+  // 失败重试次数（按内容计），同一份内容失败后最多再试一次，避免断网时无限重试
+  const translateRetryRef = useRef<{ source: string; count: number }>({
+    source: "",
+    count: 0,
+  });
 
   useEffect(() => {
     const html = currentArticle?.content;
@@ -268,12 +276,23 @@ export default function ArticleScreen() {
       setTranslateStatus("idle");
       setShowingOriginal(false);
       translatingContentRef.current = null;
+      translatedSourceRef.current = null;
+      translateRetryRef.current = { source: "", count: 0 };
       contentFadeAnim.setValue(1);
       return;
     }
 
-    // 同一篇文章已在翻译中或已完成，跳过
+    // 同一份内容正在翻译中就跳过。翻译结束后守卫会放开，失败才能重试。
     if (translatingContentRef.current === html) return;
+    // 这份内容已经翻完（成功或确认无需翻译），effect 因状态变化重跑时不必再来一遍
+    if (translatedSourceRef.current === html) return;
+    // 同一份内容失败过一次后允许自动重试一次；再失败就不再自动重试，避免断网时反复请求
+    if (
+      translateRetryRef.current.source === html &&
+      translateRetryRef.current.count >= 2
+    ) {
+      return;
+    }
     translatingContentRef.current = html;
     setShowingOriginal(false);
 
@@ -284,6 +303,8 @@ export default function ArticleScreen() {
       setDetectedLang(getDetectedLang(html));
       // 缓存里存的就是原文，说明这篇本来没有可翻内容
       setTranslateStatus(cachedTranslation === html ? "idle" : "done");
+      translatedSourceRef.current = html;
+      translatingContentRef.current = null;
       return;
     }
 
@@ -296,11 +317,26 @@ export default function ArticleScreen() {
         setDetectedLang(detected);
         // 以翻译函数自己的结论为准：它知道有没有段落真的被换掉
         setTranslateStatus(didTranslate ? "done" : "idle");
+        translatedSourceRef.current = html;
       })
       .catch(() => {
         if (translatingContentRef.current !== html) return;
-        // 失败立即回到原文
+        // 失败回到原文；translatedSourceRef 保持为空，让 effect 有机会重试一次
         setTranslateStatus("error");
+        translateRetryRef.current = {
+          source: html,
+          count:
+            translateRetryRef.current.source === html
+              ? translateRetryRef.current.count + 1
+              : 1,
+        };
+      })
+      .finally(() => {
+        // 放开守卫：以前这里不清，一次失败之后 effect 再跑都会被拦住，
+        // 正文就永远停在原文（标题走 useTranslate 早就翻好了，看起来像「只翻了标题」）。
+        if (translatingContentRef.current === html) {
+          translatingContentRef.current = null;
+        }
       });
   }, [
     currentArticle?.content,
@@ -500,15 +536,17 @@ export default function ArticleScreen() {
   );
 
   const updateAuthorFollowState = useCallback(
-    (isFollowed: boolean) => {
-      setArticleAuthor((prev) => (prev ? { ...prev, isFollowed } : prev));
+    (followed: boolean) => {
+      // 字段是 DTO 的蛇形 is_followed：写成驼峰 isFollowed 只是往对象上加了个没人读的键，
+      // 界面依旧按旧值渲染，表现为点关注按钮没反应、要重新拉一次文章才变。
+      setArticleAuthor((prev) => (prev ? { ...prev, is_followed: followed } : prev));
       setArticle((prev) => {
         if (!prev?.author) return prev;
         const nextArticle = {
           ...prev,
           author: {
             ...prev.author,
-            isFollowed,
+            is_followed: followed,
           },
         };
         articleStateRef.current = nextArticle;
