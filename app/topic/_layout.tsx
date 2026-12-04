@@ -670,26 +670,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   slotWrap: { flexGrow: 1 },
-  tabBar: {
-    elevation: 0,
-    shadowOpacity: 0,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  tabStyle: { width: "auto", minWidth: 60 },
-  tabButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tabIndicator: {
-    position: "absolute",
-    bottom: 4,
-    left: 0,
-    width: 20,
-    height: 4,
-    borderRadius: 2,
-  },
 
   hero: {
     position: "absolute",
@@ -718,15 +698,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     zIndex: 0,
   },
-  heroMaskLayer: {
-    ...StyleSheet.absoluteFill,
-  },
+  heroMaskLayer: { ...StyleSheet.absoluteFill },
+  heroPrimaryLayer: { ...StyleSheet.absoluteFill },
   heroBlurLayer: {
     ...StyleSheet.absoluteFill,
     overflow: "hidden",
-  },
-  heroPrimaryLayer: {
-    ...StyleSheet.absoluteFill,
   },
   heroCoverImage: {
     position: "absolute",
@@ -735,6 +711,7 @@ const styles = StyleSheet.create({
     right: 0,
     height: HERO_HEIGHT,
   },
+
   navBar: {
     position: "absolute",
     top: 0,
@@ -742,8 +719,7 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     zIndex: 3,
   },
   navBarBackground: {
@@ -757,46 +733,72 @@ const styles = StyleSheet.create({
     height: 40,
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 2,
   },
   navTitle: {
-    position: "absolute",
-    left: 60,
-    right: 60,
-    bottom: 10,
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 6,
+    gap: 8,
   },
   navAvatar: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
+    width: 28,
+    height: 28,
+    borderRadius: 7,
     overflow: "hidden",
   },
+
   heroContent: {
     paddingHorizontal: 16,
-    paddingBottom: 12,
-    gap: 8,
+    paddingBottom: 14,
+    marginBottom: TAB_HEIGHT,
+    gap: 10,
+    zIndex: 2,
   },
   heroInfoRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
   },
   topicAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 10,
+    width: 56,
+    height: 56,
+    borderRadius: 12,
     overflow: "hidden",
   },
   heroInfoText: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   heroDescription: {
     lineHeight: 18,
   },
   fullSize: { width: "100%", height: "100%" },
+
+  tabBar: {
+    flex: 1,
+    height: TAB_HEIGHT,
+    elevation: 0,
+    shadowOpacity: 0,
+    borderBottomWidth: 0,
+  },
+  tabStyle: {
+    width: "auto",
+    minWidth: 48,
+  },
+  tabButton: {
+    height: TAB_HEIGHT,
+    paddingHorizontal: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tabIndicator: {
+    position: "absolute",
+    // 与 profile 的 tabIndicator 对齐：离底边 4，不要贴着容器底
+    bottom: 4,
+    left: 0,
+    width: 20,
+    height: 4,
+    borderRadius: 2,
+  },
 });
