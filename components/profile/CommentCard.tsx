@@ -1,4 +1,4 @@
-import type { DtoCommentDto } from "@/api/generated";
+import type { DtoArticleDto, DtoCommentDto } from "@/api/generated";
 import RenderHtml from "@/components/rich-text/RenderHtml";
 import AsyncImage from "@/components/ui/AsyncImage";
 import ThemedText from "@/components/ui/ThemedText";
@@ -24,6 +24,12 @@ const RE_NON_EMOJI_IMG =
   /<img(?![^>]*class="[^"]*ql-emoji-embed__img[^"]*")[^>]*>/gi;
 export type CommentData = DtoCommentDto;
 
+// 生成类型里评论内嵌文章（DtoCommentArticleBriefDto）只有 cover 字符串：图片类文章（type=image）
+// 没有 cover，图片走 images。这里先按 images 读，等后端补字段、重新生成 spec 后可删掉这个扩展。
+type CommentArticleBrief = NonNullable<CommentData["article"]> & {
+  images?: DtoArticleDto["images"];
+};
+
 interface Props {
   data: CommentData;
   isLast?: boolean;
@@ -37,10 +43,11 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
   const { width } = useWindowDimensions();
   const router = useRouter();
 
-  const article = data.article;
-  const articleCover = article?.cover
-    ? getImageUrl(article.cover, "small")
-    : null;
+  const article = data.article as CommentArticleBrief | undefined;
+  // 图片类文章没有 cover，退回用第一张图；与 ArticleSearchCard / ArticleHistoryCard 同一套兜底
+  const articleCover =
+    getImageUrl(article?.cover, "small") ||
+    getImageUrl(article?.images?.[0], "small");
   const articleTitle = article?.title ?? "";
   const categoryName = article?.category?.name ?? "";
 

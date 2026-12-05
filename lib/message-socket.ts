@@ -7,6 +7,10 @@ const SOCKET_REQUEST_TIMEOUT = 10000;
 const RECONNECT_DELAY = 2000;
 // 401 后最多换两次 token：再不行就是 token 本身有问题，继续重试只会刷屏
 const MAX_AUTH_RETRIES = 2;
+// 连接前先看 exp：剩余寿命不足这么多秒就先换 token，别等连上再吃一个 401
+const TOKEN_REFRESH_SKEW = 60;
+// 预刷新最多等这么久，超时就直接用现有 token 连（刷新结果之后生效）
+const TOKEN_REFRESH_TIMEOUT = 8000;
 
 export interface MessageSocketUser {
   id?: string;
@@ -123,20 +127,51 @@ function decodeBase64Url(input: string): string {
  * 老 NestJS 的 token 只有 sub（数字 id）、有效期 30 天 —— 这种 token 换到
  * testend 必然 Invalid token，光看「我传了 token」是看不出来的。
  */
+function readTokenPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+
+  try {
+    return JSON.parse(decodeBase64Url(parts[1])) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/** 预刷新窗口：常规 60s；token 本身寿命很短时按 20% 折算，避免「每次连都先刷新」 */
+function resolveRefreshSkew(payload: Record<string, unknown> | null): number {
+  const exp = typeof payload?.exp === "number" ? payload.exp : null;
+  const iat = typeof payload?.iat === "number" ? payload.iat : null;
+  if (exp === null || iat === null || exp <= iat) return TOKEN_REFRESH_SKEW;
+  return Math.min(
+    TOKEN_REFRESH_SKEW,
+    Math.max(10, Math.round((exp - iat) * 0.2)),
+  );
+}
+
+/** 剩余寿命不足预刷新窗口（含已过期）就先换 token；无 exp 的交给服务端判断 */
+function isTokenExpiringSoon(token: string | null | undefined): boolean {
+  if (!token) return false;
+  const payload = readTokenPayload(token);
+  if (typeof payload?.exp !== "number") return false;
+  return payload.exp - Date.now() / 1000 <= resolveRefreshSkew(payload);
+}
+
 function describeToken(token: string | null | undefined): string {
   if (!token) return "没有 token";
   const parts = token.split(".");
   if (parts.length !== 3) return `不是 JWT（长度 ${token.length}）`;
 
-  try {
-    const payload = JSON.parse(decodeBase64Url(parts[1])) as Record<string, unknown>;
-    const exp = typeof payload.exp === "number" ? payload.exp : null;
-    const left = exp === null ? "无 exp" : `剩余 ${Math.round(exp - Date.now() / 1000)}s`;
-    const owner = payload.uid ? `uid=${String(payload.uid)}` : "无 uid（不是这套后端签发的）";
-    return `${owner} · ${left}`;
-  } catch {
-    return "载荷解析失败";
-  }
+  const payload = readTokenPayload(token);
+  if (!payload) return "载荷解析失败";
+
+  const exp = typeof payload.exp === "number" ? payload.exp : null;
+  const iat = typeof payload.iat === "number" ? payload.iat : null;
+  const left = exp === null ? "无 exp" : `剩余 ${Math.round(exp - Date.now() / 1000)}s`;
+  // exp - iat 是后端签发的有效期，和「剩余」不是一回事：剩余为负只说明这一刻已过期
+  const ttl = exp !== null && iat !== null ? `有效期 ${Math.round(exp - iat)}s · ` : "";
+  const owner = payload.uid ? `uid=${String(payload.uid)}` : "无 uid（不是这套后端签发的）";
+  return `${owner} · ${ttl}${left}`;
 }
 
 function resolveMessageSocketUrl(): string {
@@ -175,7 +210,7 @@ class MessageSocketClient {
   connect(token: string): Socket {
     if (this.socket && this.token === token) {
       if (!this.socket.connected) {
-        this.socket.connect();
+        void this.connectWhenTokenFresh(this.socket);
       }
       return this.socket;
     }
@@ -192,6 +227,8 @@ class MessageSocketClient {
       // 只用 ws：这台后端的 polling 握手会静默挂起（不报错也不连上），
       // 放进 transports 里等于让 socket.io 开局卡死十几秒才超时
       transports: ["websocket"],
+      // 先不自动连：token 快过期时先换新的再连，免得必吃一个 401
+      autoConnect: false,
       // 每次（重）连都现取 token：REST 刷新过 token 后，重连自动用新值，不必重建 socket
       auth: (cb) => cb({ token: getAuthState().token ?? token }),
       reconnection: true,
@@ -205,7 +242,36 @@ class MessageSocketClient {
     this.setupAppStateHandler();
     this.flushPendingListeners();
 
+    void this.connectWhenTokenFresh(this.socket);
+
     return this.socket;
+  }
+
+  /**
+   * 连接前的最后一道检查：token 已过期或快过期就先换一个。
+   * 换不到也照样连 —— 让既有的 401 分支去决定是否按会话失效处理，
+   * 这里不能替它清会话（网络抖动时 refresh 失败过一次并不代表 token 废了）。
+   */
+  private async connectWhenTokenFresh(socket: Socket): Promise<void> {
+    if (this.socket !== socket || this.isManualDisconnect) return;
+
+    const current = getAuthState().token ?? this.token;
+    if (isTokenExpiringSoon(current)) {
+      // 预刷新只是为了少一条 401 日志，不能把连接卡在 30s 的接口超时上：
+      // 超时就先用现有 token 连，失败的刷新若后来成功，重连时会自动取到新值。
+      await Promise.race([
+        refreshSessionForSocket(),
+        new Promise<null>((resolve) =>
+          setTimeout(() => resolve(null), TOKEN_REFRESH_TIMEOUT),
+        ),
+      ]);
+      // 刷新期间可能已经换号 / 登出，socket 被替换就不要再连
+      if (this.socket !== socket || this.isManualDisconnect) return;
+    }
+
+    if (!socket.connected) {
+      socket.connect();
+    }
   }
 
   private flushPendingListeners() {
@@ -281,8 +347,9 @@ class MessageSocketClient {
         }
 
         const socket = this.socket;
-        if (socket && !socket.connected && this.token && !this.isManualDisconnect) {
-          socket.connect();
+        if (socket && !socket.connected && this.token) {
+          // 挂后台久了 token 多半过期，回前台先换 token 再连
+          void this.connectWhenTokenFresh(socket);
         }
       },
     );
@@ -294,7 +361,7 @@ class MessageSocketClient {
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       if (this.socket && !this.socket.connected && this.token) {
-        this.socket.connect();
+        void this.connectWhenTokenFresh(this.socket);
       }
     }, RECONNECT_DELAY);
   }

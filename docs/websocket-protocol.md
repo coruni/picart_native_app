@@ -135,3 +135,21 @@ messageSocketClient.isConnected
 | 跨实例后字段变 `ID` / `SenderID` | adapter 用回 msgpack parser（必须 JSON） |
 
 健康检查：`curl /health | jq .data.websocket.socketio_connections`。
+
+注：`token: uid=<uuid> · 剩余 Ns` 是本地把 JWT payload 解出来给人看的排查信息，**不参与握手** ——
+真正发给服务端的只有整段 JWT。`uid` 是 UUID 是因为这套后端的用户主键就是 UUID（见 4.2）。
+
+## 八、连接前预刷新（2026-12-04）
+
+原来冷启动 / 回前台必连一次过期 token，先吃一个 `401 Invalid token` 再由 `handleAuthFailure` 换 token 重连，
+也就是每次必刷一条 WARN。现在改为连接前先看 `exp`：
+
+| 项 | 值 |
+|---|---|
+| 判定 | `exp - now <= TOKEN_REFRESH_SKEW`（60s，含已过期）；无 `exp` 的 token 不预判，交给服务端 |
+| 动作 | 先 `refreshSessionForSocket()` 换 access token，再 `socket.connect()` |
+| 等待上限 | `TOKEN_REFRESH_TIMEOUT`（8s）；超时直接用现有 token 连，刷新结果之后由 `auth` 回调现取 |
+| 失败处理 | 预刷新失败**不清会话**，照常连接，由既有 401 分支决定重试还是 `expireSession()` |
+| 适用范围 | 首次 `connect(token)`、同 token 重连、`AppState` 回前台、服务端踢人后的补连 |
+
+`socket.io` 因此改为 `autoConnect: false`：建实例时不连接，等预刷新结束再显式 `connect()`。

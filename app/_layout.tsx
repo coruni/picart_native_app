@@ -220,6 +220,7 @@ function ConsentedApp() {
                     dangerouslySingular
                     options={{ headerShown: false }}
                   />
+                  {/* topic 目录自带 _layout.tsx，根 Stack 的直接子路由名是 "topic" 而不是 "topic/[id]" */}
                   <Stack.Screen
                     name="topic"
                     dangerouslySingular
@@ -334,6 +335,11 @@ function ConsentedApp() {
                   />
                   <Stack.Screen
                     name="follows/[id]"
+                    dangerouslySingular
+                    options={{ headerShown: true }}
+                  />
+                  <Stack.Screen
+                    name="topics"
                     dangerouslySingular
                     options={{ headerShown: true }}
                   />

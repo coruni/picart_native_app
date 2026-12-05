@@ -1,5 +1,4 @@
-import type { ArticleControllerFindAll200Response } from "@/api";
-import { api } from "@/api";
+import { api, ArticleControllerFindAll200Response } from "@/api";
 import ArticleCard from "@/components/article/ArticleCard";
 import ArticleCardSkeletonList from "@/components/article/ArticleCardSkeleton";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
@@ -20,7 +19,6 @@ import {
   Animated,
   FlatList,
   ListRenderItem,
-  RefreshControl,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -39,14 +37,22 @@ const AnimatedFlatList = Animated.createAnimatedComponent(
   FlatList<ArticleData>,
 );
 
-const TopicArticleList = React.memo(function TopicArticleList({
-  sortMode,
-}: {
+interface TopicArticleListProps {
+  tagId: string;
   sortMode: TopicSort;
-}) {
-  // 与 circle 的 ArticleList 同一套路：tagId 从 layout 的 context 取，
-  // sortMode 由 TabView 的 route.key 传进来。
-  const { tagId } = useTopicContext();
+  /** 外层下拉刷新信号：自增即重拉第一页 */
+  refreshSignal: number;
+}
+
+/**
+ * 列表只负责「取数据 + 分页」；下拉刷新由 layout 层的外层 PullToRefresh 统一驱动
+ * （与 profile / user 页同一套做法），列表不再自己挂 RefreshControl。
+ */
+const TopicArticleList = React.memo(function TopicArticleList({
+  tagId,
+  sortMode,
+  refreshSignal,
+}: TopicArticleListProps) {
   const cacheKey = `topic:${tagId}:${sortMode}`;
   const { theme } = useTheme();
   const { t } = useTranslation();
@@ -134,6 +140,18 @@ const TopicArticleList = React.memo(function TopicArticleList({
     return () => clearTimeout(task);
   }, [fetchArticles]);
 
+  // 外层下拉刷新：refreshSignal 自增时重拉第一页（初始值即当前 signal，避免和挂载时那一次双发）
+  const fetchedSignalRef = useRef(refreshSignal);
+  useEffect(() => {
+    if (fetchedSignalRef.current === refreshSignal) return;
+    fetchedSignalRef.current = refreshSignal;
+
+    const task = setTimeout(() => {
+      void fetchArticles(true);
+    }, 0);
+    return () => clearTimeout(task);
+  }, [fetchArticles, refreshSignal]);
+
   // 换号后列表里的 is_liked / is_followed 都是上一个人的，整份丢掉重拉
   const viewerId = useAuthStore((s) => s.user?.id);
   const viewerIdRef = useRef(viewerId);
@@ -186,17 +204,7 @@ const TopicArticleList = React.memo(function TopicArticleList({
       showsVerticalScrollIndicator={false}
       scrollEventThrottle={16}
       nestedScrollEnabled
-      // 与 circle 的 ArticleList 保持一致（那边下拉刷新是好的）
       bounces={false}
-      refreshControl={
-        <RefreshControl
-          enabled
-          refreshing={refreshing}
-          onRefresh={() => void fetchArticles(true)}
-          tintColor={theme.primary}
-          colors={[theme.primary]}
-        />
-      }
       ListEmptyComponent={
         initialLoading ? (
           <ArticleCardSkeletonList count={5} />
@@ -218,14 +226,28 @@ const TopicArticleList = React.memo(function TopicArticleList({
 });
 
 export default function TopicScreen() {
-  const { tabIndex, setTabIndex, routes, tabViewPositionRef } = useTopicContext();
+  const {
+    tagId,
+    tabIndex,
+    setTabIndex,
+    routes,
+    tabViewPositionRef,
+    tabRefreshSignals,
+  } = useTopicContext();
   const { width: windowWidth } = useWindowDimensions();
 
   const renderScene = useCallback(
     ({ route }: { route: { key: string } }) => (
-      <TopicArticleList sortMode={route.key as TopicSort} />
+      // key 里带上 tagId / 排序：换话题或换 Tab 时换新的列表实例，
+      // 不会把上一个话题的分页状态和缓存串过来（圈子页同样这么做）
+      <TopicArticleList
+        key={`${tagId}:${route.key}`}
+        tagId={tagId}
+        sortMode={route.key as TopicSort}
+        refreshSignal={tabRefreshSignals[route.key] ?? 0}
+      />
     ),
-    [],
+    [tagId, tabRefreshSignals],
   );
 
   return (
@@ -249,9 +271,11 @@ export default function TopicScreen() {
 
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
-  // 和 circle 的 listContainer 保持一致：这里不能加 flexGrow，
-  // 内容容器撑满会让 FlatList 认为自己不需要滚动，Android 上 RefreshControl 就收不到下拉。
-  listContainer: { paddingVertical: 12 },
+  // 与圈子页的 listContainer 一致：这里不能加 flexGrow，
+  // 内容容器撑满会让列表认为自己不需要滚动，外层下拉就走不到刷新阈值。
+  listContainer: {
+    paddingVertical: 12,
+  },
   emptyWrap: {
     paddingTop: 48,
     alignItems: "center",
