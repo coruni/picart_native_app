@@ -221,7 +221,7 @@ function ConsentedApp() {
                     options={{ headerShown: false }}
                   />
                   <Stack.Screen
-                    name="topic/[id]"
+                    name="topic"
                     dangerouslySingular
                     options={{ headerShown: false, statusBarStyle: "light" }}
                   />

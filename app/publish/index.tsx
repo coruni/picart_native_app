@@ -1376,6 +1376,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: PAGE_PADDING,
   },
   editorContent: {
+    flexGrow: 1,
     paddingTop: 16,
     paddingBottom: 16,
     gap: 20,

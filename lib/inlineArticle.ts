@@ -43,9 +43,24 @@ export function restoreInlineArticleAttachments(html: string): string {
   });
 }
 
+// 属性里的尖括号不是标签边界，必须整段跳过引号中的内容。
+const DIV_TAG_RE = /<\/?div\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const DIV_OPEN_RE = /<div\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+
+function readDivAttribute(tag: string, name: string): string | undefined {
+  const attributes = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+  let attribute: RegExpExecArray | null;
+  while ((attribute = attributes.exec(tag))) {
+    if (attribute[1].toLowerCase() === name) {
+      return attribute[2] ?? attribute[3] ?? attribute[4] ?? "";
+    }
+  }
+  return undefined;
+}
+
 // 按 div 深度取完整块，卡片内部还有多层 div，不能用非贪婪正则截取。
 export function prepareInlineArticleAttachments(html: string, width: number, dark = false): string {
-  const opening = /<div\b[^>]*class=["'][^"']*\bql-inline-article-list\b[^"']*["'][^>]*>/gi;
+  const opening = new RegExp(DIV_OPEN_RE.source, "gi");
   return replaceBlocks(html);
 
   function replaceBlocks(source: string): string {
@@ -53,7 +68,9 @@ export function prepareInlineArticleAttachments(html: string, width: number, dar
     let cursor = 0;
     let match: RegExpExecArray | null;
     while ((match = opening.exec(source))) {
-      const tags = /<\/?div\b[^>]*>/gi;
+      const classes = readDivAttribute(match[0], "class") ?? "";
+      if (!classes.split(/\s+/).includes("ql-inline-article-list")) continue;
+      const tags = new RegExp(DIV_TAG_RE.source, "gi");
       tags.lastIndex = opening.lastIndex;
       let depth = 1;
       let end = opening.lastIndex;
@@ -63,10 +80,10 @@ export function prepareInlineArticleAttachments(html: string, width: number, dar
         if (depth === 0) { end = tags.lastIndex; break; }
       }
       if (depth !== 0) break;
-      const attr = /data-articles\s*=\s*(?:'([^']*)'|"([^"]*)")/i.exec(match[0]);
+      const attr = readDivAttribute(match[0], "data-articles");
       let replacement = source.slice(match.index, end);
       try {
-        const json = (attr?.[1] ?? attr?.[2] ?? "[]")
+        const json = (attr ?? "[]")
           .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
           .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
         const posts: InlineArticleMeta[] = JSON.parse(json);
