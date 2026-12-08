@@ -4,7 +4,7 @@ import AsyncImage from "@/components/ui/AsyncImage";
 import ThemedText from "@/components/ui/ThemedText";
 import { useSheetBackHandler } from "@/hooks/useSheetBackHandler";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl } from "@/lib/image";
+import { getCoverUrl, getImageUrl } from "@/lib/image";
 import { formatRelativeTime } from "@/lib/time";
 import {
   BottomSheetBackdrop,
@@ -277,7 +277,8 @@ const CollectionArticlesSheet = forwardRef<
           onEndReachedThreshold={0.4}
           renderItem={({ item, index }) => {
             const article = item.article;
-            const cover = getImageUrl(article?.cover, "small");
+            // 没封面时后端下发的是全空串的图片对象，解析不出地址就整个不铺图，只留底色
+            const cover = getCoverUrl(article?.cover, article?.images, "small");
             const isCurrent =
               String(article?.id ?? item.article_id) === String(currentArticleId);
             // 序号按列表顺序数，和详情里 current.index 同一口径（1-based）

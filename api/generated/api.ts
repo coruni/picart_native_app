@@ -2525,6 +2525,10 @@ export interface DtoCommentArticleBriefDto {
     'category'?: DtoCategoryBriefDto;
     'cover'?: string;
     'id'?: string;
+    /**
+     * Images 文章图片（2026-12-04 用户指定）：作者上传的 images 优先， 为空时从正文 content 的 <img> 标签兜底提取。空时输出 []（docs/21 数组规则）。  与 ArticleDto.Images 同口径 —— 每项是 {origin,large,medium,small} 图片对象。 前端评论卡片可据此显示缩略图，不必再单独请求文章详情。
+     */
+    'images'?: Array<DtoImageDto>;
     'summary'?: string;
     'title'?: string;
 }
@@ -6144,6 +6148,60 @@ export interface PointsControllerSpendPoints200Response {
     'status_code'?: number;
     'timestamp'?: number;
     'trace_id'?: string;
+}
+export interface ProductItemVO {
+    /**
+     * 商品雪花 ID
+     */
+    'id'?: string;
+    /**
+     * 抖音商品 ID
+     */
+    'douyin_product_id'?: string;
+    /**
+     * 商品名
+     */
+    'name'?: string;
+    /**
+     * 封面
+     */
+    'cover'?: string;
+    /**
+     * 售价（分）
+     */
+    'price_fen'?: number;
+    /**
+     * 佣金率
+     */
+    'commission_rate'?: number;
+    /**
+     * 精选比例
+     */
+    'featured_rate'?: number;
+    /**
+     * 补贴比例
+     */
+    'subsidy_rate'?: number;
+    /**
+     * 1 public / 2 private
+     */
+    'visibility'?: number;
+    /**
+     * 商品状态
+     */
+    'status'?: number;
+    /**
+     * 公会雪花 ID
+     */
+    'guild_id'?: string;
+    /**
+     * 商品来源
+     */
+    'source'?: number;
+    /**
+     * 创建时间
+     */
+    'created_at'?: string;
 }
 export interface PurchaseDecorationDto {
     /**

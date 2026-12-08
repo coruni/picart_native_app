@@ -32,7 +32,7 @@ import AsyncImage from "@/components/ui/AsyncImage";
 import Loading from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { formatRelativeTime } from "@/lib/time";
-import { getImageUrl } from "@/lib/image";
+import { getImageUrl, hasImage } from "@/lib/image";
 import { useAuthStore } from "@/store/authStore";
 import type { ArticleData } from "@/types/article";
 import BanIcon from "@hugeicons/core-free-icons/BanIcon";
@@ -630,7 +630,7 @@ export default function ArticleScreen() {
       );
     }
 
-    if (currentArticle?.type === "mixed" && currentArticle.cover) {
+    if (currentArticle?.type === "mixed" && hasImage(currentArticle.cover)) {
       return renderCover();
     }
 

@@ -44,7 +44,7 @@ import {
   type InlineArticleMeta,
   upgradeInlinePosts,
 } from "@/lib/inlineArticle";
-import { getImageUrl, normalizeImageUrl } from "@/lib/image";
+import { getImageUrl } from "@/lib/image";
 import { formatVideoSize, formatVideoTime } from "@/lib/video";
 import {
   FileTooLargeError,
@@ -553,6 +553,7 @@ export default function PublishScreen() {
         }
 
         setTitle(article.title ?? "");
+        // 回填必须是原图（origin）：填缩略图的话再发布一次等于把压缩图当原图存回去，越编辑越糊
         setCover(getImageUrl(article.cover, "original") ?? "");
         setSettings({
           require_login: article.require_login ?? false,
@@ -585,9 +586,8 @@ export default function PublishScreen() {
         setImages(
           remoteImages
             .map((item) => {
-              const uri = normalizeImageUrl(
-                getImageUrl(item, "original"),
-              );
+              // 同上：回填只取原图 origin，取不到就跳过这一张，绝不拿缩略图顶替
+              const uri = getImageUrl(item, "original");
               if (!uri) return null;
               return typeof item === "string"
                 ? ({ uri } as ImagePicker.ImagePickerAsset)

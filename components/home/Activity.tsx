@@ -7,7 +7,7 @@ import { useRegisterScrollToTop } from "@/components/home/HomeScrollContext";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl } from "@/lib/image";
+import { getCoverUrl, getImageUrl } from "@/lib/image";
 import { formatDateYMD, toDate } from "@/lib/time";
 import type { DtoDecorationActivityDto } from "@/api/generated";
 import { useRouter } from "expo-router";
@@ -148,8 +148,7 @@ function ActivityCard({
   const article = activity.article;
   const active = isActivityActive(activity.start_time, activity.end_time);
   const coverUrl =
-    getImageUrl(article?.cover, "small") ||
-    getImageUrl(article?.images?.[0], "small") ||
+    getCoverUrl(article?.cover, article?.images, "small") ||
     getImageUrl(activity.decoration?.image_url, "small") ||
     "";
   const title = activity.name || article?.title || "";

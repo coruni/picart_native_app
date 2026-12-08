@@ -107,12 +107,21 @@ const DOC_SCRIPT = `(function () {
   }
   var lastHeight = 0;
   function sendSize() {
-    // 用 body.scrollHeight 测量实际内容高度；documentElement.scrollHeight 会把 WebView 视口高度当最小值，
-    // 导致从译文切回更短的原文时高度不会缩小。
-    var h =
-      document.body.scrollHeight ||
-      document.documentElement.scrollHeight ||
-      0;
+    // 量 #article-body 自身高度，而不是 body.scrollHeight：
+    // scrollHeight 会把子元素建立的滚动区域（以前 pre 的 overflow-x）按可见高度算进去，长内容就漏测。
+    // getBoundingClientRect().height 反映的是内容真实占位，图片加载完、字体替换后都会跟着变。
+    var container = document.getElementById("article-body");
+    var h = 0;
+    if (container) {
+      var rect = container.getBoundingClientRect();
+      h = Math.ceil(rect.height);
+    }
+    if (!h) {
+      h =
+        document.body.scrollHeight ||
+        document.documentElement.scrollHeight ||
+        0;
+    }
     if (h !== lastHeight) {
       lastHeight = h;
       post({ type: "size", height: h });
@@ -170,7 +179,9 @@ const DOC_SCRIPT = `(function () {
     }
     if (!window.__articleDocObserved && typeof ResizeObserver !== "undefined") {
       window.__articleDocObserved = true;
-      new ResizeObserver(sendSize).observe(document.body);
+      // 观察内容容器本身：正文换掉（innerHTML）和图片回流都会体现在它的尺寸上
+      var container = document.getElementById("article-body");
+      new ResizeObserver(sendSize).observe(container || document.body);
     }
     sendSize();
   };
@@ -281,11 +292,16 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
+  /* 代码块必须自己换行，不能靠 overflow-x: auto 横向滚：
+     设了 overflow-x 之后 overflow-y 会从 visible 变成 auto，这个 pre 就成了独立滚动容器，
+     高度不再计入 body.scrollHeight，正文多出来的部分会被裁掉（详情页看起来就像内容区在内部滚）。 */
   pre {
     background: ${secondaryBg};
     border-radius: 12px;
     padding: 10px 12px;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
   /* 标题用略紧的比例，正文 1.6 在 22px 上会拉太开 */
   h1 { font-size: 22px; line-height: 1.35; font-weight: 700; margin: 8px 0 12px; }
@@ -299,6 +315,8 @@ function buildStyleBlock(opts: DocStyleOptions): string {
 
   img {
     box-sizing: border-box;
+    /* 正文里的 width / height 是编辑器按当时画布算的像素值，宽度已经变了还照着它height 会顶出一块固定高度；
+       宽度交给 max-width，高度一律按比例重算，图片永远自适应容器。 */
     max-width: 100%;
     height: auto;
     border-radius: 12px;
@@ -323,6 +341,8 @@ function buildStyleBlock(opts: DocStyleOptions): string {
   }
 
   .ql-editor { width: 100%; padding-left: 0; padding-right: 0; }
+  /* 正文容器：首尾子元素的外边距不要穿透到 body 外面，否则量高度会少算一截 */
+  #article-body { width: 100%; display: flow-root; }
   .ql-align-center { text-align: center; }
   .ql-align-right { text-align: right; }
   .ql-align-justify { text-align: justify; }
@@ -725,14 +745,14 @@ function ArticleHtmlWebViewBase({
         return <View style={[{ width: contentWidth, height: 0 }, style]} />;
       }
       return (
-        <View
-          style={[{ width: contentWidth, height, overflow: "hidden" }, style]}
-        >
+        // 高度由文档上报，但这里只当最小高度用：测量偶尔偏小（图片刚解码完、字体替换）时，
+        // 固定 height 会把正文裁掉，看起来就像正文里多出一个滚动区。不写 overflow: hidden，让多出来的部分撑出去，外层 ScrollView 正常滚动。
+        <View style={[{ width: contentWidth, minHeight: height }, style]}>
           <WebView
             ref={webViewRef}
             originWhitelist={["*"]}
             source={{ html: documentHtml }}
-            style={styles.webView}
+            style={[styles.webView, { height }]}
             scrollEnabled={false}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
@@ -782,7 +802,7 @@ function ArticleHtmlWebViewBase({
 
 const styles = StyleSheet.create({
   webView: {
-    flex: 1,
+    // 高度由文档上报值决定；外层再给 minHeight 托底，不写 flex（flex 会摊平父容器高度）
     backgroundColor: "transparent",
   },
 });

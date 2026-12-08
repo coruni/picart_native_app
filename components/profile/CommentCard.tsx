@@ -3,7 +3,7 @@ import RenderHtml from "@/components/rich-text/RenderHtml";
 import AsyncImage from "@/components/ui/AsyncImage";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl } from "@/lib/image";
+import { getCoverUrl } from "@/lib/image";
 import { htmlToPreviewText, hasRenderableHtml } from "@/lib/richText";
 import { useRouter } from "expo-router";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
@@ -44,10 +44,8 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
   const router = useRouter();
 
   const article = data.article as CommentArticleBrief | undefined;
-  // 图片类文章没有 cover，退回用第一张图；与 ArticleSearchCard / ArticleHistoryCard 同一套兜底
-  const articleCover =
-    getImageUrl(article?.cover, "small") ||
-    getImageUrl(article?.images?.[0], "small");
+  // 头图：有 cover 用 cover，没有就用 images[0]；没图的字段是 { origin:"", ... } 对象，靠 getCoverUrl 判空
+  const articleCover = getCoverUrl(article?.cover, article?.images, "small");
   const articleTitle = article?.title ?? "";
   const categoryName = article?.category?.name ?? "";
 

@@ -1,7 +1,7 @@
 import { DtoBrowseHistoryDto } from "@/api";
 import { useTheme } from "@/hooks/useTheme";
 import { useTranslate } from "@/hooks/useTranslate";
-import { getImageUrl } from "@/lib/image";
+import { getImageUrl, hasImage } from "@/lib/image";
 import { formatRelativeTime } from "@/lib/time";
 import { useRouter } from "expo-router";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
@@ -37,7 +37,9 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
     { auto: true },
   );
 
-  const imageUrl = getImageUrl(article?.cover, "small") || getImageUrl(article?.images?.[0], "small");
+  // 没封面时后端下发的是全空串的图片对象（不是 null）。封面只认 cover 自身：
+  // 图集要走 images 的 1 / 2 / 3 图布局，拿首图当封面会把它压成一张小图。
+  const imageUrl = getImageUrl(article?.cover, "small");
 
   const handlePress = useCallback(() => {
     const articleId = article?.id ? String(article.id) : "";
@@ -77,7 +79,7 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
             <HugeIcon icon={PlayCircleIcon} color="white" size={24} />
           </View>
         )}
-        {data?.article?.type === "mixed" && data?.article.cover && (
+        {data?.article?.type === "mixed" && hasImage(data?.article.cover) && (
           <View
             style={{
               position: "absolute",

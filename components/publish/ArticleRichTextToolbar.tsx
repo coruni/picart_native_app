@@ -27,7 +27,7 @@ import {
   isImageAloneInParagraph,
 } from "@/lib/editorHtml";
 import { decodeCardUri, inlineArticleUri, INLINE_ARTICLE_HEIGHT, type InlineArticleMeta } from "@/lib/inlineArticle";
-import { getImageUrl } from "@/lib/image";
+import { getCoverUrl, getImageUrl } from "@/lib/image";
 import { prepareContentImage, uploadSingleImage } from "@/lib/uploadImage";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import ChevronDownIcon from "@hugeicons/core-free-icons/ChevronDownIcon";
@@ -986,7 +986,8 @@ export default function ArticleRichTextToolbar({
           title: post.title ?? "",
           authorName: author?.nickname || author?.username || "",
           authorAvatar: getImageUrl(author?.avatar, "large") || "",
-          cover: getImageUrl(post.cover, "small") || "",
+          // 没封面时后端下发的是全空串的图片对象，卡片元数据只存地址，解析不出就留空走占位图标
+          cover: getCoverUrl(post.cover, post.images, "small") || "",
           views: post.views || 0,
         };
         if (inlinePostsRef) inlinePostsRef.current[meta.id] = meta;

@@ -32,6 +32,11 @@
 ## 图片 / 视频
 
 - 取图统一 `lib/image.ts` 的 `getImageUrl(source, size)`：列表 `small`（`thumbnail` 同义），详情 `large`，点「查看原图」用 `original`（对应新 DTO 的 `origin`）；头像 / 背景一律 `large`。兼容平铺 `origin/large/medium/small`、旧 `url/original/thumbnails` 和字符串，本地 URI 不变。不要把响应图片对象直接传 `uri` 或提交给字符串请求字段。
+- **图片字段是新 DTO 对象，不能当布尔判**：没有图时后端照样下发 `{ origin: "", large: "", medium: "", small: "" }`（不是 null/undefined），`if (data.cover)` 恒真 → 画出一块空图和占位图。判断有无图一律 `hasImage(source)`。
+- **原图只认 `origin`**：`getImageUrl(_, "original")` 不回退到 large/medium/small，否则发布页回填会把压缩图当原图重新提交，越编辑越糊。
+- **缩略图档位逐级兜底**：`SIZE_FALLBACKS` 里 small→medium→large、medium→small→large、large→medium→small，走完全部档位仍为空才用 `origin`。所以四档里只要任意一档有地址就有图，不会因为 small 缺失显示空图。
+- **封面不拿首图顶替**：图集卡（`ArticleCard`）按 `images.length` 铺 1/2/3 图；`getCoverUrl(cover, images)` 只给「封面缺失就整块不显示」的场景（活动卡、合集行、内联卡片）用。
+- **正文 WebView（`ArticleHtmlWebView`）靠上报高度、外层 RN ScrollView 负责滚动**：文档里绝不能出现自带滚动的元素——任一轴 `overflow: auto/scroll` 会把另一轴从 `visible` 变 `auto`，元素就成了独立滚动容器，`scrollHeight` 不再包含它，内容被裁。测量一律量 `#article-body` 的 `getBoundingClientRect().height`，别用 `body.scrollHeight`；外层容器用 `minHeight`，不写 `overflow: hidden`，WebView 显式 `height`、不写 `flex: 1`。
 
 - 相册选图 `quality` 必须 `1`（< 1 时安卓重压，GIF 只剩首帧）；压缩走 `prepareContentImage`（跳过 GIF）；抽帧逐帧串行（并发 OOM / SIGSEGV）。
 - 头像 / 背景必须 `uploadAvatarImage()`（`POST /upload/avatar`，只有它过图片审核）；正文 / 封面 / 视频 / 评论图用 `uploadSingleImage()`。sheet 内 `VideoView` 必须 `surfaceType="textureView"`，否则盖住圆角。

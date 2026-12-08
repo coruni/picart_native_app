@@ -48,6 +48,8 @@ export function normalizeImageUrl(
 
 type ResolvableImage = DtoImageDto & Partial<ImageData>;
 
+// 每档的兜底顺序：先按自己要的档位，缺失时找邻近尺寸，最后才用原图 origin。
+// 只要四档里任意一档有地址就有图，不会因为 small 缺失就显示成空图。
 const SIZE_FALLBACKS: Record<ImageSize, readonly string[]> = {
   thumbnail: ["small", "thumb", "medium", "large"],
   small: ["small", "thumb", "medium", "large"],
@@ -67,6 +69,14 @@ export function getImageUrl(
   }
 
   const image = source as ResolvableImage;
+  const origin =
+    normalizeImageUrl(image.origin) ??
+    normalizeImageUrl(image.original) ??
+    normalizeImageUrl(image.url);
+
+  // 原图就是 origin，只有它算原图。不能回退到 large/small —— 发布页回填时会把压缩图重新提交成原图，越存越糊。
+  if (size === "original") return origin;
+
   // 新接口是平铺尺寸，旧内容和本地上传结果仍可能带 thumbnails。
   for (const key of SIZE_FALLBACKS[size]) {
     const flat = image[key as keyof DtoImageDto];
@@ -75,16 +85,23 @@ export function getImageUrl(
     if (url) return url;
   }
 
-  const original = normalizeImageUrl(image.origin)
-    ?? normalizeImageUrl(image.original)
-    ?? normalizeImageUrl(image.url);
-  if (original || size !== "original") return original;
+  // 缩略图全部缺失时用原图兜底：原图永远清晰，比反方向安全。
+  return origin;
+}
 
-  // 没有原图的旧数据仍可查看，不能拼接文件名猜原图地址。
-  return normalizeImageUrl(image.large)
-    ?? normalizeImageUrl(image.thumbnails?.large)
-    ?? normalizeImageUrl(image.medium)
-    ?? normalizeImageUrl(image.small);
+// 没有封面时后端仍会下发字段，形状是 { origin: "", large: "", medium: "", small: "" }。
+// 对象恒为真值，只判 `if (cover)` 会一路通过，最后拿空地址进 AsyncImage 退化成占位图 —— 判断有没有图只能看解析结果。
+export function hasImage(source: ImageSource): boolean {
+  return getImageUrl(source, "small") !== undefined;
+}
+
+// 卡片封面：优先文章的 cover，没有（含全空串的图片对象）就用 images[0]，都用指定档位取，不再单独给 cover 换口径。
+export function getCoverUrl(
+  cover: ImageSource,
+  images?: readonly ImageSource[] | null,
+  size: ImageSize = "small",
+): string | undefined {
+  return getImageUrl(cover, size) ?? getImageUrl(images?.[0], size);
 }
 
 export function findImageByUrl(

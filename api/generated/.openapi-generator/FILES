@@ -549,6 +549,7 @@ docs/PointsControllerGetTransactions200Response.md
 docs/PointsControllerGetTransactions200ResponseAllOfData.md
 docs/PointsControllerRemoveActivity200Response.md
 docs/PointsControllerSpendPoints200Response.md
+docs/ProductItemVO.md
 docs/PurchaseDecorationDto.md
 docs/QQApi.md
 docs/QqOAuthControllerWebCallback200Response.md

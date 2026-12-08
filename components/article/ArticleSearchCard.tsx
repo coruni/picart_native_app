@@ -1,7 +1,7 @@
 import type { DtoArticleDto } from "@/api";
 import { useTheme } from "@/hooks/useTheme";
 import { useTranslate } from "@/hooks/useTranslate";
-import { getImageUrl } from "@/lib/image";
+import { getImageUrl, hasImage } from "@/lib/image";
 import { useRouter } from "expo-router";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
@@ -36,7 +36,9 @@ function ArticleSearchCard({ data, keyword }: ArticleSearchCardProps) {
   const router = useRouter();
 
   const author = data?.author;
-  const imageUrl = getImageUrl(data?.cover, "small") || getImageUrl(data?.images?.[0], "small");
+  // 没封面时后端下发的是全空串的图片对象（不是 null）。封面只认 cover 自身：
+  // 图集要走 images 的 1 / 2 / 3 图布局，拿首图当封面会把它压成一张小图。
+  const imageUrl = getImageUrl(data?.cover, "small");
 
   const { displayText: titleText, fadeAnim: titleFade } = useTranslate(
     data?.title ?? "",
@@ -87,7 +89,7 @@ function ArticleSearchCard({ data, keyword }: ArticleSearchCardProps) {
             <HugeIcon icon={PlayCircleIcon} color="white" size={24} />
           </View>
         )}
-        {data?.type === "mixed" && data?.cover && (
+        {data?.type === "mixed" && hasImage(data?.cover) && (
           <View style={styles.mediaBadge}>
             <HugeIcon icon={FileImageIcon} size={12} color="white" />
           </View>

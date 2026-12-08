@@ -1,6 +1,7 @@
 import type { DtoImageDto, DtoThumbnailsDto } from "@/api";
 
-// 新接口的图片尺寸为平铺字段，旧缓存仍可能带元信息和 thumbnails。
+// 后端图片模型已统一成 origin（原图）+ large/medium/small（三档缩略图）。
+// 这里只保留旧的图片缓存和本地上传结果可能带的字段，新代码不要再用 original / url 当原图。
 export interface ImageData extends DtoImageDto {
   url?: string;
   width?: number;

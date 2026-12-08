@@ -163,11 +163,18 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
     setCollectionMode(mode);
   }, []);
 
+  // 没封面的文章后端仍下发 { origin:"", large:"", ... }，对象恒为真值，必须看解析出的地址。
+  // 封面只认 cover 自身，不能拿 images 顶替 —— 图集要按 1 图 / 2 图 / 3 图的样子铺开，不能被压成一张 16:9 封面。
+  const coverUrl = getImageUrl(data?.cover, "small");
+  const hasCover = !!coverUrl;
+
   const renderCover = useCallback(() => {
+    if (!coverUrl) return null;
+
     return (
       <View style={styles.coverContainer}>
         <AsyncImage
-          source={getImageUrl(data?.cover, "small")}
+          source={coverUrl}
           contentFit="cover"
           style={styles.coverImage}
         />
@@ -178,14 +185,14 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
           </View>
         )}
 
-        {data?.cover && data?.type !== "video" && (
+        {hasCover && data?.type !== "video" && (
           <View style={styles.coverBadge}>
             <HugeIcon icon={FileImageIcon} color="white" size={12} />
           </View>
         )}
       </View>
     );
-  }, [data.type, data.cover]);
+  }, [coverUrl, data.type, hasCover]);
 
   const viewerImages = useMemo(
     () =>
@@ -432,11 +439,14 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
             {titleText}
           </Animated.Text>
 
-          {data?.type === "image" && data?.images?.length > 0
-            ? renderMedia()
-            : data?.cover
-              ? renderCover()
-              : renderMedia()}
+          {data?.type === "image" ? (
+            // 图集永远按 images 铺 1 / 2 / 3 图，封面在图片类型里不参与
+            (data?.images?.length ?? 0) > 0 ? renderMedia() : null
+          ) : hasCover ? (
+            renderCover()
+          ) : (
+            renderMedia()
+          )}
         </View>
 
         <View
