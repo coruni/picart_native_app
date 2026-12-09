@@ -15,6 +15,7 @@
 | 协议 | socket.io v4（`EIO=4`）；v2/v3 客户端会被拒 400 |
 | 传输方式 | `polling` 握手后升级 `websocket`；也支持 ws-only 直连。**本仓库用 ws-only**（`transports: ["websocket"]`）：实测这台后端的 polling 会静默挂起，不报错也不连上，放进 `transports` 里只会让开局卡到超时 |
 | 心跳 | Engine.IO 自动 `pingInterval=25s` / `pingTimeout=20s`，业务层不用管 |
+| 业务心跳 | 客户端每 60s 发一次 `ping` 事件（服务端回 `pong`），只为续 presence 的 Redis TTL |
 | 多实例 | Redis adapter，跨实例广播（字段名靠 JSON parser 保 snake_case） |
 
 `io("https://host")` 连的是根 namespace `/`，**收不到任何业务事件** —— 这是最容易踩的一条。
@@ -46,6 +47,8 @@ token 取用优先级（第一个非空即用）：`auth.token` → `auth.author
 | `batchOperation` | `message_ids` / `action`(read/delete) | `batchOperationResult` |
 | `readMessage` | `message_id` | `read` + `unreadCount` |
 | `ping` / `join` / `leave` / `getProfile` | 无 | `pong` / `joined` / `leaved` / `profile` |
+
+其中 `ping` 已在客户端定时发（60s，见第九节），其余三个本仓库未使用。
 | `subscribeUserStatus` / `getUserStatus` / `unsubscribeUserStatus` | `user_id` | `userStatus` |
 
 **每个业务事件都有 ack**，内容与该事件的响应帧相同。有 ack 就别再监听响应事件 ——
@@ -85,7 +88,7 @@ REST 发私信（`POST /message/private/{user_id}`）**也会推 WS**，不需�
 
 | 职责 | 文件 |
 |---|---|
-| 连接 / 重连 / ack 封装 | `lib/message-socket.ts` |
+| 连接 / 重连 / ack 封装 / 业务心跳 | `lib/message-socket.ts` |
 | 生命周期挂载（登录后连、登出断） | `hooks/useMessageSocket.ts`（挂在 `app/_layout.tsx`） |
 | 会话列表、未读红点 | `app/(tabs)/messages/index.tsx` |
 | 聊天页收发 / 已读 / 撤回 | `app/chat/[id].tsx` |
@@ -133,6 +136,8 @@ messageSocketClient.isConnected
 | polling 通、ws 不通 | 反代没转发 `Upgrade` / `Connection` 头 |
 | 连不上也不报错、十几秒后才超时 | `transports` 里放了 `polling`（本后端该传输会静默挂起） |
 | 跨实例后字段变 `ID` / `SenderID` | adapter 用回 msgpack parser（必须 JSON） |
+| 对方在线状态挂机几分钟后变「离线」，但没收到下线推送 | presence TTL(300s) 过期；业务 `ping` 没在发（第九节） |
+| 回前台后消息发不出去、也没有重连 | 假在线：engine 被系统掐了但 js 层仍 `connected`，靠回前台 ping 探活纠正（第九节） |
 
 健康检查：`curl /health | jq .data.websocket.socketio_connections`。
 
@@ -153,3 +158,46 @@ messageSocketClient.isConnected
 | 适用范围 | 首次 `connect(token)`、同 token 重连、`AppState` 回前台、服务端踢人后的补连 |
 
 `socket.io` 因此改为 `autoConnect: false`：建实例时不连接，等预刷新结束再显式 `connect()`。
+
+## 九、心跳与回前台探活（2026-12-09）
+
+### 两层心跳，别混
+
+| 层 | 谁发 | 周期 | 作用 | 前端要不要写 |
+|---|---|---|---|---|
+| 传输层 Engine.IO | **服务端发 ping**，客户端自动回 pong | 25s / 20s 超时 | 判活连接，45s 无包就 `ping timeout` 断线重连 | 不写，`engine.io-client` 内置 |
+| 业务层 `ping` 事件 | 客户端 | 60s | `Presence.Touch()` 续 presence 的 Redis TTL | `lib/message-socket.ts` 里写 |
+
+业务心跳**不是**给传输层判活用的（那是 Engine.IO 的活），它只解决一件事：
+服务端 `PresenceTTL = 300s`（`fantwo-core/internal/service/message_presence_service.go:35`），
+连接建立时 `HandleConnected` 写一次 TTL，之后没有任何续期 —— 用户挂机 5 分钟后
+`IsOnline()` 就返回 false，但**不会有下线广播**（`userStatusChanged` 只在真正 disconnect 时发），状态会悄悄变灰。
+
+### 实现要点
+
+| 项 | 值 / 做法 |
+|---|---|
+| 周期 | `PRESENCE_HEARTBEAT_INTERVAL = 60000`（TTL 300s 的 1/5，留足抖动余量） |
+| 触发点 | `connect` 事件里立刻发一次 + 起 `setInterval`；`disconnect` 时清掉 |
+| 接口 | 走 `request("ping", {}, 5000)` 等 ack —— body 里 `code` 判据不命中，正常 resolve |
+| 后台行为 | 进后台立即 `stopHeartbeat()`，回前台再起；iOS 会挂起 timer，挂着只会在回前台堆一批超时 |
+| 失败处理 | 只有**ack 超时**才算链路死，且**连续 2 次**才 `forceReconnect()`。单次抖动不掐连接，弱网下不会来回重连 |
+| 重建方式 | 掐 `socket.io.engine.close()`，让 manager 按 `reconnection` 自己重连；**不能**用 namespace 的 `socket.disconnect()`（会带「手动断开」语义把自动重连关掉） |
+
+### 回前台三种分支
+
+`AppState` 回到 `active` 时按离开时长分流（`PRESENCE_RESET_THRESHOLD = 240000`）：
+
+| 状态 | 动作 |
+|---|---|
+| `!socket.connected` | `connectWhenTokenFresh()`：先看 `exp` 换 token 再连 |
+| 离开 ≥ 240s | `forceReconnect()`：presence key 大概率已过期，必须重连让 `HandleConnected` 重新登记在线（`Touch` 只在 key 还在时续期，**不会重建**） |
+| 离开 < 240s | `startHeartbeat()`：立刻发一次 ping 探活，兜住「系统掐了连接但 js 层还是 `connected`」的假在线 |
+
+阈值取 240s 而不是 300s：最后一次 ping 可能发生在进后台前 60s，实际剩余寿命最短只有 240s。
+
+### 已知边界
+
+`userStatusChanged` 只在下线时推，**没有「重新上线」的补偿推送**给之前订阅过的人。
+如果将来做「对方是否在线」的实时 UI，需要在回前台重连后主动 `getUserStatus` 拉一次，
+或者让服务端在 `HandleConnected` 里对 `PresenceRoom` 成员重发一次状态。
