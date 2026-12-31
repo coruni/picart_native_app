@@ -30,6 +30,7 @@ export default function IndexWithTopTabs() {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const [index, setIndex] = useState(1);
+  const [pagerSwipeEnabled, setPagerSwipeEnabled] = useState(true);
 
   const routes = useMemo(
     () => [
@@ -44,6 +45,7 @@ export default function IndexWithTopTabs() {
 
   const scrollContextValue = useMemo<HomeScrollContextType>(
     () => ({
+      setPagerSwipeEnabled,
       register: (key, fn) => {
         scrollToTopFnsRef.current.set(key, fn);
       },
@@ -151,7 +153,7 @@ export default function IndexWithTopTabs() {
           initialLayout={{ width: layout.width }}
           // 默认 lazy=false 会同时挂载关注 / 首页 / 活动三个列表，首屏等于并发三个请求并渲染三份列表
           lazy
-          swipeEnabled
+          swipeEnabled={pagerSwipeEnabled}
         />
       </HomeScrollContext.Provider>
     </SafeAreaView>

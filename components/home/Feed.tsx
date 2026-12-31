@@ -3,6 +3,7 @@ import type { DtoArticleDto } from "@/api/generated";
 import ArticleCardSkeletonList from "@/components/article/ArticleCardSkeleton";
 import { toArticleCardData } from "@/types/article";
 import HomeBanner from "@/components/home/HomeBanner";
+import RecommendedUsers, { useRecommendedUsers } from "./RecommendedUsers";
 import { useRegisterScrollToTop } from "@/components/home/HomeScrollContext";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
@@ -34,13 +35,14 @@ export default function HomeScreen() {
   const [data, setData] = useState<ArticleData[]>(
     () => getCachedArticles(CACHE_KEY) ?? [],
   );
-  const dataRef = useRef(data);
-  dataRef.current = data;
   const hasMoreRef = useRef(true);
   const listRef = useRef<FlatList<ArticleData>>(null);
   const [refreshing, setRefreshing] = useState(false);
-  // 下拉刷新时让 banner 重新抽签决定是否展示
-  const [bannerRefreshSignal, setBannerRefreshSignal] = useState(0);
+  // 下拉刷新时让 banner 和推荐用户 重新抽签决定是否展示
+  const [refreshSignal, setRefreshSignal] = useState(0);
+  const [recommendations, setRecommendations] = useRecommendedUsers(
+    viewerId, refreshSignal, data.length >= 3,
+  );
   const [loadingMore, setLoadingMore] = useState(false);
   const [initialLoading, setInitialLoading] = useState(
     () => !getCachedArticles(CACHE_KEY),
@@ -108,17 +110,19 @@ export default function HomeScreen() {
   useEffect(() => {
     if (viewerIdRef.current === viewerId) return;
     viewerIdRef.current = viewerId;
+    setRecommendations([]);
     pageRef.current = 1;
     hasMoreRef.current = true;
     setData([]);
     setInitialLoading(true);
     fetchArticleData(true);
-  }, [fetchArticleData, viewerId]);
+  }, [fetchArticleData, setRecommendations, viewerId]);
 
   const onRefresh = useCallback(() => {
-    setBannerRefreshSignal((value) => value + 1);
+    setRecommendations([]);
+    setRefreshSignal((value) => value + 1);
     fetchArticleData(true);
-  }, [fetchArticleData]);
+  }, [fetchArticleData, setRecommendations]);
 
   const endReachedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onEndReached = useCallback(() => {
@@ -130,11 +134,31 @@ export default function HomeScreen() {
     }, 200);
   }, [fetchArticleData, refreshing]);
 
+  const updateFollow = useCallback((id: string, followed: boolean) => {
+    setRecommendations((users) => users.map((user) =>
+      user.id === id ? { ...user, is_followed: followed } : user,
+    ));
+    setData((articles) => articles.map((article) =>
+      article.author?.id === id
+        ? { ...article, author: { ...article.author, is_followed: followed } }
+        : article,
+    ));
+  }, [setRecommendations]);
+
   const renderItem: ListRenderItem<ArticleData> = useCallback(
     ({ item, index }) => (
-      <ArticleCard data={toArticleCardData(item)} isLast={index === dataRef.current.length - 1} />
+      <>
+        <ArticleCard data={toArticleCardData(item)} isLast={index === data.length - 1} />
+        {index === 2 && recommendations.length > 0 && (
+          <RecommendedUsers
+            key={refreshSignal}
+            users={recommendations}
+            onChange={updateFollow}
+          />
+        )}
+      </>
     ),
-    [],
+    [refreshSignal, data.length, recommendations, updateFollow],
   );
 
   const keyExtractor = useCallback(
@@ -172,7 +196,7 @@ export default function HomeScreen() {
       removeClippedSubviews
       ListHeaderComponent={
         <View style={{ paddingHorizontal: 16 }}>
-          <HomeBanner refreshSignal={bannerRefreshSignal} />
+          <HomeBanner refreshSignal={refreshSignal} />
         </View>
       }
       ListEmptyComponent={

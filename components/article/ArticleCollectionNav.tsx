@@ -68,7 +68,7 @@ export default function ArticleCollectionNav({
           style={({ pressed }) => [
             styles.segment,
             styles.sideSegment,
-            { backgroundColor: theme.muted },
+            { backgroundColor: theme.secondaryBackground },
             pressed && styles.pressed,
           ]}
         >
@@ -93,7 +93,7 @@ export default function ArticleCollectionNav({
           style={({ pressed }) => [
             styles.segment,
             styles.centerSegment,
-            { backgroundColor: theme.muted },
+            { backgroundColor: theme.secondaryBackground },
             pressed && styles.pressed,
           ]}
         >
@@ -111,7 +111,7 @@ export default function ArticleCollectionNav({
           style={({ pressed }) => [
             styles.segment,
             styles.sideSegment,
-            { backgroundColor: theme.muted },
+            { backgroundColor: theme.secondaryBackground },
             pressed && styles.pressed,
           ]}
         >

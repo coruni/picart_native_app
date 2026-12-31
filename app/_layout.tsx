@@ -339,6 +339,11 @@ function ConsentedApp() {
                     options={{ headerShown: true }}
                   />
                   <Stack.Screen
+                    name="recommended-users"
+                    dangerouslySingular
+                    options={{ headerShown: true }}
+                  />
+                  <Stack.Screen
                     name="topics"
                     dangerouslySingular
                     options={{ headerShown: true }}

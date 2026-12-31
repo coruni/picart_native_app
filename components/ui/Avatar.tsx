@@ -1,4 +1,5 @@
 import avatarPlaceholder from "@/assets/images/placeholder/avatar_placeholder.webp";
+import AsyncImage from "./AsyncImage";
 import { useTheme } from "@/hooks/useTheme";
 import { getImageUrl, type ImageSource } from "@/lib/image";
 import { Image } from "expo-image";
@@ -45,8 +46,11 @@ export function Avatar({
         },
       ]}
     >
-      <Image
+      <AsyncImage
         source={imageSource}
+        placeholder={avatarPlaceholder}
+        errorImage={avatarPlaceholder}
+        placeholderContentFit="cover"
         style={{ width: size, height: size, borderRadius }}
         contentFit="cover"
         cachePolicy="memory-disk"

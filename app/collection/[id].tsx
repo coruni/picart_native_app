@@ -211,7 +211,7 @@ export default function CollectionScreen() {
       {/* 封面浮层：合集信息直接压在模糊背景上 */}
       <Animated.View
         pointerEvents="box-none"
-        style={[styles.hero, { backgroundColor: theme.muted }]}
+        style={[styles.hero, { backgroundColor: theme.secondaryBackground }]}
       >
         <View pointerEvents="none" style={styles.heroImageLayer}>
           {!!coverSource && (
@@ -244,7 +244,7 @@ export default function CollectionScreen() {
             <View style={styles.avatarStack}>
               <View style={[styles.stackLayer, styles.stackFar]} />
               <View style={[styles.stackLayer, styles.stackNear]} />
-              <View style={[styles.stackFront, { backgroundColor: theme.muted }]}>
+              <View style={[styles.stackFront, { backgroundColor: theme.secondaryBackground }]}>
                 {!!avatarSource && (
                   <AsyncImage
                     source={avatarSource}

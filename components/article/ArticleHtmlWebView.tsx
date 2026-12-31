@@ -1,4 +1,7 @@
 import { router } from "expo-router";
+import { Asset } from "expo-asset";
+import { File } from "expo-file-system";
+import photoPlaceholder from "@/assets/images/placeholder/photo-default.png";
 import { ArticleData } from "@/types/article";
 import GestureImageViewer from "@/components/media/GestureImageViewer";
 import {
@@ -22,6 +25,17 @@ import {
   WebViewMessageEvent,
   type WebView as WebViewHandle,
 } from "react-native-webview";
+
+// WebView 无法直接使用 RN 的资源编号。同一份本地图只读取一次。
+let coverData: Promise<string> | undefined;
+function getCoverData() {
+  return coverData ??= Asset.fromModule(photoPlaceholder).downloadAsync()
+    .then((asset) => new File(asset.localUri!).base64())
+    .catch((error) => {
+      coverData = undefined;
+      throw error;
+    });
+}
 
 type ArticleInteractionPatch = Partial<
   Pick<
@@ -165,7 +179,32 @@ const DOC_SCRIPT = `(function () {
     seenImgs = window.__articleDocImgs = new WeakMap();
   }
 
+  function showCoverPlaceholder(cover) {
+    cover.classList.add("inline-article-cover-placeholder");
+    if (!window.__coverRequested) {
+      window.__coverRequested = true;
+      post({ type: "coverPlaceholder" });
+    }
+  }
+
   window.__articleBindBody = function () {
+    document.querySelectorAll(".inline-article-wrapper").forEach(function (wrapper) {
+      var cover = wrapper.querySelector(".inline-article-cover");
+      if (!cover) {
+        cover = document.createElement("div");
+        cover.className = "inline-article-cover";
+        wrapper.prepend(cover);
+      }
+      var image = cover.querySelector("img");
+      if (!image || !(image.getAttribute("src") || "").trim() ||
+          (image.complete && !image.naturalWidth)) {
+        showCoverPlaceholder(cover);
+      } else if (!image.complete) {
+        image.addEventListener("error", function () {
+          showCoverPlaceholder(cover);
+        }, { once: true });
+      }
+    });
     var imgs = document.querySelectorAll("img");
     for (var i = 0; i < imgs.length; i++) {
       (function (img) {
@@ -425,7 +464,7 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     min-width: 0;
     width: 100%;
     display: flex;
-    background-color: ${mutedBg};
+    background-color: ${secondaryBg};
     align-items: center;
     gap: 12px;
     padding-inline: 12px;
@@ -445,7 +484,7 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     aspect-ratio: 4 / 3;
     border-radius: 8px;
     overflow: hidden;
-    background: ${mutedBg};
+    background: ${secondaryBg};
     position: relative;
   }
   .inline-article-cover img {
@@ -460,10 +499,18 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     margin: 0;
   }
   .inline-article-cover-placeholder {
+    background-image: var(--inline-cover-placeholder);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
     display: flex;
     align-items: center;
     justify-content: center;
     color: ${mutedFg};
+  }
+  .inline-article-cover-placeholder img,
+  .has-cover-placeholder .inline-article-cover-placeholder svg {
+    display: none;
   }
   .inline-article-content {
     flex: 1;
@@ -673,6 +720,18 @@ function ArticleHtmlWebViewBase({
         return;
       }
       if (!msg || typeof msg.type !== "string") return;
+
+      if (msg.type === "coverPlaceholder") {
+        void getCoverData().then((data) => {
+          webViewRef.current?.injectJavaScript(
+            `document.documentElement.style.setProperty("--inline-cover-placeholder", "url(data:image/png;base64,${data})");
+             document.documentElement.classList.add("has-cover-placeholder"); true;`,
+          );
+        }).catch(() => {
+          // 本地资源不可用时保留原有 SVG。
+        });
+        return;
+      }
 
       if (msg.type === "size" && typeof msg.height === "number") {
         const next = Math.max(1, Math.round(msg.height));

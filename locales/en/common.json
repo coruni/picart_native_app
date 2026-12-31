@@ -59,6 +59,10 @@
   "networkError": "Network connection error. Check your network and try again",
   "loginToViewFollow": "Login to see following feed",
   "goLogin": "Login",
+  "recommendedUsers": {
+    "title": "Suggested users",
+    "followers": "Followers · {{total}}"
+  },
   "followTopics": {
     "title": "Followed topics",
     "seeMore": "See more",

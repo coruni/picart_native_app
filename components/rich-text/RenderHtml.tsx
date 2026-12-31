@@ -473,7 +473,7 @@ const RenderHtmlComponent = ({
         marginVertical: 8,
       },
       "inline-article-card": {
-        backgroundColor: theme.muted,
+        backgroundColor: theme.secondaryBackground,
         borderRadius: 8,
         paddingVertical: 10,
         paddingHorizontal: 12,
@@ -504,7 +504,6 @@ const RenderHtmlComponent = ({
     classesStyles,
     theme.foreground,
     theme.secondaryBackground,
-    theme.muted,
     theme.mutedForeground,
   ]);
   const previewImageUrls = useMemo(

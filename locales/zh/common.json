@@ -59,6 +59,10 @@
   "networkError": "网络连接异常，请检查网络后重试",
   "loginToViewFollow": "登录后查看关注动态",
   "goLogin": "去登录",
+  "recommendedUsers": {
+    "title": "推荐用户",
+    "followers": "累计粉丝 {{total}}"
+  },
   "followTopics": {
     "title": "关注的话题",
     "seeMore": "查看更多",

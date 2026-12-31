@@ -272,7 +272,7 @@ function CollectionsList({ userId, refreshSignal = 0, onContentScroll }: Props &
           <View style={styles.avatarStack}>
             <View style={[styles.stackLayer, styles.stackFar, { backgroundColor: theme.border }]} />
             <View style={[styles.stackLayer, styles.stackNear, { backgroundColor: theme.muted, borderColor: theme.card }]} />
-            <View style={[styles.stackFront, { backgroundColor: theme.muted }]}>
+            <View style={[styles.stackFront, { backgroundColor: theme.secondaryBackground }]}>
               {/* 列表每帧都在重跑 renderItem（带 onScroll），用 AsyncImage 才能复用同一个 source 引用、不重复解码 */}
               {avatar && <AsyncImage source={{ uri: avatar }} contentFit="cover" style={styles.stackImage} />}
             </View>
