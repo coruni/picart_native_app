@@ -246,7 +246,7 @@ export default function ArticleScreen() {
   // "done" 由 translateHtml 的 translated 结论决定（有段落真的换了），不是靠字符串比对
   const contentWasTranslated = translateStatus === "done" && translatedContent !== null;
   const showTranslateBanner = titleWasTranslated || contentWasTranslated;
-  const contentFadeAnim = useRef(new Animated.Value(1)).current;
+  const [contentFadeAnim] = useState(() => new Animated.Value(1));
   // 正在翻译中的内容（同一份内容不重复发请求）
   const translatingContentRef = useRef<string | null>(null);
   // 已经翻译完成的内容（含确认无需翻译），效果里据它跳过重复翻译
@@ -683,7 +683,7 @@ export default function ArticleScreen() {
       />
 
       <View style={{ flex: 1, position: "relative" }}>
-        <Animated.View
+        {currentArticle && <Animated.View
           style={{
             flex: 1,
             opacity: fadeAnim,
@@ -895,7 +895,8 @@ export default function ArticleScreen() {
                   e.nativeEvent.layout.y - commentStickyHeaderHeight;
               }}
             >
-              <ArticleCommentList
+              {/* 正文完成首次布局后再挂评论，避免开页时同时渲染两个列表。 */}
+              {renderReady && <ArticleCommentList
                 articleId={articleId}
                 articleAuthorId={articleAuthor?.id}
                 refreshSignal={commentRefreshSignal}
@@ -903,10 +904,10 @@ export default function ArticleScreen() {
                 sortKey={commentSortKey}
                 onSortKeyChange={setCommentSortKey}
                 onCommentDeleted={handleCommentDeleted}
-              />
+              />}
             </View>
           </ScrollView>
-        </Animated.View>
+        </Animated.View>}
         {showLoading && (
           <View
             style={{

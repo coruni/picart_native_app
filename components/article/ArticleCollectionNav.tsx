@@ -12,7 +12,7 @@ import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon";
 import { KeyboardController } from "react-native-keyboard-controller";
-import { router } from "expo-router";
+import { useOpenDetail } from "@/hooks/useOpenDetail";
 import { useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -33,6 +33,7 @@ export default function ArticleCollectionNav({
 }: ArticleCollectionNavProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const openDetailRoute = useOpenDetail();
   const sheetRef = useRef<CollectionArticlesSheetRef>(null);
 
   // 没有合集就没有这块：是否渲染由父级判断，这里只做兜底
@@ -44,10 +45,7 @@ export default function ArticleCollectionNav({
   const openArticle = (item?: DtoCollectionNavItemDto) => {
     if (!item?.article_id) return;
     if (String(item.article_id) === String(currentArticleId)) return;
-    router.push(
-      { pathname: "/article/[id]", params: { id: String(item.article_id) } },
-      { dangerouslySingular: true },
-    );
+    openDetailRoute("/article/[id]", String(item.article_id));
   };
 
   const openSheet = async () => {

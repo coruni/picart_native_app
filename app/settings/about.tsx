@@ -24,7 +24,7 @@ export default function AboutSettingsScreen() {
   const insets = useSafeAreaInsets();
   const config = useConfigStore((s) => s.config);
 
-  const appName = config?.app_name ?? t("settingsPage.appFallbackName");
+  const appName = t("settingsPage.appFallbackName");
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: t("aboutSettingPage.title") });

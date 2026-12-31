@@ -216,6 +216,11 @@ function ConsentedApp() {
                     options={{ headerShown: false, statusBarStyle: "light" }}
                   />
                   <Stack.Screen
+                    name="collection/[id]"
+                    dangerouslySingular
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
                     name="article/[id]"
                     dangerouslySingular
                     options={{ headerShown: false }}

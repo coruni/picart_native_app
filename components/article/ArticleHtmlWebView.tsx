@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { useOpenDetail } from "@/hooks/useOpenDetail";
 import { Asset } from "expo-asset";
 import { File } from "expo-file-system";
 import photoPlaceholder from "@/assets/images/placeholder/photo-default.png";
@@ -611,6 +611,7 @@ function ArticleHtmlWebViewBase({
   onArticleInteractionChange,
 }: Props) {
   const { theme } = useTheme();
+  const openDetail = useOpenDetail();
   const [height, setHeight] = useState<number>(1);
   // 不放进 ref：主题/可选中切换有新文档时要重新放行一次 onReady，正文替换时不重置
   const [readyToken, setReadyToken] = useState(0);
@@ -621,6 +622,11 @@ function ArticleHtmlWebViewBase({
     () => resolveHtmlImages(prepareRichTextHtmlForDisplay(source.html ?? ""), article?.images),
     [source.html, article?.images],
   );
+  // 纯图片和视频文章可能没有正文，不会收到 WebView 的尺寸回调。
+  useEffect(() => {
+    if (article?.id && !preparedHtml) onReady?.();
+  }, [article?.id, preparedHtml, onReady]);
+
   const previewImageUrls = useMemo(
     () => extractPreviewImageUrls(preparedHtml),
     [preparedHtml],
@@ -744,7 +750,7 @@ function ArticleHtmlWebViewBase({
       }
       if (msg.type === "article" && typeof msg.id === "string" && /^[a-zA-Z0-9_-]+$/.test(msg.id)) {
         if (msg.id !== String(article?.id)) {
-          router.push({ pathname: "/article/[id]", params: { id: msg.id } });
+          openDetail("/article/[id]", msg.id);
         }
         return;
       }
@@ -756,7 +762,7 @@ function ArticleHtmlWebViewBase({
         void Linking.openURL(msg.url).catch(() => {});
       }
     },
-    [onReady, readyToken, article?.id],
+    [onReady, readyToken, article?.id, openDetail],
   );
 
   const handleShouldStartLoadWithRequest = useCallback(
@@ -800,7 +806,7 @@ function ArticleHtmlWebViewBase({
 
   const renderBody = useCallback(
     (open?: (index?: number) => void) => {
-      if (!preparedHtml) {
+      if (!preparedHtml || !documentHtml) {
         return <View style={[{ width: contentWidth, height: 0 }, style]} />;
       }
       return (

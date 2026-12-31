@@ -1,16 +1,20 @@
 {
   "expo": {
     "name": "星环",
-    "slug": "xboundless-community",
+    "locales": {
+      "en": "./locales/en/app.json",
+      "zh": "./locales/zh/app.json"
+    },
+    "slug": "staring-community",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "xboundless",
+    "scheme": "staring",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.xboundless.community",
+      "bundleIdentifier": "com.staring.community",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "选择相册中的图片，用于设置头像、主页封面、发布内容与证照材料。",
         "NSPhotoLibraryAddUsageDescription": "保存图片到相册。",
@@ -33,9 +37,8 @@
       ],
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/staring-adaptive.png",
+        "monochromeImage": "./assets/images/staring-adaptive.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -43,7 +46,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/staring-logo.png"
     },
     "plugins": [
       "expo-router",
@@ -51,12 +54,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/staring-logo.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#F5F7FF",
           "dark": {
-            "image": "./assets/images/splash-icon-dark.png",
+            "image": "./assets/images/staring-logo.png",
             "backgroundColor": "#000000"
           }
         }

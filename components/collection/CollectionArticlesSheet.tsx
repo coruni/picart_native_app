@@ -12,7 +12,7 @@ import {
   BottomSheetModal,
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
-import { router } from "expo-router";
+import { useOpenDetail } from "@/hooks/useOpenDetail";
 import {
   forwardRef,
   useCallback,
@@ -65,6 +65,7 @@ const CollectionArticlesSheet = forwardRef<
 >(function CollectionArticlesSheet({ currentArticleId }, ref) {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  const openDetailRoute = useOpenDetail();
   const { height: windowHeight } = useWindowDimensions();
   // 面板高度写死：文章条数变化只让列表自己滚，不把面板顶上顶下
   const sheetHeight = useMemo(
@@ -172,35 +173,28 @@ const CollectionArticlesSheet = forwardRef<
         return;
       }
       sheetRef.current?.dismiss();
-      router.push(
-        { pathname: "/article/[id]", params: { id: String(articleId) } },
-        { dangerouslySingular: true },
-      );
+      openDetailRoute("/article/[id]", String(articleId));
     },
-    [currentArticleId],
+    [currentArticleId, openDetailRoute],
   );
 
   const openDetail = useCallback(() => {
     if (!collection?.id) return;
     sheetRef.current?.dismiss();
-    router.push({
-      pathname: "/collection/[id]",
-      params: {
-        id: String(collection.id),
-        data: JSON.stringify({
-          id: collection.id,
-          name: collection.name,
-          description: collection.description,
-          avatar: collection.avatar,
-          cover: collection.cover,
-          is_public: collection.is_public,
-          item_count: collection.item_count,
-          views: collection.views,
-          updated_at: collection.updated_at,
-        }),
-      },
+    openDetailRoute("/collection/[id]", String(collection.id), {
+      data: JSON.stringify({
+        id: collection.id,
+        name: collection.name,
+        description: collection.description,
+        avatar: collection.avatar,
+        cover: collection.cover,
+        is_public: collection.is_public,
+        item_count: collection.item_count,
+        views: collection.views,
+        updated_at: collection.updated_at,
+      }),
     });
-  }, [collection]);
+  }, [collection, openDetailRoute]);
 
   const renderBackdrop = useCallback(
     (props: React.ComponentProps<typeof BottomSheetBackdrop>) => (

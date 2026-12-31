@@ -26,7 +26,8 @@ import {
 } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
-import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
+import { useOpenDetail } from "@/hooks/useOpenDetail";
+import { useRoute } from "expo-router";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
 import Message02Icon from "@hugeicons/core-free-icons/Message02Icon";
@@ -537,9 +538,8 @@ function ViewerModal({
   } = useConfirm();
   const insets = useSafeAreaInsets();
   const { width: viewportWidth, height: viewportHeight } = useWindowDimensions();
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useGlobalSearchParams<{ id?: string | string[] }>();
+  const openDetail = useOpenDetail();
+  const route = useRoute();
   const currentUserId = useAuthStore(
     (state) => state.profile?.id ?? state.user?.id,
   );
@@ -796,13 +796,8 @@ function ViewerModal({
     });
   }, [composerArticleId, showCommentComposer]);
 
-  const currentArticleId = Array.isArray(params.id) ? params.id[0] : params.id;
-  // 已在文章详情页打开查看器时，不再显示「查看文章」入口
-  const isCurrentArticle =
-    Boolean(resolvedArticle?.id) &&
-    (pathname === `/article/${resolvedArticle?.id}` ||
-      (pathname === "/article/[id]" &&
-        String(currentArticleId) === String(resolvedArticle?.id)));
+  const isCurrentArticle = route.name === "article/[id]" &&
+    (route.params as { id?: string } | undefined)?.id === String(resolvedArticle?.id);
 
   const handleOpenArticle = useCallback(() => {
     if (!resolvedArticle?.id) {
@@ -815,17 +810,10 @@ function ViewerModal({
       return;
     }
 
-    router.push(
-      {
-        pathname: "/article/[id]",
-        params: {
-          id: String(resolvedArticle.id),
-          author: JSON.stringify(resolvedArticle.author),
-        },
-      },
-      { dangerouslySingular: true },
-    );
-  }, [close, isCurrentArticle, resolvedArticle, router]);
+    openDetail("/article/[id]", String(resolvedArticle.id), {
+      author: JSON.stringify(resolvedArticle.author),
+    });
+  }, [close, isCurrentArticle, resolvedArticle, openDetail]);
 
   const handleToggleArticleAuthorFollow = useCallback(async () => {
     if (

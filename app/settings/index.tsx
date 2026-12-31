@@ -42,9 +42,8 @@ export default function SettingsScreenPage() {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const navigation = useNavigation();
-  const config = useConfigStore((state) => state.config);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
-  const appName = config?.app_name ?? t("settingsPage.appFallbackName");
+  const appName = t("settingsPage.appFallbackName");
   const [cacheSize, setCacheSize] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);

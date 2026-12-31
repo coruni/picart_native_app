@@ -41,7 +41,10 @@ export function SettingsSwitchRow({
           onCheckedChange={onCheckedChange}
         />
       }
-      onPress={interactive ? () => onCheckedChange(!checked) : undefined}
+      // 始终保留 Pressable，避免保存时切换为 View 导致滑块重挂载。
+      onPress={() => {
+        if (interactive) onCheckedChange(!checked);
+      }}
     />
   );
 }

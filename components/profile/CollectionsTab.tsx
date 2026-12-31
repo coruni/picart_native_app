@@ -1,3 +1,4 @@
+import { useOpenDetail } from "@/hooks/useOpenDetail";
 import { api } from "@/api";
 import ImageCropperSheet, { type ImageCropperSheetRef } from "@/components/media/ImageCropperSheet";
 import { uploadAvatarImage } from "@/lib/uploadImage";
@@ -253,6 +254,7 @@ function CollectionsList({ userId, refreshSignal = 0, onContentScroll }: Props &
     return { list: res.data?.list ?? [], meta: res.data?.meta };
   }, [userId]);
   const list = usePages<DtoCollectionDto>(fetchPage, refreshSignal);
+  const openDetail = useOpenDetail();
   const reloadCollections = list.load;
   useFocusEffect(useCallback(() => {
     if (wasAway.current) void reloadCollections(true);
@@ -268,7 +270,7 @@ function CollectionsList({ userId, refreshSignal = 0, onContentScroll }: Props &
       keyExtractor={(item) => item.id!}
       renderItem={({ item }) => {
         const avatar = getImageUrl(item.avatar, "large") || getImageUrl(item.cover, "small");
-        return <Pressable onPress={() => router.push({ pathname: "/collection/[id]", params: { id: item.id!, data: JSON.stringify(item) } })} style={[styles.row, { borderBottomColor: theme.border }]}>
+        return <Pressable onPress={() => openDetail("/collection/[id]", item.id!, { data: JSON.stringify(item) })} style={[styles.row, { borderBottomColor: theme.border }]}>
           <View style={styles.avatarStack}>
             <View style={[styles.stackLayer, styles.stackFar, { backgroundColor: theme.border }]} />
             <View style={[styles.stackLayer, styles.stackNear, { backgroundColor: theme.muted, borderColor: theme.card }]} />

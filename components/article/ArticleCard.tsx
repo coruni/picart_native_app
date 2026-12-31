@@ -27,7 +27,8 @@ import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
-import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
+import { useOpenDetail } from "@/hooks/useOpenDetail";
+import { useRoute, useRouter } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
@@ -73,8 +74,8 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
   const { t } = useTranslation();
   const { theme } = useTheme();
   const router = useRouter();
-  const pathname = usePathname();
-  const params = useGlobalSearchParams<{ id?: string | string[] }>();
+  const route = useRoute();
+  const openDetail = useOpenDetail();
   const shareRef = useRef<BottomSheetModal>(null);
   // 分享面板按需挂载：它内部带着 ReportProvider 和举报/关注逻辑，信息流里几十张卡片常驻一份没有必要。
   const [showShare, setShowShare] = useState(false);
@@ -115,35 +116,13 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
 
   const handleArticleClick = () => {
     const articleId = data?.id ? String(data.id) : "";
-    const currentRouteId = Array.isArray(params.id) ? params.id[0] : params.id;
-    const isCurrentArticlePage =
-      pathname === `/article/${articleId}` ||
-      (pathname === "/article/[id]" && currentRouteId === articleId);
-
-    if (!articleId || isCurrentArticlePage) return;
-
-    router.push(
-      {
-        pathname: "/article/[id]",
-        params: {
-          id: articleId,
-          author: JSON.stringify(data.author),
-        },
-      },
-      { dangerouslySingular: true },
-    );
+    if (articleId) openDetail("/article/[id]", articleId, { author: JSON.stringify(data.author) });
   };
 
   const handleAuthorClick = () => {
     const authorId = data?.author?.id ? String(data.author.id) : "";
-    const currentRouteId = Array.isArray(params.id) ? params.id[0] : params.id;
-    const isCurrentUserPage =
-      pathname === `/user/${authorId}` ||
-      (pathname === "/user/[id]" && currentRouteId === authorId);
-
-    if (!authorId || isCurrentUserPage) {
-      return;
-    }
+    const userId = (route.params as { id?: string } | undefined)?.id;
+    if (!authorId || (route.name === "user/[id]" && userId === authorId)) return;
 
     router.push(
       {
@@ -363,12 +342,12 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
     return reactionTypes
       .map((type) => ({
         type,
-        count: data?.reaction_stats?.[type] || 0,
+        count: data.reaction_stats?.[type] || 0,
       }))
       .filter((item) => item.count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, 2);
-  }, [data?.reaction_stats]);
+  }, [data.reaction_stats]);
 
   return (
     <>
