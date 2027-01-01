@@ -37,6 +37,20 @@ This command will move the starter code to the **app-example** directory and cre
 
 ## Android APK build
 
+### GitHub Actions
+
+Run **Actions → Android APK → Run workflow** or push to `master` or a
+`v*` tag. Each run builds four separate release APKs, one each for
+`armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`. Download them from the
+run's **Artifacts** section.
+
+For release signing, set the repository secret `ANDROID_SIGNING_PROPERTIES`
+to the full contents of `keystore/signing.properties`. Its `storeFile`
+must name the keystore in the repository's `keystore/` directory.
+Without this secret, the APKs use the Expo debug key for testing only.
+
+### Local setup
+
 Build from the repository root after dependencies are installed:
 
 ```bash

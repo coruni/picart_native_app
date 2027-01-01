@@ -10,7 +10,7 @@ export const DECORATION_TYPES: readonly DecorationType[] = [
   "ACHIEVEMENT_BADGE",
 ] as const;
 
-// 竖 Tab 的图标：直接复用网页端 `assets/images/account/decoration/` 下的 168×168 素材
+// 竖 Tab 使用 168×168 透明图标，默认灰蓝色，选中时切换为蓝紫色。
 export const DECORATION_TYPE_IMAGES: Record<
   DecorationType,
   { icon: ImageSourcePropType; iconActive: ImageSourcePropType }

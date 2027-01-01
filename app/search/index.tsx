@@ -20,7 +20,7 @@ import ThemedText from "@/components/ui/ThemedText";
 import UserSearchCard from "@/components/user/UserSearchCard";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
-import { getCachedCategories } from "@/store/categoryStore";
+import { useCategoryStore } from "@/store/categoryStore";
 import { getImageUrl } from "@/lib/image";
 import {
   addSearchHistory,
@@ -374,8 +374,7 @@ export default function SearchScreen() {
   const circleParam = Array.isArray(params.circleId)
     ? params.circleId[0]
     : params.circleId;
-  const initialCategoryId =
-    circleParam && /^\d+$/.test(circleParam) ? circleParam : ALL_CATEGORY;
+  const initialCategoryId = circleParam || ALL_CATEGORY;
 
   const [keyword, setKeyword] = useState("");
   // 已提交的搜索关键词（驱动结果列表，避免每次输入都打请求）
@@ -387,7 +386,10 @@ export default function SearchScreen() {
 
   const [tabIndex, setTabIndex] = useState(0);
   const [sort, setSort] = useState<SortValue>("relevance");
-  const [categoryId, setCategoryId] = useState<string>(initialCategoryId);
+  const [requestedCategoryId, setCategoryId] = useState(initialCategoryId);
+  useEffect(() => {
+    setCategoryId(initialCategoryId);
+  }, [initialCategoryId]);
 
   const sortSheetRef = useRef<OptionPickerSheetRef>(null);
   const categorySheetRef = useRef<OptionPickerSheetRef>(null);
@@ -396,7 +398,7 @@ export default function SearchScreen() {
 
   // 搜索模式下顶部是 primary 深色底，状态栏跟着它走；其余情况跟主题
 
-  const categories = getCachedCategories() ?? [];
+  const categories = useCategoryStore((state) => state.categories);
 
   const routes = useMemo(
     () => [
@@ -423,7 +425,7 @@ export default function SearchScreen() {
         label: t("searchCategory.all"),
         avatar: MenuPng,
       },
-      ...categories.map((c) => ({
+      ...(categories ?? []).map((c) => ({
         value: String(c.id ?? ""),
         label: c.name ?? "",
         avatar: getImageUrl(c.avatar, "large")
@@ -434,12 +436,10 @@ export default function SearchScreen() {
     [categories, t],
   );
 
-  const categoryAvatar = useMemo(() => {
-    if (categoryId === ALL_CATEGORY) return categoryOptions[0].avatar;
-    return (
-      categories.find((c) => String(c.id) === categoryId)?.avatar ?? MenuPng
-    );
-  }, [categoryId, categories]);
+  const selectedCategory =
+    categoryOptions.find((option) => option.value === requestedCategoryId) ??
+    categoryOptions[0];
+  const categoryId = selectedCategory.value;
 
   // 初始数据：历史、热门、推荐话题
   useEffect(() => {
@@ -496,7 +496,7 @@ export default function SearchScreen() {
     });
   }, [confirm, t]);
 
-  const numericCategoryId =
+  const searchCategoryId =
     categoryId === ALL_CATEGORY ? undefined : categoryId;
 
   const renderScene = useMemo(
@@ -506,13 +506,13 @@ export default function SearchScreen() {
           <ArticleResults
             keyword={submitted}
             sort={sort}
-            categoryId={numericCategoryId}
+            categoryId={searchCategoryId}
           />
         ),
         topic: () => <TopicResults keyword={submitted} />,
         user: () => <UserResults keyword={submitted} />,
       }),
-    [submitted, sort, numericCategoryId],
+    [submitted, sort, searchCategoryId],
   );
 
   const renderTabBar = (props: any) => (
@@ -595,6 +595,7 @@ export default function SearchScreen() {
           {/* 分类下拉 */}
           <Pressable
             style={styles.categoryBtn}
+            accessibilityLabel={selectedCategory.label}
             hitSlop={6}
             onPress={() => {
               Keyboard.dismiss();
@@ -602,22 +603,11 @@ export default function SearchScreen() {
             }}
           >
             <AsyncImage
-              source={
-                categoryAvatar ??
-                require("@/assets/images/placeholder/menu.png")
-              }
+              source={selectedCategory.avatar ?? MenuPng}
               transition={0}
               cachePolicy="memory-disk"
               style={{ width: 32, height: 32, borderRadius: 16 }}
             />
-            {/* <ThemedText
-              size={13}
-              color={theme.foreground}
-              numberOfLines={1}
-              style={styles.categoryLabel}
-            >
-              {categoryLabel}
-            </ThemedText> */}
             <HugeIcon icon={ArrowDown01Icon} size={16} color={theme.secondary} />
           </Pressable>
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
@@ -645,14 +635,14 @@ export default function SearchScreen() {
               <HugeIcon icon={CancelCircleIcon} size={20} color={theme.secondary} />
             </Pressable>
           ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => submitSearch(keyword)}
+            style={[styles.searchBtn, { backgroundColor: theme.foreground }]}
+          >
+            <HugeIcon icon={Search01Icon} size={18} color={theme.card} />
+          </Pressable>
         </View>
-
-        <Pressable
-          onPress={() => submitSearch(keyword)}
-          style={[styles.searchBtn, { backgroundColor: theme.foreground }]}
-        >
-          <HugeIcon icon={Search01Icon} size={20} color={theme.card} />
-        </Pressable>
       </View>
 
       {isSearchMode ? (
@@ -838,17 +828,13 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     paddingLeft: 2,
-    paddingRight: 8,
+    paddingRight: 4,
     gap: 6,
   },
   categoryBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
-    maxWidth: 96,
-  },
-  categoryLabel: {
-    flexShrink: 1,
   },
   divider: {
     width: StyleSheet.hairlineWidth,
@@ -861,9 +847,10 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   searchBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    marginLeft: 4,
     alignItems: "center",
     justifyContent: "center",
   },

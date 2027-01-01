@@ -173,7 +173,10 @@ export default function TopicLayout() {
   const tabIndexAnim = useRef(new Animated.Value(0)).current;
 
   const HERO_MIN_HEIGHT = insets.top + NAV_BAR_HEIGHT;
-  const COLLAPSE_RANGE = HERO_HEIGHT - HERO_MIN_HEIGHT;
+  const minInfoHeight = Math.max(HERO_HEIGHT - HERO_MIN_HEIGHT - CONTENT_TOP_RADIUS, 1);
+  const [infoHeight, setInfoHeight] = useState(0);
+  const COLLAPSE_RANGE = Math.max(infoHeight, minInfoHeight);
+  const heroHeight = HERO_MIN_HEIGHT + COLLAPSE_RANGE + CONTENT_TOP_RADIUS;
 
   const tagId = id ?? "";
   const cover = getImageUrl(tag?.background, "large") ?? "";
@@ -264,10 +267,6 @@ export default function TopicLayout() {
     extrapolate: "clamp",
   });
   // 话题信息是独立于滚动容器的一层：上滑位移（负）+ 下拉位移（正），下拉时整块跟着手势下沉
-  const heroContentTranslateY = Animated.add(
-    Animated.multiply(scrollY, -1),
-    pullDistance,
-  );
   // 下拉位移 -> 头图 transform：与 profile 封面同一套算法（中心缩放 + 半程位移补偿），
   // 缩放后底边正好多出「下拉距离」那么多，补齐内容下沉露出的空档
   const heroPullTranslateY = useMemo(
@@ -283,10 +282,10 @@ export default function TopicLayout() {
     () =>
       pullDistance.interpolate({
         inputRange: [0, 1],
-        outputRange: [1, 1 + 1 / HERO_HEIGHT],
+        outputRange: [1, 1 + 1 / heroHeight],
         extrapolate: "extend",
       }),
-    [pullDistance],
+    [pullDistance, heroHeight],
   );
   const collapsedHeaderOpacity = scrollY.interpolate({
     inputRange: [COLLAPSE_RANGE * 0.35, COLLAPSE_RANGE * 0.75],
@@ -308,10 +307,6 @@ export default function TopicLayout() {
     ];
   }, [cover, heroMaskBaseColor, heroAccentColor]);
 
-  const heroSpacerHeight = Math.max(
-    HERO_HEIGHT - HERO_MIN_HEIGHT - CONTENT_TOP_RADIUS,
-    0,
-  );
   const scrollViewportHeight = Math.max(windowHeight - HERO_MIN_HEIGHT, 1);
   const tabViewMinHeight = Math.max(scrollViewportHeight - TAB_HEIGHT, 1);
 
@@ -488,7 +483,69 @@ export default function TopicLayout() {
                 stickyHeaderBeginIndex={1}
                 stickyHeaderHeight={TAB_HEIGHT}
               >
-                <View style={{ height: heroSpacerHeight }} />
+                {/* 话题头部（折叠时淡出） */}
+                <Animated.View
+                  pointerEvents={isCollapsed ? "none" : "box-none"}
+                  onLayout={(event) => setInfoHeight(event.nativeEvent.layout.height)}
+                  style={[styles.heroContent, { minHeight: minInfoHeight, opacity: heroContentOpacity }]}
+                >
+                  <View pointerEvents="box-none" style={styles.heroInfoRow}>
+                    <View pointerEvents="none" style={styles.topicAvatar}>
+                      <AsyncImage
+                        source={{ uri: getImageUrl(tag?.avatar, "large") ?? cover }}
+                        style={styles.fullSize}
+                        contentFit="cover"
+                        transition={0}
+                        cachePolicy="memory-disk"
+                      />
+                    </View>
+                    <View pointerEvents="none" style={styles.heroInfoText}>
+                      <ThemedText
+                        size={18}
+                        color="white"
+                        fontWeight="700"
+                        numberOfLines={1}
+                      >
+                        {name}
+                      </ThemedText>
+                      <ThemedText size={13} color="rgba(255,255,255,0.9)">
+                        {t("followTopics.meta", {
+                          articles: formatCount(tag?.article_count),
+                          followers: formatCount(tag?.follow_count),
+                        })}
+                      </ThemedText>
+                    </View>
+                  </View>
+
+                  {!!description && (
+                    <View pointerEvents="none">
+                      <ThemedText
+                        size={13}
+                        color="rgba(255,255,255,0.85)"
+                        numberOfLines={2}
+                        style={styles.heroDescription}
+                      >
+                        {description}
+                      </ThemedText>
+                    </View>
+                  )}
+
+                  {/* 关注按钮放到信息下方、通栏 */}
+                  <Button
+                    size="sm"
+                    shape="pill"
+                    tone="primary"
+                    variant={isFollowed ? "outline" : "primary"}
+                    loading={followLoading}
+                    fullWidth
+                    style={styles.followButton}
+                    label={
+                      isFollowed ? t("followsPage.followed") : t("article.follow")
+                    }
+                    icon={isFollowed ? Tick02Icon : UserAdd01Icon}
+                    onPress={handleToggleFollow}
+                  />
+                </Animated.View>
                 <View
                   pointerEvents="box-none"
                   style={[
@@ -581,7 +638,7 @@ export default function TopicLayout() {
         </View>
 
         {/* Hero 背景层：只放图片，位于内容层下面。下拉时整层等比放大补住露出的那一段 */}
-        <View pointerEvents="none" style={styles.hero}>
+        <View pointerEvents="none" style={[styles.hero, { height: heroHeight }]}>
           <Animated.View
             style={[
               styles.heroPullLayer,
@@ -646,7 +703,7 @@ export default function TopicLayout() {
         </View>
 
         {/* Hero 交互层：盖在内容层上面，空白处触摸穿透 */}
-        <View pointerEvents="box-none" style={styles.heroOverlay}>
+        <View pointerEvents="box-none" style={[styles.heroOverlay, { height: HERO_MIN_HEIGHT }]}>
           {/* 固定顶部导航栏 */}
           <View
             pointerEvents="box-none"
@@ -704,75 +761,6 @@ export default function TopicLayout() {
               <HugeIcon icon={Forward01Icon} size={24} color="white" />
             </Pressable>
           </View>
-
-          {/* 话题头部（折叠时淡出） */}
-          <Animated.View
-            pointerEvents={isCollapsed ? "none" : "box-none"}
-            style={[
-              styles.heroContent,
-              {
-                opacity: heroContentOpacity,
-                transform: [{ translateY: heroContentTranslateY }],
-              },
-            ]}
-          >
-            <View pointerEvents="box-none" style={styles.heroInfoRow}>
-              <View pointerEvents="none" style={styles.topicAvatar}>
-                <AsyncImage
-                  source={{ uri: getImageUrl(tag?.avatar, "large") ?? cover }}
-                  style={styles.fullSize}
-                  contentFit="cover"
-                  transition={0}
-                  cachePolicy="memory-disk"
-                />
-              </View>
-              <View pointerEvents="none" style={styles.heroInfoText}>
-                <ThemedText
-                  size={18}
-                  color="white"
-                  fontWeight="700"
-                  numberOfLines={1}
-                >
-                  {name}
-                </ThemedText>
-                <ThemedText size={13} color="rgba(255,255,255,0.9)">
-                  {t("followTopics.meta", {
-                    articles: formatCount(tag?.article_count),
-                    followers: formatCount(tag?.follow_count),
-                  })}
-                </ThemedText>
-              </View>
-            </View>
-
-            {!!description && (
-              <View pointerEvents="none">
-                <ThemedText
-                  size={13}
-                  color="rgba(255,255,255,0.85)"
-                  numberOfLines={2}
-                  style={styles.heroDescription}
-                >
-                  {description}
-                </ThemedText>
-              </View>
-            )}
-
-            {/* 关注按钮放到信息下方、通栏 */}
-            <Button
-              size="sm"
-              shape="pill"
-              tone="primary"
-              variant={isFollowed ? "outline" : "primary"}
-              loading={followLoading}
-              fullWidth
-              style={styles.followButton}
-              label={
-                isFollowed ? t("followsPage.followed") : t("article.follow")
-              }
-              icon={isFollowed ? Tick02Icon : UserAdd01Icon}
-              onPress={handleToggleFollow}
-            />
-          </Animated.View>
         </View>
       </SafeAreaView>
     </TopicContext.Provider>
@@ -804,7 +792,6 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: HERO_HEIGHT,
     // 不裁切：下拉时整层靠 transform 等比放大，裁切只会让 GPU 多走一遍离屏合成
     overflow: "visible",
     zIndex: 1,
@@ -814,15 +801,13 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: HERO_HEIGHT,
+    bottom: 0,
   },
   heroOverlay: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    height: HERO_HEIGHT,
-    justifyContent: "flex-end",
     zIndex: 3,
   },
   heroImageLayer: {
@@ -830,7 +815,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: HERO_HEIGHT,
+    bottom: 0,
     overflow: "visible",
     zIndex: 0,
   },
@@ -845,7 +830,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: HERO_HEIGHT,
+    bottom: 0,
   },
 
   navBar: {
@@ -886,8 +871,8 @@ const styles = StyleSheet.create({
 
   heroContent: {
     paddingHorizontal: 16,
-    paddingBottom: 14,
-    marginBottom: 18,
+    justifyContent: "flex-end",
+    paddingVertical: 12,
     gap: 10,
     zIndex: 2,
   },

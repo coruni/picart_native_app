@@ -6,7 +6,9 @@ import { Image } from "react-native";
 
 /** 量不到真实尺寸时的占位比例，至少让图片占一块可见的版面 */
 const IMAGE_FALLBACK_RATIO = 0.5625;
-const IMAGE_MEASURE_TIMEOUT_MS = 6000;
+const IMAGE_MEASURE_TIMEOUT_MS = 900;
+type ImageDimensions = { width: number; height: number };
+const measuredSizes = new Map<string, ImageDimensions>();
 // 图片最大宽度要比编辑区窄一截。
 export const ARTICLE_IMAGE_EDGE_GAP = 32;
 
@@ -92,8 +94,16 @@ function measureImageSize(
 
     Image.getSize(
       src,
-      (width, height) =>
-        finish(width > 0 && height > 0 ? { width, height } : null),
+      (width, height) => {
+        if (!(width > 0 && height > 0)) return finish(null);
+        // 慢图不阻塞首屏，尺寸返回后留给下次编辑，避免重设正文覆盖输入。
+        if (measuredSizes.size >= 256) {
+          const oldest = measuredSizes.keys().next().value;
+          if (oldest !== undefined) measuredSizes.delete(oldest);
+        }
+        measuredSizes.set(src, { width, height });
+        finish({ width, height });
+      },
       () => finish(null),
     );
   });
@@ -166,6 +176,7 @@ export async function prepareArticleHtml(
   html: string,
   contentWidth: number,
   dark = false,
+  knownSizes?: ReadonlyMap<string, ImageDimensions>,
 ): Promise<string> {
   if (!html) return "";
 
@@ -241,6 +252,7 @@ export async function prepareArticleHtml(
     },
   );
 
+  const measurements = new Map<string, Promise<ImageDimensions | null>>();
   const resolved = await Promise.all(
     pending.map(async (item) => {
       if (item.declaredWidth > 0 && item.declaredHeight > 0) {
@@ -254,7 +266,15 @@ export async function prepareArticleHtml(
         };
       }
 
-      const natural = await measureImageSize(item.src);
+      let natural = knownSizes?.get(item.src) ?? measuredSizes.get(item.src);
+      if (!natural) {
+        let request = measurements.get(item.src);
+        if (!request) {
+          request = measureImageSize(item.src);
+          measurements.set(item.src, request);
+        }
+        natural = (await request) ?? undefined;
+      }
       return {
         ...item,
         size: natural

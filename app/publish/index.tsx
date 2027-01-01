@@ -102,7 +102,7 @@ type PublishType = "image" | "mixed" | "video";
 const MAX_IMAGES = 9;
 const BODY_MIN_HEIGHT = 120;
 const ARTICLE_BODY_MIN_HEIGHT = 220;
-const GRID_GAP = 8;
+const IMAGE_GAP = 8;
 const PAGE_PADDING = 16;
 
 function escapeHtml(text: string): string {
@@ -176,6 +176,8 @@ export default function PublishScreen() {
   const [type, setType] = useState<PublishType>("image");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const imageStripRef = useRef<ScrollView>(null);
+  const revealUploadRef = useRef(false);
   const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [video, setVideo] = useState<ImagePicker.ImagePickerAsset | null>(null);
   // 封面：本地裁剪后的 uri 或远端地址，空串表示没有
@@ -370,7 +372,7 @@ export default function PublishScreen() {
   }
 
   const imageTileSize = Math.floor(
-    (width - PAGE_PADDING * 2 - GRID_GAP * 2) / 3,
+    (width - PAGE_PADDING * 2 - IMAGE_GAP * 3) / 3.5,
   );
 
   const bodyMinHeight =
@@ -393,7 +395,7 @@ export default function PublishScreen() {
   // 切换发布类型：离开文章模式前先缓存 HTML，切回来按需还原排版
   const handleSelectType = useCallback(
     async (next: PublishType) => {
-      if (next === type) return;
+      if (isEditing || next === type) return;
 
       if (type === "mixed") {
         mixedPlainRef.current = richTextPlainRef.current;
@@ -422,7 +424,7 @@ export default function PublishScreen() {
       setEditorEngaged(false);
       resetRichTextHistory(initialHtml);
     },
-    [body, getRichTextHTML, resetRichTextHistory, type],
+    [body, getRichTextHTML, isEditing, resetRichTextHistory, type],
   );
 
   const types = useMemo(
@@ -471,6 +473,7 @@ export default function PublishScreen() {
     });
     if (result.canceled) return;
 
+    revealUploadRef.current = true;
     setImages((prev) => [...prev, ...result.assets].slice(0, MAX_IMAGES));
   }, [images.length, t]);
 
@@ -606,10 +609,19 @@ export default function PublishScreen() {
         const html = article.content ?? "";
         if (nextType === "mixed") {
           // web 存的 HTML 里图片没有尺寸，原生会排成 0×0，回填前统一补齐
+          const sizes = new Map<string, { width: number; height: number }>();
+          for (const image of (article.images ?? []) as (string | ImageData)[]) {
+            if (!image || typeof image === "string") continue;
+            const uri = getImageUrl(image, "original");
+            if (uri && image.width && image.height) {
+              sizes.set(uri, { width: image.width, height: image.height });
+            }
+          }
           const prepared = await prepareArticleHtml(
             html,
             getEditorContentWidth(Dimensions.get("window").width),
             initialEditorDark,
+            sizes,
           );
           if (cancelled) return;
           setEditorInitialHtml(prepared);
@@ -843,7 +855,7 @@ export default function PublishScreen() {
         </View>
       </View>
 
-      <View style={styles.flex}>
+      <View style={[styles.flex, isEditing && { paddingBottom: insets.bottom }]}>
         {loadingArticle ? (
           <View style={styles.editLoading}>
             <ActivityIndicator color={colors.primary} />
@@ -857,7 +869,7 @@ export default function PublishScreen() {
               dismissKeyboardBeforeSheet();
               sectionSheetRef.current?.present();
             }}
-            style={[styles.sectionRow, { backgroundColor: theme.muted }]}
+            style={[styles.optionRow, styles.sectionRow, { backgroundColor: theme.muted }]}
           >
             {selectedSection?.avatar ? (
               <AsyncImage
@@ -890,52 +902,52 @@ export default function PublishScreen() {
 
           {/* 封面：只有文章需要；视频的封面在视频编辑器里从视频里挑 */}
           {type === "mixed" ? (
-            <View style={[styles.coverRow, { backgroundColor: theme.muted }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                cover ? t("publish.changeCover") : t("publish.addCover")
-              }
-              onPress={pickCover}
-              style={styles.coverPick}
-            >
-              {cover ? (
-                <AsyncImage
-                  source={{ uri: cover }}
-                  style={styles.coverPreview}
-                  contentFit="cover"
-                  showLoading={false}
-                />
-              ) : (
-                <HugeIcon
-                  icon={ImageAdd01Icon}
-                  size={18}
-                  color={theme.mutedForeground}
-                />
-              )}
-              <ThemedText
-                size={13}
-                color={cover ? theme.foreground : theme.mutedForeground}
-                style={styles.coverLabel}
-                numberOfLines={1}
-              >
-                {cover ? t("publish.changeCover") : t("publish.addCover")}
-              </ThemedText>
-            </Pressable>
-            {cover ? (
+            <View style={[styles.optionRow, styles.coverRow]}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={t("publish.removeCover")}
-                hitSlop={10}
-                onPress={removeCover}
+                accessibilityLabel={
+                  cover ? t("publish.changeCover") : t("publish.addCover")
+                }
+                onPress={pickCover}
+                style={styles.coverPick}
               >
-                <HugeIcon
-                  icon={Cancel01Icon}
-                  size={16}
-                  color={theme.mutedForeground}
-                />
+                {cover ? (
+                  <AsyncImage
+                    source={{ uri: cover }}
+                    style={styles.coverPreview}
+                    contentFit="cover"
+                    showLoading={false}
+                  />
+                ) : (
+                  <HugeIcon
+                    icon={ImageAdd01Icon}
+                    size={18}
+                    color={theme.mutedForeground}
+                  />
+                )}
+                <ThemedText
+                  size={13}
+                  color={cover ? theme.foreground : theme.mutedForeground}
+                  style={styles.coverLabel}
+                  numberOfLines={1}
+                >
+                  {cover ? t("publish.changeCover") : t("publish.addCover")}
+                </ThemedText>
               </Pressable>
-            ) : null}
+              {cover ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("publish.removeCover")}
+                  hitSlop={10}
+                  onPress={removeCover}
+                >
+                  <HugeIcon
+                    icon={Cancel01Icon}
+                    size={16}
+                    color={theme.mutedForeground}
+                  />
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
 
@@ -951,7 +963,19 @@ export default function PublishScreen() {
               showsVerticalScrollIndicator={false}
             >
               {type === "image" ? (
-                <View style={styles.imageGrid}>
+                <ScrollView
+                  horizontal
+                  ref={imageStripRef}
+                  style={{ flexGrow: 0, height: imageTileSize }}
+                  contentContainerStyle={styles.imageStrip}
+                  keyboardShouldPersistTaps="handled"
+                  showsHorizontalScrollIndicator={false}
+                  onContentSizeChange={() => {
+                    if (!revealUploadRef.current) return;
+                    revealUploadRef.current = false;
+                    imageStripRef.current?.scrollToEnd({ animated: true });
+                  }}
+                >
                   {images.map((asset, index) => (
                     <View
                       key={`${asset.assetId ?? asset.uri}-${index}`}
@@ -976,29 +1000,31 @@ export default function PublishScreen() {
                       </Pressable>
                     </View>
                   ))}
-                  {images.length < MAX_IMAGES ? (
-                    <Pressable
-                      onPress={pickImages}
-                      style={[
-                        styles.addTile,
-                        {
-                          width: imageTileSize,
-                          height: imageTileSize,
-                          backgroundColor: theme.muted,
-                        },
-                      ]}
-                    >
-                      <HugeIcon
-                        icon={PlusSignIcon}
-                        size={24}
-                        color={theme.mutedForeground}
-                      />
-                      <ThemedText size={12} color={theme.mutedForeground}>
-                        {t("publish.addImage")}
-                      </ThemedText>
-                    </Pressable>
-                  ) : null}
-                </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={images.length >= MAX_IMAGES}
+                    onPress={pickImages}
+                    style={[
+                      styles.addTile,
+                      {
+                        width: imageTileSize,
+                        height: imageTileSize,
+                        backgroundColor: theme.muted,
+                      },
+                    ]}
+                  >
+                    <HugeIcon
+                      icon={PlusSignIcon}
+                      size={24}
+                      color={theme.mutedForeground}
+                    />
+                    <ThemedText size={12} color={theme.mutedForeground}>
+                      {images.length >= MAX_IMAGES
+                        ? `${images.length}/${MAX_IMAGES}`
+                        : t("publish.addImage")}
+                    </ThemedText>
+                  </Pressable>
+                </ScrollView>
               ) : null}
 
               {type === "video" ? (
@@ -1236,58 +1262,60 @@ export default function PublishScreen() {
           )}
         </View>
 
-        <View
-          style={[
-            styles.typeBar,
-            {
-              backgroundColor: theme.card,
-              borderTopColor: theme.border,
-              paddingBottom: Math.max(insets.bottom, 8),
-            },
-          ]}
-        >
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            style={styles.typeScroll}
-            contentContainerStyle={styles.typeScrollContent}
+        {!isEditing && (
+          <View
+            style={[
+              styles.typeBar,
+              {
+                backgroundColor: theme.card,
+                borderTopColor: theme.border,
+                paddingBottom: Math.max(insets.bottom, 8),
+              },
+            ]}
           >
-            {types.map((item) => {
-              const active = item.value === type;
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              style={styles.typeScroll}
+              contentContainerStyle={styles.typeScrollContent}
+            >
+              {types.map((item) => {
+                const active = item.value === type;
 
-              return (
-                <Pressable
-                  key={item.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => {
-                    void handleSelectType(item.value);
-                  }}
-                  style={styles.typeItem}
-                >
-                  <ThemedText
-                    size={15}
-                    fontWeight={active ? "600" : "400"}
-                    color={active ? colors.primary : theme.mutedForeground}
+                return (
+                  <Pressable
+                    key={item.value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => {
+                      void handleSelectType(item.value);
+                    }}
+                    style={styles.typeItem}
                   >
-                    {item.label}
-                  </ThemedText>
-                  <View
-                    style={[
-                      styles.typeIndicator,
-                      {
-                        backgroundColor: colors.primary,
-                        // 用透明度切换选中态：Android 上改 backgroundColor 会重建背景 drawable，把 borderRadius 丢掉
-                        opacity: active ? 1 : 0,
-                      },
-                    ]}
-                  />
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+                    <ThemedText
+                      size={15}
+                      fontWeight={active ? "600" : "400"}
+                      color={active ? colors.primary : theme.mutedForeground}
+                    >
+                      {item.label}
+                    </ThemedText>
+                    <View
+                      style={[
+                        styles.typeIndicator,
+                        {
+                          backgroundColor: colors.primary,
+                          // 用透明度切换选中态：Android 上改 backgroundColor 会重建背景 drawable，把 borderRadius 丢掉
+                          opacity: active ? 1 : 0,
+                        },
+                      ]}
+                    />
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
           </>
         )}
       </View>
@@ -1385,16 +1413,18 @@ const styles = StyleSheet.create({
   toolbarBleed: {
     marginHorizontal: -PAGE_PADDING,
   },
-  sectionRow: {
+  optionRow: {
     height: 40,
-    marginTop: 16,
-    borderRadius: 20,
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
     maxWidth: "100%",
     gap: 8,
     paddingHorizontal: 12,
+  },
+  sectionRow: {
+    marginTop: 16,
+    borderRadius: 8,
   },
   sectionAvatar: {
     width: 24,
@@ -1404,19 +1434,11 @@ const styles = StyleSheet.create({
   sectionLabel: {
     flexShrink: 1,
   },
-  /** 封面：和分类选择同一套胶囊外观，选好后显示缩略图 */
   coverRow: {
-    height: 40,
     marginTop: 8,
-    borderRadius: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    maxWidth: "100%",
-    gap: 8,
-    paddingHorizontal: 12,
   },
   coverPick: {
+    height: "100%",
     flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -1430,10 +1452,8 @@ const styles = StyleSheet.create({
   coverLabel: {
     flexShrink: 1,
   },
-  imageGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: GRID_GAP,
+  imageStrip: {
+    gap: IMAGE_GAP,
   },
   imageTile: {
     width: "100%",

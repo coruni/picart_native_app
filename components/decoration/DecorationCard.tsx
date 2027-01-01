@@ -7,7 +7,6 @@ import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { normalizeRarity } from "@/lib/decoration";
 import DecorationPreview from "./DecorationPreview";
 
 export interface DecorationCardItem {
@@ -57,14 +56,14 @@ function DecorationCard({
   const noThreshold =
     item.requiredLikes == null && item.requiredComments == null;
 
-  const statusText = locked
-      ? noThreshold
+  const statusText = owned
+    ? null
+    : noThreshold
         ? t("decorationPage.locked")
         : t("decorationPage.lockedHint", {
             likes: item.requiredLikes ?? 0,
             comments: item.requiredComments ?? 0,
-          })
-      : t(`decorationPage.rarity.${normalizeRarity(item.rarity)}`);
+          });
 
   const row = columns === 1;
 
@@ -131,14 +130,16 @@ function DecorationCard({
           {item.name}
         </ThemedText>
 
-        <ThemedText
-          size={12}
-          color={theme.secondary}
-          style={styles.centeredText}
-          numberOfLines={1}
-        >
-          {statusText}
-        </ThemedText>
+        {statusText ? (
+          <ThemedText
+            size={12}
+            color={theme.secondary}
+            style={styles.centeredText}
+            numberOfLines={1}
+          >
+            {statusText}
+          </ThemedText>
+        ) : null}
       </View>
     </Pressable>
   );

@@ -66,12 +66,14 @@ import {
 import {
   KeyboardChatScrollView,
   KeyboardController,
+  KeyboardEvents,
   KeyboardGestureArea,
   KeyboardStickyView,
   useKeyboardState,
+  useReanimatedKeyboardAnimation,
   type KeyboardChatScrollViewProps,
 } from "react-native-keyboard-controller";
-import { useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import {
   RichTextInput,
   type RichTextContentItem,
@@ -176,6 +178,7 @@ function parseBubbleHtml(html: string): BubbleSegment[] {
 const INPUT_MIN_HEIGHT = 40;
 // Vertical padding around the input row inside the sticky bar.
 const INPUT_BAR_V_PADDING = 16; // 8 top + 8 bottom, see inputRow style
+const EMOJI_PANEL_HEIGHT = 260;
 const BASE_BOTTOM_HEIGHT = INPUT_MIN_HEIGHT + INPUT_BAR_V_PADDING;
 
 function resolveMessageImageUrls(payload?: PrivateMessagePayload): string[] {
@@ -723,7 +726,7 @@ export default function ChatScreen() {
   const [plainContent, setPlainContent] = useState("");
   const [sending, setSending] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
-  /** 面板打开过一次就常驻挂载，避免每次开关都重新挂载表情列表 */
+  /** 首次输入时空闲预载，直接点击面板时也可立即挂载。 */
   const [panelMounted, setPanelMounted] = useState(false);
 
   const [emojiGroups, setEmojiGroups] = useState<EmojiGroup[]>(
@@ -762,7 +765,6 @@ export default function ChatScreen() {
   const { bottom: safeBottom } = useSafeAreaInsets();
 
   const extraContentPadding = useSharedValue(0);
-  const freeze = useSharedValue(false);
 
   const reportBottomBarHeight = useCallback(
     (height: number) => {
@@ -1188,8 +1190,20 @@ export default function ChatScreen() {
   }, [userId, sending, user, richContent, emojiGroups, deliverMessage]);
 
   const keyboardIsVisible = useKeyboardState((s) => s.isVisible);
-  const pendingPanelOpenRef = useRef(false);
-  const shouldFocusKeyboardRef = useRef(false);
+  useEffect(() => {
+    if (!keyboardIsVisible || panelMounted) return;
+    const task = requestIdleCallback(() => setPanelMounted(true));
+    return () => cancelIdleCallback(task);
+  }, [keyboardIsVisible, panelMounted]);
+
+  const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
+  const panelHeight = EMOJI_PANEL_HEIGHT + (safeBottom || 12);
+  // StickyView 已随键盘上移。只展开键盘腾出的空间，避免输入栏被抬高两次。
+  const panelStyle = useAnimatedStyle(() => ({
+    height: showPanel
+      ? Math.max(0, panelHeight + keyboardHeight.value - safeBottom * progress.value)
+      : 0,
+  }));
 
   const focusRichInput = useCallback(() => {
     KeyboardController.preload();
@@ -1199,84 +1213,31 @@ export default function ChatScreen() {
     });
   }, []);
 
+  // 仅在键盘重新弹起时关闭面板，收起途中点击表情不需要等待 didHide。
   useEffect(() => {
-    if (keyboardIsVisible) {
-      // Keyboard has come up.
-      shouldFocusKeyboardRef.current = false;
-      pendingPanelOpenRef.current = false;
-      if (showPanel) {
-        setShowPanel(false);
-        reportBottomBarHeight(BASE_BOTTOM_HEIGHT);
-      }
-      freeze.value = false;
-      return;
-    }
-
-    // Keyboard is down. If a panel-open was deferred, resolve it now.
-    if (pendingPanelOpenRef.current) {
-      pendingPanelOpenRef.current = false;
-      shouldFocusKeyboardRef.current = false;
-      setPanelMounted(true);
-      setShowPanel(true);
-      return;
-    }
-
-    // Otherwise, if we were trying to raise the keyboard from the panel, do it now.
-    if (shouldFocusKeyboardRef.current) {
-      shouldFocusKeyboardRef.current = false;
-      focusRichInput();
-    }
-  }, [
-    keyboardIsVisible,
-    showPanel,
-    reportBottomBarHeight,
-    freeze,
-    focusRichInput,
-  ]);
+    const subscription = KeyboardEvents.addListener("keyboardWillShow", () => {
+      setShowPanel(false);
+    });
+    return () => subscription.remove();
+  }, []);
 
   const handleEmojiPress = useCallback(() => {
     if (showPanel) {
-      // Panel -> keyboard.
-      freeze.value = true;
       setShowPanel(false);
-      reportBottomBarHeight(BASE_BOTTOM_HEIGHT);
-      shouldFocusKeyboardRef.current = true;
-      if (!keyboardIsVisible) {
-        focusRichInput();
-      }
+      focusRichInput();
       return;
     }
 
-    if (keyboardIsVisible) {
-      // 等键盘真的收完再开面板，否则底栏高度有两个来源；这里不能 freeze，freeze 会挡掉键盘动画回调，padding 会永久卡在键盘高度上
-      pendingPanelOpenRef.current = true;
+    setPanelMounted(true);
+    setShowPanel(true);
+    if (keyboardIsVisible || KeyboardController.isVisible()) {
       void KeyboardController.dismiss({ keepFocus: true });
-    } else {
-      // No keyboard, no panel → just open the panel.
-      setPanelMounted(true);
-      setShowPanel(true);
     }
-  }, [
-    showPanel,
-    keyboardIsVisible,
-    freeze,
-    focusRichInput,
-    reportBottomBarHeight,
-  ]);
-
-  // onFocus 只做记录，面板和键盘的交接交给上面的 effect
-  const handleInputFocus = useCallback(() => {
-    freeze.value = false;
-  }, [freeze]);
-
-  // 所以面板高度不能再上报给 extraContentPadding，否则同一个高度被预留两次：内容被上顶两次，最后一条消息和输入框之间还会多出一块空白。
+  }, [showPanel, keyboardIsVisible, focusRichInput]);
 
   const handleListTouchStart = useCallback(() => {
-    if (showPanel) {
-      setShowPanel(false);
-      reportBottomBarHeight(BASE_BOTTOM_HEIGHT);
-    }
-  }, [showPanel, reportBottomBarHeight]);
+    setShowPanel(false);
+  }, []);
 
   const handleImagePress = useCallback((urls: string[], index: number) => {
     const items: ChatImageViewerItem[] = urls.map((url) => ({
@@ -1323,11 +1284,10 @@ export default function ChatScreen() {
       <VirtualizedListScrollView
         {...props}
         inverted
-        freeze={freeze}
         extraContentPadding={extraContentPadding}
       />
     ),
-    [extraContentPadding, freeze],
+    [extraContentPadding],
   );
 
   // Grouped messages for display
@@ -1486,7 +1446,6 @@ export default function ChatScreen() {
                           inheritInsertedStyle={false}
                           cursorColor={colors.primary}
                           onContentChange={handleContentChange}
-                          onFocus={handleInputFocus}
                           defaultTextStyle={{
                             fontSize: 15,
                             lineHeight: 22,
@@ -1512,17 +1471,12 @@ export default function ChatScreen() {
                     </View>
 
                     {/* Feature panel — rendered inline below the input row(not absolutely positioned) */}
-                    {/* 打开过一次后常驻挂载，收起时用 display:none 跳过布局，避免每次开关都重新挂载表情列表 */}
                     {panelMounted && (
-                      <View
-                        style={[
-                          styles.featurePanel,
-                          {
-                            display: showPanel ? "flex" : "none",
-                            paddingBottom: safeBottom || 12,
-                            backgroundColor: theme.card,
-                          },
-                        ]}
+                      <Animated.View
+                        pointerEvents={showPanel ? "auto" : "none"}
+                        accessibilityElementsHidden={!showPanel}
+                        importantForAccessibility={showPanel ? "auto" : "no-hide-descendants"}
+                        style={[styles.featurePanel, panelStyle]}
                       >
                         <View style={styles.emojiPanelHost}>
                           <EmojiPanel
@@ -1538,7 +1492,7 @@ export default function ChatScreen() {
                             onSelectEmoji={handleEmojiInsert}
                           />
                         </View>
-                      </View>
+                      </Animated.View>
                     )}
                   </View>
                 </KeyboardStickyView>
@@ -1676,10 +1630,11 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   featurePanel: {
-    paddingTop: 0,
+    overflow: "hidden",
   },
   emojiPanelHost: {
-    height: 260,
+    height: EMOJI_PANEL_HEIGHT,
+    flexShrink: 0,
   },
   inputRow: {
     flexDirection: "row",

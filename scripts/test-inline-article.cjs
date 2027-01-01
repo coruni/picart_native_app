@@ -5,6 +5,7 @@ const ts = require("typescript");
 
 // 直接编译当前源码；只替换 React Native 的图片测量与 URL 环境依赖。
 const cache = new Map();
+let measurements = 0;
 function load(relative) {
   const filename = path.resolve(__dirname, "..", relative + ".ts");
   if (cache.has(filename)) return cache.get(filename).exports;
@@ -17,7 +18,10 @@ function load(relative) {
   }).outputText;
   const localRequire = (id) => {
     if (id === "@/lib/image") return { normalizeImageUrl: (value) => value };
-    if (id === "react-native") return { Image: { getSize: (_uri, success) => success(640, 480) } };
+    if (id === "react-native") return { Image: { getSize: (uri, success) => {
+      measurements++;
+      if (uri !== "slow.jpg") success(640, 480);
+    } } };
     if (id.startsWith("@/")) return load(id.slice(2));
     return require(id);
   };
@@ -32,6 +36,20 @@ const escapeAttribute = (value) => value.replace(/&/g, "&amp;").replace(/"/g, "&
 const getPosts = (html) => Array.from(html.matchAll(/<img\b[^>]*src="(picart-article:\/\/card\/[^\"]+)"/g), (match) => inline.decodeCardUri(match[1]));
 (async () => {
   let count = 0;
+  const image = '<img src="repeat.jpg">';
+  const known = new Map([["repeat.jpg", { width: 400, height: 800 }]]);
+  assert.match(await editor.prepareArticleHtml(image, 332, false, known), /width="300" height="600"/);
+  assert.equal(measurements, 0);
+  count++;
+  await editor.prepareArticleHtml(image + image, 332);
+  assert.equal(measurements, 1);
+  count++;
+  assert.match(await editor.prepareArticleHtml(image, 232), /width="200" height="150"/);
+  assert.equal(measurements, 1);
+  count++;
+  const slow = await editor.prepareArticleHtml('<p>body</p><img src="slow.jpg">', 332);
+  assert.ok(slow.includes("<p>body</p>") && slow.includes('width="300" height="169"'));
+  count++;
   for (const title of titles) {
     const posts = [{ ...base, title }];
     for (const block of [inline.buildInlineArticleListHtml(posts), `<div data-articles="${escapeAttribute(JSON.stringify(posts))}" class = "extra ql-inline-article-list"><div>卡片内容</div></div>`]) {

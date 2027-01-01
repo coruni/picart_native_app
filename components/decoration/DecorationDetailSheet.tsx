@@ -4,7 +4,7 @@ import Button from "@/components/ui/Button";
 import ThemedText from "@/components/ui/ThemedText";
 import { useSheetBackHandler } from "@/hooks/useSheetBackHandler";
 import { useTheme } from "@/hooks/useTheme";
-import { normalizeRarity, obtainMethodKey } from "@/lib/decoration";
+import { obtainMethodKey } from "@/lib/decoration";
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -95,9 +95,6 @@ export const DecorationDetailSheet = forwardRef<
               <View style={styles.headInfo}>
                 <ThemedText size={18} fontWeight="600" color={theme.foreground}>
                   {item.name}
-                </ThemedText>
-                <ThemedText size={13} color={theme.mutedForeground}>
-                  {t(`decorationPage.rarity.${normalizeRarity(item.rarity)}`)}
                 </ThemedText>
               </View>
             </View>

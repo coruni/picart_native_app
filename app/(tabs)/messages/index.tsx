@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     width: 56,
     height: 56,
-    padding: 16,
+    padding: 10,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: StyleSheet.hairlineWidth,
