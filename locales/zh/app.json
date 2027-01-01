@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "星环",
+    "CFBundleName": "星环"
+  },
+  "android": {
+    "app_name": "星环"
+  }
+}

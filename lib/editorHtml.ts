@@ -1,11 +1,14 @@
 // 把 web 编辑器（Quill）产出的 HTML 收敛成原生编辑器能正确渲染的形态。
 import { EDITOR_BASE_FONT_SIZE } from "@/constants/editorTextStyles";
 import { normalizeImageUrl } from "@/lib/image";
+import { prepareInlineArticleAttachments, restoreInlineArticleAttachments } from "@/lib/inlineArticle";
 import { Image } from "react-native";
 
 /** 量不到真实尺寸时的占位比例，至少让图片占一块可见的版面 */
 const IMAGE_FALLBACK_RATIO = 0.5625;
-const IMAGE_MEASURE_TIMEOUT_MS = 6000;
+const IMAGE_MEASURE_TIMEOUT_MS = 900;
+type ImageDimensions = { width: number; height: number };
+const measuredSizes = new Map<string, ImageDimensions>();
 // 图片最大宽度要比编辑区窄一截。
 export const ARTICLE_IMAGE_EDGE_GAP = 32;
 
@@ -91,8 +94,16 @@ function measureImageSize(
 
     Image.getSize(
       src,
-      (width, height) =>
-        finish(width > 0 && height > 0 ? { width, height } : null),
+      (width, height) => {
+        if (!(width > 0 && height > 0)) return finish(null);
+        // 慢图不阻塞首屏，尺寸返回后留给下次编辑，避免重设正文覆盖输入。
+        if (measuredSizes.size >= 256) {
+          const oldest = measuredSizes.keys().next().value;
+          if (oldest !== undefined) measuredSizes.delete(oldest);
+        }
+        measuredSizes.set(src, { width, height });
+        finish({ width, height });
+      },
       () => finish(null),
     );
   });
@@ -115,6 +126,7 @@ function stripTags(html: string) {
 function centerImageParagraphs(html: string) {
   return html.replace(PARAGRAPH_RE, (match, attrs: string, inner: string) => {
     if (!/<img\b/i.test(inner)) return match;
+    if (inner.includes("picart-article://card/")) return match;
     // 段里还有正文就不动，否则正文会跟着居中
     if (stripTags(inner)) return match;
     // 用户手选过的对齐保留，不覆盖
@@ -163,6 +175,8 @@ interface PendingImage {
 export async function prepareArticleHtml(
   html: string,
   contentWidth: number,
+  dark = false,
+  knownSizes?: ReadonlyMap<string, ImageDimensions>,
 ): Promise<string> {
   if (!html) return "";
 
@@ -170,7 +184,7 @@ export async function prepareArticleHtml(
     Math.round(contentWidth) - ARTICLE_IMAGE_EDGE_GAP,
     1,
   );
-  let output = html;
+  let output = prepareInlineArticleAttachments(html, contentWidth, dark);
 
   // 原生只认行内 font-size，Quill 存的是 ql-size-* 类
   output = output.replace(
@@ -238,6 +252,7 @@ export async function prepareArticleHtml(
     },
   );
 
+  const measurements = new Map<string, Promise<ImageDimensions | null>>();
   const resolved = await Promise.all(
     pending.map(async (item) => {
       if (item.declaredWidth > 0 && item.declaredHeight > 0) {
@@ -251,7 +266,15 @@ export async function prepareArticleHtml(
         };
       }
 
-      const natural = await measureImageSize(item.src);
+      let natural = knownSizes?.get(item.src) ?? measuredSizes.get(item.src);
+      if (!natural) {
+        let request = measurements.get(item.src);
+        if (!request) {
+          request = measureImageSize(item.src);
+          measurements.set(item.src, request);
+        }
+        natural = (await request) ?? undefined;
+      }
       return {
         ...item,
         size: natural
@@ -279,7 +302,12 @@ export async function prepareArticleHtml(
 // 提交前把原生序列化出的裸 `<img>` 收敛成 web 端认识的结构。
 export function toArticleHtml(html: string): string {
   if (!html) return "";
-  return stripDividerAnchors(html).replace(
+  const cards: string[] = [];
+  const protectedHtml = html.replace(
+    /<img\b[^>]*\bsrc=["']picart-article:\/\/card\/[^"']+["'][^>]*\/?\s*>/gi,
+    (tag) => `@@INLINE_ARTICLE_${cards.push(tag) - 1}@@`,
+  );
+  const converted = stripDividerAnchors(protectedHtml).replace(
     /<p\b([^>]*)>\s*<img\b([^>]*?)\/?>\s*<\/p>|<img\b([^>]*?)\/?>/gi,
     (
       _match,
@@ -313,6 +341,10 @@ export function toArticleHtml(html: string): string {
         : buildWebBlockImage(tag);
     },
   );
+  const restored = restoreInlineArticleAttachments(
+    converted.replace(/@@INLINE_ARTICLE_(\d+)@@/g, (_token, index: string) => cards[Number(index)]),
+  );
+  return restored.replace(/<p\b[^>]*>\s*(<div class="ql-inline-article-list"[\s\S]*?<\/div>)\s*<\/p>/gi, "$1");
 }
 
 /** 表情图上限定：超过这个尺寸就当正文照片处理 */

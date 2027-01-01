@@ -1,4 +1,3 @@
-import { ArticleData } from "@/types/article";
 import angry from "@/assets/images/reaction/angry.png";
 import dislike from "@/assets/images/reaction/dislike.png";
 import haha from "@/assets/images/reaction/haha.png";
@@ -7,26 +6,29 @@ import love from "@/assets/images/reaction/love.png";
 import sad from "@/assets/images/reaction/sad.png";
 import wow from "@/assets/images/reaction/wow.png";
 import ShareModal from "@/components/article/ShareModal";
-import CertificationBadge from "@/components/user/CertificationBadge";
+import CollectionActionSheet, { CollectionActionMode } from "@/components/collection/CollectionActionSheet";
+import GestureImageViewer from "@/components/media/GestureImageViewer";
 import AsyncImage from "@/components/ui/AsyncImage";
 import { Avatar } from "@/components/ui/Avatar";
-import GestureImageViewer from "@/components/media/GestureImageViewer";
+import HugeIcon from "@/components/ui/HugeIcon";
 import ThemedIcon from "@/components/ui/ThemedIcon";
 import ThemedText from "@/components/ui/ThemedText";
+import CertificationBadge from "@/components/user/CertificationBadge";
 import { useTheme } from "@/hooks/useTheme";
 import { useTranslate } from "@/hooks/useTranslate";
 import { getImageUrl } from "@/lib/image";
 import { formatRelativeTime } from "@/lib/time";
+import { ArticleData } from "@/types/article";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
 import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
-import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
-import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
-import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import MessageCircleMoreIcon from "@hugeicons/core-free-icons/MessageCircleMoreIcon";
+import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
+import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
-import HugeIcon from "@/components/ui/HugeIcon";
+import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
+import { useOpenDetail } from "@/hooks/useOpenDetail";
+import { useRoute, useRouter } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
@@ -34,6 +36,9 @@ import { Animated, Pressable, StyleSheet, View } from "react-native";
 type ArticleCardProps = {
   data: ArticleData;
   isLast?: boolean;
+  // 合集详情里的卡片：菜单只提供「移出合集」
+  collectionId?: string;
+  onCollectionChanged?: () => void;
 };
 
 type ReactionType =
@@ -65,27 +70,29 @@ const reactionTypes: ReactionType[] = [
   "dislike",
 ];
 
-function ArticleCard({ data, isLast }: ArticleCardProps) {
+function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: ArticleCardProps) {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const router = useRouter();
-  const pathname = usePathname();
-  const params = useGlobalSearchParams<{ id?: string | string[] }>();
+  const route = useRoute();
+  const openDetail = useOpenDetail();
   const shareRef = useRef<BottomSheetModal>(null);
   // 分享面板按需挂载：它内部带着 ReportProvider 和举报/关注逻辑，信息流里几十张卡片常驻一份没有必要。
   const [showShare, setShowShare] = useState(false);
-  const [commentCount, setCommentCount] = useState(data?.commentCount ?? 0);
+  // 合集面板放在卡片层而不是分享面板内部，避免分享面板被卸载时把合集面板一起带走
+  const [collectionMode, setCollectionMode] = useState<CollectionActionMode | null>(null);
+  const [commentCount, setCommentCount] = useState(data?.comment_count ?? 0);
   const [authorFollowed, setAuthorFollowed] = useState(
-    data?.author?.isFollowed ?? false,
+    data?.author?.is_followed ?? false,
   );
 
   useEffect(() => {
-    setCommentCount(data?.commentCount ?? 0);
-  }, [data?.commentCount, data?.id]);
+    setCommentCount(data?.comment_count ?? 0);
+  }, [data?.comment_count, data?.id]);
 
   useEffect(() => {
-    setAuthorFollowed(data?.author?.isFollowed ?? false);
-  }, [data?.author?.id, data?.author?.isFollowed]);
+    setAuthorFollowed(data?.author?.is_followed ?? false);
+  }, [data?.author?.id, data?.author?.is_followed]);
 
   // 列表只翻译标题。分类名是后端随语言下发的字典项，不需要客户端翻译；简介在卡片上不展示。
   const { displayText: titleText, fadeAnim: titleFade } = useTranslate(
@@ -109,35 +116,13 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
 
   const handleArticleClick = () => {
     const articleId = data?.id ? String(data.id) : "";
-    const currentRouteId = Array.isArray(params.id) ? params.id[0] : params.id;
-    const isCurrentArticlePage =
-      pathname === `/article/${articleId}` ||
-      (pathname === "/article/[id]" && currentRouteId === articleId);
-
-    if (!articleId || isCurrentArticlePage) return;
-
-    router.push(
-      {
-        pathname: "/article/[id]",
-        params: {
-          id: articleId,
-          author: JSON.stringify(data.author),
-        },
-      },
-      { dangerouslySingular: true },
-    );
+    if (articleId) openDetail("/article/[id]", articleId, { author: JSON.stringify(data.author) });
   };
 
   const handleAuthorClick = () => {
     const authorId = data?.author?.id ? String(data.author.id) : "";
-    const currentRouteId = Array.isArray(params.id) ? params.id[0] : params.id;
-    const isCurrentUserPage =
-      pathname === `/user/${authorId}` ||
-      (pathname === "/user/[id]" && currentRouteId === authorId);
-
-    if (!authorId || isCurrentUserPage) {
-      return;
-    }
+    const userId = (route.params as { id?: string } | undefined)?.id;
+    if (!authorId || (route.name === "user/[id]" && userId === authorId)) return;
 
     router.push(
       {
@@ -153,11 +138,22 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
     setTimeout(() => shareRef.current?.present(), 50);
   };
 
+  const openCollectionSheet = useCallback((mode: CollectionActionMode) => {
+    setCollectionMode(mode);
+  }, []);
+
+  // 没封面的文章后端仍下发 { origin:"", large:"", ... }，对象恒为真值，必须看解析出的地址。
+  // 封面只认 cover 自身，不能拿 images 顶替 —— 图集要按 1 图 / 2 图 / 3 图的样子铺开，不能被压成一张 16:9 封面。
+  const coverUrl = getImageUrl(data?.cover, "small");
+  const hasCover = !!coverUrl;
+
   const renderCover = useCallback(() => {
+    if (!coverUrl) return null;
+
     return (
       <View style={styles.coverContainer}>
         <AsyncImage
-          source={data?.cover}
+          source={coverUrl}
           contentFit="cover"
           style={styles.coverImage}
         />
@@ -168,14 +164,14 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
           </View>
         )}
 
-        {data?.cover && data?.type !== "video" && (
+        {hasCover && data?.type !== "video" && (
           <View style={styles.coverBadge}>
             <HugeIcon icon={FileImageIcon} color="white" size={12} />
           </View>
         )}
       </View>
     );
-  }, [data.type, data.cover]);
+  }, [coverUrl, data.type, hasCover]);
 
   const viewerImages = useMemo(
     () =>
@@ -233,7 +229,7 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
                 ]}
               >
                 <AsyncImage
-                  source={getImageUrl(image, "medium")}
+                  source={getImageUrl(image, "small")}
                   contentFit="cover"
                   style={styles.singleImage}
                 />
@@ -320,11 +316,11 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
                   contentFit="cover"
                   style={styles.gridImageFill}
                 />
-                {data?.imageCount - 3 > 0 && (
+                {(data?.images?.length ?? 0) - 3 > 0 && (
                   <View style={[styles.coverBadge, { gap: 4 }]}>
                     <HugeIcon icon={Image01Icon} color="white" size={12} />
                     <ThemedText color="white" size={12}>
-                      +{data?.imageCount - 3}
+                      +{(data?.images?.length ?? 0) - 3}
                     </ThemedText>
                   </View>
                 )}
@@ -336,11 +332,9 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
     );
   };
 
-  const totalReactions = Object.keys(data?.reactionStats || {}).reduce(
-    (acc, key) => {
-      const value = data.reactionStats[key as keyof typeof data.reactionStats];
-      return acc + (value || 0);
-    },
+  const reactionStats = data?.reaction_stats ?? {};
+  const totalReactions = Object.values(reactionStats).reduce(
+    (acc, value) => acc + (value || 0),
     0,
   );
 
@@ -348,12 +342,12 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
     return reactionTypes
       .map((type) => ({
         type,
-        count: data?.reactionStats?.[type] || 0,
+        count: data.reaction_stats?.[type] || 0,
       }))
       .filter((item) => item.count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, 2);
-  }, [data.reactionStats]);
+  }, [data.reaction_stats]);
 
   return (
     <>
@@ -368,34 +362,34 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
             hitSlop={8}
           >
             <Avatar
-              uri={data.author.avatar}
+              uri={data.author?.avatar}
               size={40}
               avatarFrameUri={
-                data?.author?.equippedDecorations?.AVATAR_FRAME?.imageUrl
+                data?.author?.equipped_decorations?.AVATAR_FRAME?.image_url
               }
             />
             <View style={styles.headerInfo}>
               <View style={styles.headerInfoUser}>
-                <ThemedText variant="body" fontWeight="500">
+                <ThemedText variant="bodySmall" fontWeight="500">
                   {data?.author?.nickname || data?.author?.username}
                 </ThemedText>
                 <CertificationBadge
                   certification={data?.author?.certification}
                   size={14}
                 />
-                {data?.author?.equippedDecorations?.ACHIEVEMENT_BADGE
-                  ?.imageUrl && (
+                {data?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
+                  ?.image_url && (
                   <AsyncImage
                     source={
-                      data?.author?.equippedDecorations?.ACHIEVEMENT_BADGE
-                        ?.imageUrl
+                      data?.author?.equipped_decorations?.ACHIEVEMENT_BADGE
+                        ?.image_url
                     }
                     style={styles.badge}
                   />
                 )}
               </View>
               <ThemedText variant="caption" size={10}>
-                {formatRelativeTime(data?.createdAt, t)} • {categoryText}
+                {formatRelativeTime(data?.created_at, t)} • {categoryText}
               </ThemedText>
             </View>
           </Pressable>
@@ -424,11 +418,14 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
             {titleText}
           </Animated.Text>
 
-          {data?.type === "image" && data?.images?.length > 0
-            ? renderMedia()
-            : data?.cover
-              ? renderCover()
-              : renderMedia()}
+          {data?.type === "image" ? (
+            // 图集永远按 images 铺 1 / 2 / 3 图，封面在图片类型里不参与
+            (data?.images?.length ?? 0) > 0 ? renderMedia() : null
+          ) : hasCover ? (
+            renderCover()
+          ) : (
+            renderMedia()
+          )}
         </View>
 
         <View
@@ -490,8 +487,20 @@ function ArticleCard({ data, isLast }: ArticleCardProps) {
           data={shareModalArticle}
           onFollowChange={setAuthorFollowed}
           onClose={() => setShowShare(false)}
+          collectionId={collectionId}
+          onCollectionChanged={onCollectionChanged}
+          onOpenCollection={openCollectionSheet}
         />
       ) : null}
+      {collectionMode && (
+        <CollectionActionSheet
+          visible
+          articleId={data?.id ? String(data.id) : undefined}
+          mode={collectionMode}
+          onClose={() => setCollectionMode(null)}
+          onDone={onCollectionChanged}
+        />
+      )}
     </>
   );
 }

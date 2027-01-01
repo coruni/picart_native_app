@@ -1,8 +1,5 @@
 import { api } from "@/api";
-import type {
-  BatchReadPrivateMessagesDto,
-  MessageControllerGetPrivateConversation200ResponseDataDataInner,
-} from "@/api/generated";
+import type { DtoPrivateMessageDto } from "@/api/generated";
 import EmojiPanel from "@/components/comment/CommentComposerModal/EmojiPanel";
 import type {
   EmojiGroup,
@@ -31,6 +28,7 @@ import FloatingActionMenu, {
 } from "@/components/feedback/FloatingActionMenu";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { toast } from "@/hooks/useToast";
 import {
   loadCachedMessagesSync,
   markCachedMessageRecalled,
@@ -39,6 +37,7 @@ import {
 import { messageSocketClient } from "@/lib/message-socket";
 import { toDate } from "@/lib/time";
 import { useAuthStore } from "@/store/authStore";
+import { getImageUrl } from "@/lib/image";
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import type { TFunction } from "i18next";
 import SentIcon from "@hugeicons/core-free-icons/SentIcon";
@@ -67,12 +66,14 @@ import {
 import {
   KeyboardChatScrollView,
   KeyboardController,
+  KeyboardEvents,
   KeyboardGestureArea,
   KeyboardStickyView,
   useKeyboardState,
+  useReanimatedKeyboardAnimation,
   type KeyboardChatScrollViewProps,
 } from "react-native-keyboard-controller";
-import { useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import {
   RichTextInput,
   type RichTextContentItem,
@@ -84,13 +85,17 @@ import {
 } from "react-native-safe-area-context";
 
 type ChatMessage =
-  MessageControllerGetPrivateConversation200ResponseDataDataInner;
+  DtoPrivateMessageDto;
 
 type PrivateMessagePayload = {
   urls?: string[];
   imageUrl?: string;
   url?: string;
 };
+
+// 本地乐观消息的 id 前缀，服务端回包后整条替换掉
+const LOCAL_ID_PREFIX = "local-";
+const CHAT_PAGE_SIZE = 30;
 
 const RE_HTML_TAG = /<[^>]+>/;
 const RE_HTML_BR = /<br\s*\/?>/gi;
@@ -173,6 +178,7 @@ function parseBubbleHtml(html: string): BubbleSegment[] {
 const INPUT_MIN_HEIGHT = 40;
 // Vertical padding around the input row inside the sticky bar.
 const INPUT_BAR_V_PADDING = 16; // 8 top + 8 bottom, see inputRow style
+const EMOJI_PANEL_HEIGHT = 260;
 const BASE_BOTTOM_HEIGHT = INPUT_MIN_HEIGHT + INPUT_BAR_V_PADDING;
 
 function resolveMessageImageUrls(payload?: PrivateMessagePayload): string[] {
@@ -216,13 +222,14 @@ function matchesPendingMessage(
   pending: ChatMessage,
   incoming: ChatMessage,
 ): boolean {
-  if ((pending.id ?? 0) >= 0) {
+  if (!pending.id || !pending.id.startsWith(LOCAL_ID_PREFIX)) {
     return false;
   }
 
+  // uid 是 UUID，Number() 恒为 NaN，NaN !== NaN 会让匹配永远失败（乐观气泡永远换不掉）
   if (
-    Number(pending.senderId || 0) !== Number(incoming.senderId || 0) ||
-    pending.messageKind !== incoming.messageKind ||
+    String(pending.sender_id ?? "") !== String(incoming.sender_id ?? "") ||
+    pending.message_kind !== incoming.message_kind ||
     (pending.content || "") !== (incoming.content || "")
   ) {
     return false;
@@ -306,14 +313,14 @@ function groupMessagesByDay(
   let lastDayKey = "";
 
   for (const msg of reversed) {
-    const date = new Date(msg.createdAt ?? "");
+    const date = new Date(msg.created_at ?? "");
     const dayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
     if (dayKey !== lastDayKey) {
       lastDayKey = dayKey;
       result.push({
         type: "divider",
-        label: getDayLabel(msg.createdAt ?? "", t),
+        label: getDayLabel(msg.created_at ?? "", t),
         key: `divider-${dayKey}`,
       });
     }
@@ -386,7 +393,7 @@ function MessageImageItem({
   url: string;
   index: number;
   isSingle: boolean;
-  messageId: number;
+  messageId: string;
   onImagePress?: (urls: string[], index: number) => void;
   onLongPress?: (target: View | null) => void;
 }) {
@@ -471,10 +478,10 @@ function MessageBubble({
   theme: ReturnType<typeof useTheme>["theme"];
   colors: ReturnType<typeof useTheme>["colors"];
   onImagePress?: (urls: string[], index: number) => void;
-  onRecall?: (messageId: number) => void;
+  onRecall?: (messageId: string) => void;
 }) {
   const { t } = useTranslation();
-  const isRecalled = message.isRecalled;
+  const isRecalled = message.is_recalled;
   const payload = message.payload as PrivateMessagePayload | undefined;
   const imageUrls = resolveMessageImageUrls(payload);
   const rawContent = message.content ?? "";
@@ -706,8 +713,8 @@ export default function ChatScreen() {
   const { t } = useTranslation();
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    const viewerId = Number(useAuthStore.getState().user?.id ?? 0);
-    const counterpartId = Number(id);
+    const viewerId = useAuthStore.getState().user?.id ?? "";
+    const counterpartId = id ?? "";
     if (!viewerId || !counterpartId) return [];
     return loadCachedMessagesSync(viewerId, counterpartId);
   });
@@ -719,7 +726,7 @@ export default function ChatScreen() {
   const [plainContent, setPlainContent] = useState("");
   const [sending, setSending] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
-  /** 面板打开过一次就常驻挂载，避免每次开关都重新挂载表情列表 */
+  /** 首次输入时空闲预载，直接点击面板时也可立即挂载。 */
   const [panelMounted, setPanelMounted] = useState(false);
 
   const [emojiGroups, setEmojiGroups] = useState<EmojiGroup[]>(
@@ -734,16 +741,15 @@ export default function ChatScreen() {
   }, [emojiGroups, selectedEmojiGroupIndex]);
 
   const [counterpart, setCounterpart] = useState<{
-    id: number;
+    id: string;
     nickname: string;
     avatar: string;
   } | null>(() => {
-    const numericId = Number(id);
-    if (!numericId) return null;
+    if (!id) return null;
     const displayName = nicknameParam || usernameParam || "";
     if (!displayName && !avatarParam) return null;
     return {
-      id: numericId,
+      id,
       nickname: displayName,
       avatar: avatarParam || "",
     };
@@ -759,7 +765,6 @@ export default function ChatScreen() {
   const { bottom: safeBottom } = useSafeAreaInsets();
 
   const extraContentPadding = useSharedValue(0);
-  const freeze = useSharedValue(false);
 
   const reportBottomBarHeight = useCallback(
     (height: number) => {
@@ -803,16 +808,17 @@ export default function ChatScreen() {
         setLoadingMore(true);
       }
       try {
-        const res = await api.messageControllerGetPrivateConversation(
-          userId,
-          safeCursor,
-          50,
-        );
+        const res = await api.messageControllerGetPrivateConversation({
+          userId: userId,
+          cursor: safeCursor,
+          limit: CHAT_PAGE_SIZE,
+        });
         if (mountedRef.current) {
-          const data = res.data?.data?.data ?? [];
+          // 后端过渡期同时给 data 与 list（同一份切片），新代码读 list
+          const data = res.data?.data?.list ?? res.data?.data?.data ?? [];
           const meta = res.data?.data?.meta;
-          const hasMoreData = meta?.hasMore ?? false;
-          const nextCursorData = (meta?.nextCursor as string | null) ?? null;
+          const hasMoreData = meta?.has_more ?? false;
+          const nextCursorData = meta?.next_cursor ?? null;
 
           if (isRefresh) {
             setMessages(data);
@@ -820,10 +826,10 @@ export default function ChatScreen() {
             setMessages((prev) => [...prev, ...data]);
           }
 
-          const viewerId = Number(user?.id ?? 0);
-          const counterpartIdNum = Number(userId);
-          if (viewerId && counterpartIdNum && data.length > 0) {
-            void upsertCachedMessages(viewerId, counterpartIdNum, data);
+          const viewerId = user?.id ?? "";
+          const counterpartId = userId ?? "";
+          if (viewerId && counterpartId && data.length > 0) {
+            void upsertCachedMessages(viewerId, counterpartId, data);
           }
 
           setHasMore(hasMoreData);
@@ -831,11 +837,11 @@ export default function ChatScreen() {
 
           if (data.length > 0 && !counterpart) {
             const first = data[0];
-            const isOwnMsg = first.senderId === user?.id;
+            const isOwnMsg = first.sender_id === user?.id;
             const cp = isOwnMsg ? first.receiver : first.sender;
             if (cp) {
               setCounterpart({
-                id: cp.id,
+                id: cp.id ?? "",
                 nickname: cp.nickname || cp.username || t("chat.user"),
                 avatar: cp.avatar || "",
               });
@@ -846,30 +852,32 @@ export default function ChatScreen() {
             const unreadIds = data
               .filter(
                 (item) =>
-                  item.receiverId != null &&
-                  user?.id != null &&
-                  Number(item.receiverId) === Number(user.id) &&
-                  !item.isRead,
+                  item.receiver_id != null &&
+                  viewerId !== "" &&
+                  String(item.receiver_id) === String(viewerId) &&
+                  !item.is_read,
               )
               .map((item) => String(item.id));
 
             if (unreadIds.length > 0) {
-              const socket = messageSocketClient.instance;
-              if (socket?.connected) {
-                socket.emit("readPrivateMessages", {
-                  messageIds: unreadIds,
-                });
-              } else {
-                try {
-                  await api.messageControllerMarkPrivateMessagesRead({
-                    messageIds: unreadIds,
-                  } as BatchReadPrivateMessagesDto);
-                } catch (markErr: any) {
-                  console.warn("markPrivateMessagesRead failed:", {
-                    status: markErr?.response?.status,
-                    body: markErr?.response?.data,
+              try {
+                if (messageSocketClient.isConnected) {
+                  await messageSocketClient.markPrivateMessagesRead(unreadIds);
+                } else {
+                  await api.messageControllerMarkPrivateConversationRead({
+                    userId: userId,
+                    dtoBatchMessageRequest: {
+                      action: "read" as const,
+                      message_ids: unreadIds,
+                    },
                   });
                 }
+              } catch (markErr: any) {
+                console.warn("markPrivateMessagesRead failed:", {
+                  status: markErr?.response?.status,
+                  body: markErr?.response?.data,
+                  code: markErr?.code,
+                });
               }
             }
 
@@ -910,25 +918,25 @@ export default function ChatScreen() {
 
     // Handler for incoming private messages
     const handlePrivateMessage = (payload: {
-      id?: number;
-      senderId?: number | null;
-      receiverId?: number | null;
+      id?: string;
+      sender_id?: string | null;
+      receiver_id?: string | null;
       content?: string;
-      messageKind?: string;
+      message_kind?: string;
       payload?: Record<string, unknown> | null;
-      createdAt?: string;
-      isRead?: boolean;
-      isRecalled?: boolean;
-      recalledAt?: string;
-      recallReason?: string;
+      created_at?: string;
+      is_read?: boolean;
+      is_recalled?: boolean;
+      recalled_at?: string;
+      recall_reason?: string;
       sender?: {
-        id?: number;
+        id?: string;
         username?: string;
         nickname?: string;
         avatar?: string;
       };
       receiver?: {
-        id?: number;
+        id?: string;
         username?: string;
         nickname?: string;
         avatar?: string;
@@ -936,10 +944,10 @@ export default function ChatScreen() {
     }) => {
       if (!payload.id) return;
 
-      const senderId = Number(payload.senderId || 0);
-      const receiverId = Number(payload.receiverId || 0);
-      const counterpartId = Number(id || 0);
-      const viewerId = Number(user?.id || 0);
+      const senderId = payload.sender_id ?? "";
+      const receiverId = payload.receiver_id ?? "";
+      const counterpartId = id ?? "";
+      const viewerId = user?.id ?? "";
 
       // Only handle messages for this conversation
       const matched =
@@ -950,16 +958,16 @@ export default function ChatScreen() {
 
       const newMessage: ChatMessage = {
         id: payload.id,
-        senderId: payload.senderId ?? 0,
-        receiverId: payload.receiverId ?? 0,
+        sender_id: payload.sender_id ?? "",
+        receiver_id: payload.receiver_id ?? "",
         content: payload.content,
-        messageKind: payload.messageKind,
+        message_kind: payload.message_kind as ChatMessage["message_kind"],
         payload: payload.payload as PrivateMessagePayload | undefined,
-        createdAt: payload.createdAt,
-        isRead: payload.isRead,
-        isRecalled: payload.isRecalled,
-        recalledAt: payload.recalledAt,
-        recallReason: payload.recallReason,
+        created_at: payload.created_at,
+        is_read: payload.is_read,
+        is_recalled: payload.is_recalled,
+        recalled_at: payload.recalled_at,
+        recall_reason: payload.recall_reason,
         sender: payload.sender as ChatMessage["sender"],
         receiver: payload.receiver as ChatMessage["receiver"],
       };
@@ -983,13 +991,13 @@ export default function ChatScreen() {
           .filter(
             ({ message }) =>
               message.id != null &&
-              message.id < 0 &&
-              Number(message.senderId || 0) === Number(user?.id || 0) &&
+              message.id.startsWith(LOCAL_ID_PREFIX) &&
+              String(message.sender_id ?? "") === String(user?.id ?? "") &&
               matchesPendingMessage(message, newMessage),
           )
           .sort((a, b) => {
-            const aTime = new Date(a.message.createdAt ?? "").getTime();
-            const bTime = new Date(b.message.createdAt ?? "").getTime();
+            const aTime = new Date(a.message.created_at ?? "").getTime();
+            const bTime = new Date(b.message.created_at ?? "").getTime();
             return bTime - aTime;
           });
         const pendingIndex = pendingCandidates[0]?.index ?? -1;
@@ -1012,10 +1020,10 @@ export default function ChatScreen() {
 
     // Handler for message recall via websocket
     const handlePrivateMessageRecalled = (payload: {
-      id?: number;
-      recalledAt?: string;
-      recallReason?: string;
-      isRecalled?: boolean;
+      id?: string;
+      recalled_at?: string;
+      recall_reason?: string;
+      is_recalled?: boolean;
     }) => {
       if (!payload.id) return;
 
@@ -1024,21 +1032,21 @@ export default function ChatScreen() {
           msg.id === payload.id
             ? {
                 ...msg,
-                isRecalled: true,
-                recalledAt: payload.recalledAt ?? msg.recalledAt,
-                recallReason: payload.recallReason ?? msg.recallReason,
+                is_recalled: true,
+                recalled_at: payload.recalled_at ?? msg.recalled_at,
+                recall_reason: payload.recall_reason ?? msg.recall_reason,
               }
             : msg,
         ),
       );
 
-      const viewerId = Number(user?.id || 0);
+      const viewerId = user?.id ?? "";
       if (viewerId && payload.id) {
         void markCachedMessageRecalled(
           viewerId,
           payload.id,
-          payload.recalledAt,
-          payload.recallReason,
+          payload.recalled_at,
+          payload.recall_reason,
         );
       }
     };
@@ -1096,6 +1104,40 @@ export default function ChatScreen() {
     setPlainContent(getRichPlainText(next));
   }, []);
 
+  // 乐观气泡落库：WS 通了走 WS，没通退回 REST（后端两条链路都会把消息推给双方）
+  const deliverMessage = useCallback(
+    async (pendingId: string, html: string) => {
+      try {
+        let sent: ChatMessage | undefined;
+
+        if (messageSocketClient.isConnected) {
+          // ack 回的就是落库后的私信 DTO，字段与 REST 同构
+          sent = (await messageSocketClient.sendPrivateMessage(
+            userId,
+            html,
+          )) as ChatMessage;
+        } else {
+          const res = await api.messageControllerSendPrivateMessage({
+            userId,
+            dtoSendPrivateRequest: { content: html, message_kind: "text" },
+          });
+          sent = res.data?.data as ChatMessage | undefined;
+        }
+
+        if (!sent?.id) throw new Error("send private message failed");
+
+        setMessages((prev) =>
+          prev.map((msg) => (msg.id === pendingId ? sent! : msg)),
+        );
+      } catch {
+        // 发不出去就撤掉假气泡，否则它会一直挂在列表里等一个永远不来的回包
+        setMessages((prev) => prev.filter((msg) => msg.id !== pendingId));
+        toast.show(t("chat.sendFailed"));
+      }
+    },
+    [userId, t],
+  );
+
   const handleSend = useCallback(() => {
     if (!userId || sending) return;
 
@@ -1120,17 +1162,17 @@ export default function ChatScreen() {
 
     // Create optimistic message
     const nowIso = new Date().toISOString();
-    const pendingId = -Date.now();
+    const pendingId = `${LOCAL_ID_PREFIX}${Date.now()}`;
     const optimisticMsg: ChatMessage = {
       id: pendingId,
-      senderId: user?.id ?? 0,
-      receiverId: Number(userId),
+      sender_id: user?.id ?? "",
+      receiver_id: userId ?? "",
       content: html,
-      messageKind: "text",
-      isRead: true,
-      createdAt: nowIso,
+      message_kind: "text",
+      is_read: true,
+      created_at: nowIso,
       sender: {
-        id: user?.id ?? 0,
+        id: user?.id ?? "",
         username: user?.username ?? "",
         nickname: user?.nickname ?? "",
         avatar: user?.avatar ?? "",
@@ -1141,26 +1183,27 @@ export default function ChatScreen() {
     // Add optimistic message immediately
     setMessages((prev) => [optimisticMsg, ...prev]);
 
-    // SentIcon via WebSocket (only if connected)
-    const socket = messageSocketClient.instance;
-    if (socket?.connected) {
-      socket.emit("sendMessage", {
-        toUserId: Number(userId),
-        type: "private",
-        messageKind: "text",
-        content: html,
-      });
-    } else {
-      // Socket not connected - message won't be received, could show error
-      console.warn("MessageSocket: not connected, message not sent");
-    }
+    // 乐观消息先上屏，落库结果回来再整条替换
+    void deliverMessage(pendingId, html);
 
     setSending(false);
-  }, [userId, sending, user, richContent, emojiGroups]);
+  }, [userId, sending, user, richContent, emojiGroups, deliverMessage]);
 
   const keyboardIsVisible = useKeyboardState((s) => s.isVisible);
-  const pendingPanelOpenRef = useRef(false);
-  const shouldFocusKeyboardRef = useRef(false);
+  useEffect(() => {
+    if (!keyboardIsVisible || panelMounted) return;
+    const task = requestIdleCallback(() => setPanelMounted(true));
+    return () => cancelIdleCallback(task);
+  }, [keyboardIsVisible, panelMounted]);
+
+  const { height: keyboardHeight, progress } = useReanimatedKeyboardAnimation();
+  const panelHeight = EMOJI_PANEL_HEIGHT + (safeBottom || 12);
+  // StickyView 已随键盘上移。只展开键盘腾出的空间，避免输入栏被抬高两次。
+  const panelStyle = useAnimatedStyle(() => ({
+    height: showPanel
+      ? Math.max(0, panelHeight + keyboardHeight.value - safeBottom * progress.value)
+      : 0,
+  }));
 
   const focusRichInput = useCallback(() => {
     KeyboardController.preload();
@@ -1170,84 +1213,31 @@ export default function ChatScreen() {
     });
   }, []);
 
+  // 仅在键盘重新弹起时关闭面板，收起途中点击表情不需要等待 didHide。
   useEffect(() => {
-    if (keyboardIsVisible) {
-      // Keyboard has come up.
-      shouldFocusKeyboardRef.current = false;
-      pendingPanelOpenRef.current = false;
-      if (showPanel) {
-        setShowPanel(false);
-        reportBottomBarHeight(BASE_BOTTOM_HEIGHT);
-      }
-      freeze.value = false;
-      return;
-    }
-
-    // Keyboard is down. If a panel-open was deferred, resolve it now.
-    if (pendingPanelOpenRef.current) {
-      pendingPanelOpenRef.current = false;
-      shouldFocusKeyboardRef.current = false;
-      setPanelMounted(true);
-      setShowPanel(true);
-      return;
-    }
-
-    // Otherwise, if we were trying to raise the keyboard from the panel, do it now.
-    if (shouldFocusKeyboardRef.current) {
-      shouldFocusKeyboardRef.current = false;
-      focusRichInput();
-    }
-  }, [
-    keyboardIsVisible,
-    showPanel,
-    reportBottomBarHeight,
-    freeze,
-    focusRichInput,
-  ]);
+    const subscription = KeyboardEvents.addListener("keyboardWillShow", () => {
+      setShowPanel(false);
+    });
+    return () => subscription.remove();
+  }, []);
 
   const handleEmojiPress = useCallback(() => {
     if (showPanel) {
-      // Panel -> keyboard.
-      freeze.value = true;
       setShowPanel(false);
-      reportBottomBarHeight(BASE_BOTTOM_HEIGHT);
-      shouldFocusKeyboardRef.current = true;
-      if (!keyboardIsVisible) {
-        focusRichInput();
-      }
+      focusRichInput();
       return;
     }
 
-    if (keyboardIsVisible) {
-      // 等键盘真的收完再开面板，否则底栏高度有两个来源；这里不能 freeze，freeze 会挡掉键盘动画回调，padding 会永久卡在键盘高度上
-      pendingPanelOpenRef.current = true;
+    setPanelMounted(true);
+    setShowPanel(true);
+    if (keyboardIsVisible || KeyboardController.isVisible()) {
       void KeyboardController.dismiss({ keepFocus: true });
-    } else {
-      // No keyboard, no panel → just open the panel.
-      setPanelMounted(true);
-      setShowPanel(true);
     }
-  }, [
-    showPanel,
-    keyboardIsVisible,
-    freeze,
-    focusRichInput,
-    reportBottomBarHeight,
-  ]);
-
-  // onFocus 只做记录，面板和键盘的交接交给上面的 effect
-  const handleInputFocus = useCallback(() => {
-    freeze.value = false;
-  }, [freeze]);
-
-  // 所以面板高度不能再上报给 extraContentPadding，否则同一个高度被预留两次：内容被上顶两次，最后一条消息和输入框之间还会多出一块空白。
+  }, [showPanel, keyboardIsVisible, focusRichInput]);
 
   const handleListTouchStart = useCallback(() => {
-    if (showPanel) {
-      setShowPanel(false);
-      reportBottomBarHeight(BASE_BOTTOM_HEIGHT);
-    }
-  }, [showPanel, reportBottomBarHeight]);
+    setShowPanel(false);
+  }, []);
 
   const handleImagePress = useCallback((urls: string[], index: number) => {
     const items: ChatImageViewerItem[] = urls.map((url) => ({
@@ -1263,27 +1253,25 @@ export default function ChatScreen() {
   }, []);
 
   const handleRecallMessage = useCallback(
-    (messageId: number) => {
-      // Use websocket to recall message (fire and forget, like web version)
-      const socket = messageSocketClient.instance;
-      if (socket?.connected) {
-        socket.emit("recallPrivateMessage", {
-          messageId,
-          reason: t("chat.recallReason"),
+    (messageId: string) => {
+      // 等 ack 再改本地状态：撤回有 2 分钟时限，先改后失败会出现「看着撤了其实没撤」
+      void messageSocketClient
+        .recallPrivateMessage(messageId, t("chat.recallReason"))
+        .then(() => {
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === messageId ? { ...msg, is_recalled: true } : msg,
+            ),
+          );
+
+          const viewerId = user?.id ?? "";
+          if (viewerId && !messageId.startsWith(LOCAL_ID_PREFIX)) {
+            void markCachedMessageRecalled(viewerId, messageId);
+          }
+        })
+        .catch(() => {
+          toast.show(t("chat.recallFailed"));
         });
-      }
-
-      // Update local state to mark message as recalled (optimistic update)
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === messageId ? { ...msg, isRecalled: true } : msg,
-        ),
-      );
-
-      const viewerId = Number(user?.id || 0);
-      if (viewerId && messageId > 0) {
-        void markCachedMessageRecalled(viewerId, messageId);
-      }
     },
     [t, user?.id],
   );
@@ -1296,11 +1284,10 @@ export default function ChatScreen() {
       <VirtualizedListScrollView
         {...props}
         inverted
-        freeze={freeze}
         extraContentPadding={extraContentPadding}
       />
     ),
-    [extraContentPadding, freeze],
+    [extraContentPadding],
   );
 
   // Grouped messages for display
@@ -1315,8 +1302,11 @@ export default function ChatScreen() {
         return <DayDivider label={item.label} />;
       }
       const msg = item.data;
-      const isOwn = msg.senderId === user?.id;
-      const avatarUrl = isOwn ? user?.avatar : counterpart?.avatar;
+      const isOwn = msg.sender_id === user?.id;
+      const avatarUrl = getImageUrl(
+        isOwn ? user?.avatar : counterpart?.avatar,
+        "large",
+      );
       return (
         <MessageBubble
           message={msg}
@@ -1456,7 +1446,6 @@ export default function ChatScreen() {
                           inheritInsertedStyle={false}
                           cursorColor={colors.primary}
                           onContentChange={handleContentChange}
-                          onFocus={handleInputFocus}
                           defaultTextStyle={{
                             fontSize: 15,
                             lineHeight: 22,
@@ -1482,17 +1471,12 @@ export default function ChatScreen() {
                     </View>
 
                     {/* Feature panel — rendered inline below the input row(not absolutely positioned) */}
-                    {/* 打开过一次后常驻挂载，收起时用 display:none 跳过布局，避免每次开关都重新挂载表情列表 */}
                     {panelMounted && (
-                      <View
-                        style={[
-                          styles.featurePanel,
-                          {
-                            display: showPanel ? "flex" : "none",
-                            paddingBottom: safeBottom || 12,
-                            backgroundColor: theme.card,
-                          },
-                        ]}
+                      <Animated.View
+                        pointerEvents={showPanel ? "auto" : "none"}
+                        accessibilityElementsHidden={!showPanel}
+                        importantForAccessibility={showPanel ? "auto" : "no-hide-descendants"}
+                        style={[styles.featurePanel, panelStyle]}
                       >
                         <View style={styles.emojiPanelHost}>
                           <EmojiPanel
@@ -1508,7 +1492,7 @@ export default function ChatScreen() {
                             onSelectEmoji={handleEmojiInsert}
                           />
                         </View>
-                      </View>
+                      </Animated.View>
                     )}
                   </View>
                 </KeyboardStickyView>
@@ -1646,10 +1630,11 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   featurePanel: {
-    paddingTop: 0,
+    overflow: "hidden",
   },
   emojiPanelHost: {
-    height: 260,
+    height: EMOJI_PANEL_HEIGHT,
+    flexShrink: 0,
   },
   inputRow: {
     flexDirection: "row",

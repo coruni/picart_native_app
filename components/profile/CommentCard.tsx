@@ -1,12 +1,9 @@
-import type {
-  CommentControllerFindAllComments200ResponseDataDataInner,
-  CommentControllerFindAllComments200ResponseDataDataInnerRepliesInnerAuthor,
-} from "@/api/generated";
+import type { DtoArticleDto, DtoCommentDto } from "@/api/generated";
 import RenderHtml from "@/components/rich-text/RenderHtml";
 import AsyncImage from "@/components/ui/AsyncImage";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl } from "@/lib/image";
+import { getCoverUrl } from "@/lib/image";
 import { htmlToPreviewText, hasRenderableHtml } from "@/lib/richText";
 import { useRouter } from "expo-router";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
@@ -25,12 +22,12 @@ import {
 // 保留 ql-emoji-embed__img，移除其他 <img> 标签
 const RE_NON_EMOJI_IMG =
   /<img(?![^>]*class="[^"]*ql-emoji-embed__img[^"]*")[^>]*>/gi;
-// 文章评论列表与「某用户的评论」两个接口的返回体只差 author.certification，本组件从不读该字段，因此取两者共有的较窄形状，两个接口的数据都能直接传入。
-export type CommentData = Omit<
-  CommentControllerFindAllComments200ResponseDataDataInner,
-  "author"
-> & {
-  author: CommentControllerFindAllComments200ResponseDataDataInnerRepliesInnerAuthor;
+export type CommentData = DtoCommentDto;
+
+// 生成类型里评论内嵌文章（DtoCommentArticleBriefDto）只有 cover 字符串：图片类文章（type=image）
+// 没有 cover，图片走 images。这里先按 images 读，等后端补字段、重新生成 spec 后可删掉这个扩展。
+type CommentArticleBrief = NonNullable<CommentData["article"]> & {
+  images?: DtoArticleDto["images"];
 };
 
 interface Props {
@@ -46,22 +43,19 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
   const { width } = useWindowDimensions();
   const router = useRouter();
 
-  const article = data.article;
-  const articleCover = article?.cover
-    ? getImageUrl(article.cover, "small")
-    : article?.images?.[0]
-      ? getImageUrl(article.images[0], "small")
-      : null;
+  const article = data.article as CommentArticleBrief | undefined;
+  // 头图：有 cover 用 cover，没有就用 images[0]；没图的字段是 { origin:"", ... } 对象，靠 getCoverUrl 判空
+  const articleCover = getCoverUrl(article?.cover, article?.images, "small");
   const articleTitle = article?.title ?? "";
   const categoryName = article?.category?.name ?? "";
 
-  const date = new Date(data.createdAt);
+  const date = new Date(data.created_at ?? 0);
   const day = date.getDate();
   const month = date.toLocaleString("en", { month: "short" });
 
   // 过滤掉非 emoji 图片
   const commentHtml = useMemo(() => {
-    const filtered = data.content.replace(RE_NON_EMOJI_IMG, "");
+    const filtered = (data.content ?? "").replace(RE_NON_EMOJI_IMG, "");
     // 纯表情评论剥完标签同样是空字符串，但表情本身要留着渲染，只有「文字和表情都没有」才退成占位符
     if (hasRenderableHtml(filtered)) return filtered;
     return `<p style="color:inherit">${t("imageContent")}</p>`;
@@ -79,11 +73,11 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
       })
     : "";
 
-  const liked = Boolean(data.isLiked);
+  const liked = Boolean(data.is_liked);
   const likeCount = data.likes ?? 0;
 
   const openCommentDetail = useCallback(
-    (id?: number, payload?: unknown) => {
+    (id?: string, payload?: unknown) => {
       if (!id || !article?.id) return;
       router.push(
         {
@@ -91,8 +85,8 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
           params: {
             id: String(id),
             articleId: String(article.id),
-            articleAuthorId: article.authorId
-              ? String(article.authorId)
+            articleAuthorId: article.author_id
+              ? String(article.author_id)
               : undefined,
             comment: payload ? JSON.stringify(payload) : undefined,
           },

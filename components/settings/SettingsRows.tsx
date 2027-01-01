@@ -4,7 +4,7 @@ import { useTheme } from "@/hooks/useTheme";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import HugeIcon from "@/components/ui/HugeIcon";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { SettingsRow } from "./SettingsPrimitives";
 
 /** 开关行：左侧标签（可带说明），右侧 Switch。整行可点。 */
@@ -41,7 +41,10 @@ export function SettingsSwitchRow({
           onCheckedChange={onCheckedChange}
         />
       }
-      onPress={interactive ? () => onCheckedChange(!checked) : undefined}
+      // 始终保留 Pressable，避免保存时切换为 View 导致滑块重挂载。
+      onPress={() => {
+        if (interactive) onCheckedChange(!checked);
+      }}
     />
   );
 }
@@ -84,9 +87,11 @@ export function SettingsActionArea({ children }: { children: ReactNode }) {
 /** 设置页唯一的彩色操作：主色 8% 底 + 主色字，52 高 / 圆角 26 */
 export function SettingsLogoutButton({
   label,
+  loading = false,
   onPress,
 }: {
   label: string;
+  loading?: boolean;
   onPress: () => void;
 }) {
   const { theme, colors } = useTheme();
@@ -94,17 +99,24 @@ export function SettingsLogoutButton({
   return (
     <Pressable
       onPress={onPress}
+      disabled={loading}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: loading, busy: loading }}
       style={({ pressed }) => [
         styles.logout,
         { backgroundColor: colors.primary + "14" },
-        pressed && styles.pressed,
+        loading && styles.loading,
+        pressed && !loading && styles.pressed,
       ]}
     >
-      <ThemedText size={16} fontWeight="600" color={theme.primary}>
-        {label}
-      </ThemedText>
+      {loading ? (
+        <ActivityIndicator size="small" color={colors.primary} />
+      ) : (
+        <ThemedText size={16} fontWeight="600" color={theme.primary}>
+          {label}
+        </ThemedText>
+      )}
     </Pressable>
   );
 }
@@ -124,5 +136,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  loading: {
+    opacity: 0.9,
   },
 });

@@ -1,0 +1,163 @@
+app/(tabs)/circle/_layout.tsx(253,27): error TS2345: Argument of type 'DtoImageDto' is not assignable to parameter of type 'string'.
+app/(tabs)/circle/_layout.tsx(677,60): error TS2345: Argument of type 'DtoImageDto | undefined' is not assignable to parameter of type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/(tabs)/circle/_layout.tsx(705,56): error TS2345: Argument of type 'DtoImageDto' is not assignable to parameter of type 'string'.
+app/(tabs)/profile.tsx(317,27): error TS2345: Argument of type 'string | DtoImageDto' is not assignable to parameter of type 'string'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/(tabs)/profile.tsx(834,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/(tabs)/profile.tsx(916,21): error TS2322: Type 'string | DtoImageDto' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/article/[id].tsx(417,11): error TS2322: Type '{ uri: DtoImageDto | undefined; }' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Types of property 'uri' are incompatible.
+    Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+app/article/[id].tsx(587,13): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | ImageData | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string | ImageData | null | undefined'.
+app/auth/index.tsx(580,58): error TS2345: Argument of type '{ dtoRegisterRequest: { username: string; email: string | undefined; password: string; invite_code: string | undefined; verification_code: string | undefined; }; }' is not assignable to parameter of type 'DefaultApiUserControllerRegisterUserRequest'.
+  Property 'deviceId' is missing in type '{ dtoRegisterRequest: { username: string; email: string | undefined; password: string; invite_code: string | undefined; verification_code: string | undefined; }; }' but required in type 'DefaultApiUserControllerRegisterUserRequest'.
+app/chat/[id].tsx(1325,11): error TS2322: Type 'string | DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/edit-profile/index.tsx(164,13): error TS2322: Type 'string | DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/publish/index.tsx(351,54): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/publish/index.tsx(361,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/publish/index.tsx(552,18): error TS2345: Argument of type '"" | DtoImageDto' is not assignable to parameter of type 'SetStateAction<string>'.
+  Type 'DtoImageDto' is not assignable to type 'SetStateAction<string>'.
+app/search/index.tsx(345,25): error TS2322: Type 'DtoUserSearchItemDto' is not assignable to type 'DtoUserDto'.
+  Types of property ''avatar'' are incompatible.
+    Type 'string | undefined' is not assignable to type 'DtoImageDto | undefined'.
+      Type 'string' is not assignable to type 'DtoImageDto'.
+app/settings/blocked.tsx(26,3): error TS2322: Type '({ id: string; nickname: string; avatar: DtoImageDto | undefined; } | { id: string; nickname: string; avatar?: undefined; })[]' is not assignable to type 'BlockedUser[]'.
+  Type '{ id: string; nickname: string; avatar: DtoImageDto | undefined; } | { id: string; nickname: string; avatar?: undefined; }' is not assignable to type 'BlockedUser'.
+    Type '{ id: string; nickname: string; avatar: DtoImageDto | undefined; }' is not assignable to type 'BlockedUser'.
+      Types of property 'avatar' are incompatible.
+        Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+          Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/blocked.tsx(35,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(74,13): error TS2322: Type '{ id: string; name: string; type: string; imageUrl: DtoImageDto | undefined; bubbleColor: string | undefined; rarity: string | undefined; obtainMethod: string | undefined; ... 4 more ...; requiredComments: number | undefined; }[]' is not assignable to type 'DecorationCardItem[]'.
+  Type '{ id: string; name: string; type: string; imageUrl: DtoImageDto | undefined; bubbleColor: string | undefined; rarity: string | undefined; obtainMethod: string | undefined; ... 4 more ...; requiredComments: number | undefined; }' is not assignable to type 'DecorationCardItem'.
+    Types of property 'imageUrl' are incompatible.
+      Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+        Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(195,19): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(267,21): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/settings/decoration.tsx(295,9): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/topic/[id].tsx(391,27): error TS2345: Argument of type 'DtoImageDto' is not assignable to parameter of type 'string'.
+app/topic/[id].tsx(649,15): error TS2322: Type 'DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string & {}'.
+    Type 'DtoImageDto' is not assignable to type 'string'.
+app/topic/[id].tsx(662,17): error TS2322: Type 'DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string & {}'.
+    Type 'DtoImageDto' is not assignable to type 'string'.
+app/topic/[id].tsx(733,52): error TS2345: Argument of type 'DtoImageDto' is not assignable to parameter of type 'string'.
+app/topic/[id].tsx(763,17): error TS2322: Type '"" | DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+    Type 'DtoImageDto' is not assignable to type 'string & {}'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+app/user/[id].tsx(376,27): error TS2345: Argument of type 'DtoImageDto' is not assignable to parameter of type 'string'.
+app/user/[id].tsx(971,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/user/[id].tsx(1049,23): error TS2322: Type 'string | DtoImageDto' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+app/user/[id].tsx(1106,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleCard.tsx(160,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+    Type 'DtoImageDto' is not assignable to type 'string & {}'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleCard.tsx(211,9): error TS2322: Type 'DtoAuthorDto | undefined' is not assignable to type 'GestureImageViewerAuthor | undefined'.
+  Type 'DtoAuthorDto' is not assignable to type 'GestureImageViewerAuthor'.
+    Types of property 'avatar' are incompatible.
+      Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+        Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleCard.tsx(369,15): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleHeader.tsx(92,17): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleHistoryCard.tsx(40,50): error TS2345: Argument of type 'DtoImageDto | undefined' is not assignable to parameter of type 'ImageSource'.
+  Type 'DtoImageDto' is not assignable to type 'ImageSource'.
+components/article/ArticleHistoryCard.tsx(63,11): error TS2322: Type '{ uri: string | DtoImageDto; }' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Types of property 'uri' are incompatible.
+    Type 'string | DtoImageDto' is not assignable to type 'string | undefined'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleHistoryCard.tsx(166,29): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleHtmlWebView.tsx(740,9): error TS2322: Type 'DtoAuthorDto | undefined' is not assignable to type 'GestureImageViewerAuthor | undefined'.
+  Type 'DtoAuthorDto' is not assignable to type 'GestureImageViewerAuthor'.
+    Types of property 'avatar' are incompatible.
+      Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+        Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleSearchCard.tsx(39,47): error TS2345: Argument of type 'DtoImageDto | undefined' is not assignable to parameter of type 'ImageSource'.
+  Type 'DtoImageDto' is not assignable to type 'ImageSource'.
+components/article/ArticleSearchCard.tsx(83,11): error TS2322: Type '{ uri: string | DtoImageDto; }' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Types of property 'uri' are incompatible.
+    Type 'string | DtoImageDto' is not assignable to type 'string | undefined'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleSearchCard.tsx(140,29): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/article/ArticleSwiper.tsx(153,7): error TS2322: Type 'DtoAuthorDto | undefined' is not assignable to type 'GestureImageViewerAuthor | undefined'.
+  Type 'DtoAuthorDto' is not assignable to type 'GestureImageViewerAuthor'.
+    Types of property 'avatar' are incompatible.
+      Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+        Type 'DtoImageDto' is not assignable to type 'string'.
+components/comment/CommentComposerModal/emojiCache.ts(107,5): error TS2322: Type 'DtoImageDto' is not assignable to type 'string'.
+components/comment/CommentDetailMainComment.tsx(79,13): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/comment/CommentDetailMainComment.tsx(186,13): error TS2322: Type 'DtoImageDto[]' is not assignable to type 'CommentGalleryImage[]'.
+  Type 'DtoImageDto' is not assignable to type 'CommentGalleryImage'.
+components/comment/CommentDetailReplyItem.tsx(126,19): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/comment/CommentDetailReplyItem.tsx(211,13): error TS2322: Type 'DtoImageDto[]' is not assignable to type 'CommentGalleryImage[]'.
+  Type 'DtoImageDto' is not assignable to type 'CommentGalleryImage'.
+components/comment/CommentItem.tsx(236,13): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/comment/CommentItem.tsx(345,15): error TS2322: Type 'DtoImageDto[]' is not assignable to type 'CommentGalleryImage[]'.
+  Type 'DtoImageDto' is not assignable to type 'CommentGalleryImage'.
+components/comment/CommentReplyItem.tsx(92,19): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/comment/CommentReplyItem.tsx(163,9): error TS2322: Type 'DtoImageDto[]' is not assignable to type 'CommentGalleryImage[]'.
+  Type 'DtoImageDto' is not assignable to type 'CommentGalleryImage'.
+components/home/Activity.tsx(184,21): error TS2322: Type 'string | DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+    Type 'DtoImageDto' is not assignable to type 'string & {}'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+components/home/HomeBanner.tsx(185,52): error TS2345: Argument of type 'DtoImageDto | undefined' is not assignable to parameter of type 'string | null | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/media/GestureImageViewer.tsx(476,23): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/profile/CommentsTab.tsx(82,19): error TS2345: Argument of type '(prev: CommentData[]) => DtoCommentDto[]' is not assignable to parameter of type 'SetStateAction<CommentData[]>'.
+  Type '(prev: CommentData[]) => DtoCommentDto[]' is not assignable to type '(prevState: CommentData[]) => CommentData[]'.
+    Type 'DtoCommentDto[]' is not assignable to type 'CommentData[]'.
+      Type 'DtoCommentDto' is not assignable to type 'CommentData'.
+        Type 'DtoCommentDto' is not assignable to type '{ author?: DtoAuthorBriefDto | undefined; }'.
+          Types of property 'author' are incompatible.
+            Type 'DtoAuthorDto | undefined' is not assignable to type 'DtoAuthorBriefDto | undefined'.
+              Type 'DtoAuthorDto' is not assignable to type 'DtoAuthorBriefDto'.
+                Types of property ''avatar'' are incompatible.
+                  Type 'DtoImageDto | undefined' is not assignable to type 'string | undefined'.
+                    Type 'DtoImageDto' is not assignable to type 'string'.
+components/profile/followedCard.tsx(40,17): error TS2322: Type 'string | DtoImageDto' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/publish/ArticleRichTextToolbar.tsx(976,13): error TS2322: Type 'string | DtoImageDto' is not assignable to type 'string'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/publish/ArticleRichTextToolbar.tsx(977,13): error TS2322: Type 'string | DtoImageDto' is not assignable to type 'string'.
+  Type 'DtoImageDto' is not assignable to type 'string'.
+components/publish/InlinePostSheet.tsx(298,60): error TS2345: Argument of type 'DtoImageDto' is not assignable to parameter of type 'string'.
+components/rich-text/RenderHtml.tsx(759,9): error TS2322: Type 'DtoAuthorDto | undefined' is not assignable to type 'GestureImageViewerAuthor | undefined'.
+  Type 'DtoAuthorDto' is not assignable to type 'GestureImageViewerAuthor'.
+    Types of property 'avatar' are incompatible.
+      Type 'DtoImageDto | undefined' is not assignable to type 'string | null | undefined'.
+        Type 'DtoImageDto' is not assignable to type 'string'.
+components/topic/TopicListItem.tsx(132,11): error TS2322: Type 'DtoImageDto | undefined' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'number | string[] | (string & {}) | ImageSource | ImageSource[] | SharedRef<"image", Record<never, never>> | "sf:document" | "sf:translate" | ... 9154 more ... | undefined'.
+    Type 'DtoImageDto' is not assignable to type 'string & {}'.
+      Type 'DtoImageDto' is not assignable to type 'string'.
+components/user/UserSearchCard.tsx(73,15): error TS2322: Type 'string | DtoImageDto' is not assignable to type 'string | undefined'.
+  Type 'DtoImageDto' is not assignable to type 'string'.

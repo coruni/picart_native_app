@@ -1,9 +1,11 @@
 import { useTheme } from "@/hooks/useTheme";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
+  Easing,
   interpolateColor,
   useAnimatedStyle,
-  useDerivedValue,
+  useSharedValue,
   withTiming,
 } from "react-native-reanimated";
 
@@ -11,6 +13,7 @@ export interface SwitchProps {
   checked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   disabled?: boolean;
+  /** 保存期间只锁定交互，保留滑块。 */
   loading?: boolean;
 }
 
@@ -20,13 +23,8 @@ const THUMB_SIZE = 16;
 const PADDING = 4;
 const OFFSET = TRACK_WIDTH - THUMB_SIZE - PADDING * 2;
 
-/**
- * 开关组件（React Native 版）。
- * 带滑块动画与 loading 态，参考 picart_next 的 Switch 设计。
- *
- * @example
- * <Switch checked={value} onCheckedChange={setValue} />
- */
+const SLIDE = { duration: 190, easing: Easing.out(Easing.cubic) };
+
 export function Switch({
   checked = false,
   onCheckedChange,
@@ -34,57 +32,49 @@ export function Switch({
   loading = false,
 }: SwitchProps) {
   const { theme, colors } = useTheme();
-  const progress = useDerivedValue(() =>
-    withTiming(checked ? 1 : 0, { duration: 200 }),
-  );
+  const interactionDisabled = disabled || loading;
+  const progress = useSharedValue(checked ? 1 : 0);
+
+  // 整行点击和保存失败后的回退也使用同一段动画。
+  useEffect(() => {
+    progress.set(withTiming(checked ? 1 : 0, SLIDE));
+  }, [checked, progress]);
 
   const trackStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
-      progress.value,
+      progress.get(),
       [0, 1],
       ["#c1ccd9", colors.primary],
     ),
   }));
 
   const thumbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: progress.value * OFFSET }],
+    transform: [{ translateX: progress.get() * OFFSET }],
   }));
 
-  const interactionDisabled = disabled || loading;
+  const eyeStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      progress.get(),
+      [0, 1],
+      ["#9ca3af", colors.primary],
+    ),
+  }));
 
   return (
     <Pressable
       hitSlop={8}
+      accessibilityRole="switch"
+      accessibilityState={{ checked, disabled: interactionDisabled, busy: loading }}
       disabled={interactionDisabled}
       onPress={() => onCheckedChange?.(!checked)}
-      style={interactionDisabled && styles.disabled}
+      style={disabled && styles.disabled}
     >
       <Animated.View style={[styles.track, trackStyle]}>
-        <Animated.View
-          style={[styles.thumb, { backgroundColor: theme.card }, thumbStyle]}
-        >
-          {loading ? (
-            <ActivityIndicator
-              size="small"
-              color={checked ? colors.primary : "#9ca3af"}
-              style={styles.loader}
-            />
-          ) : (
-            <View style={styles.eyes}>
-              <View
-                style={[
-                  styles.eye,
-                  { backgroundColor: checked ? colors.primary : "#9ca3af" },
-                ]}
-              />
-              <View
-                style={[
-                  styles.eye,
-                  { backgroundColor: checked ? colors.primary : "#9ca3af" },
-                ]}
-              />
-            </View>
-          )}
+        <Animated.View style={[styles.thumb, { backgroundColor: theme.card }, thumbStyle]}>
+          <View style={styles.eyes}>
+            <Animated.View style={[styles.eye, eyeStyle]} />
+            <Animated.View style={[styles.eye, eyeStyle]} />
+          </View>
         </Animated.View>
       </Animated.View>
     </Pressable>
@@ -119,9 +109,6 @@ const styles = StyleSheet.create({
     width: 3,
     height: 3,
     borderRadius: 1.5,
-  },
-  loader: {
-    transform: [{ scale: 0.6 }],
   },
   disabled: {
     opacity: 0.5,

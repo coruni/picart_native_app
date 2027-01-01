@@ -5,7 +5,7 @@ import ThemedText from "@/components/ui/ThemedText";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl } from "@/lib/image";
 
 import {
   BottomSheetBackdrop,
@@ -42,10 +42,10 @@ import {
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export type InlinePost = ArticleControllerFindAll200Response["data"]["data"][number];
+export type InlinePost = NonNullable<NonNullable<ArticleControllerFindAll200Response["data"]>["list"]>[number];
 
 export type InlinePostSheetRef = {
-  present: () => void;
+  present: (initialPosts?: InlinePost[]) => void;
   dismiss: () => void;
 };
 
@@ -84,6 +84,7 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
     const sheetRef = useRef<BottomSheetModal>(null);
 
     const [link, setLink] = useState("");
+    const [editing, setEditing] = useState(false);
     const [posts, setPosts] = useState<InlinePost[]>([]);
     const [selected, setSelected] = useState<InlinePost[]>([]);
     const [loading, setLoading] = useState(false);
@@ -107,12 +108,12 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
 
       setLoading(true);
       try {
-        const { data: res } = await api.articleControllerFindByAuthor(
-          String(userId),
-          1,
-          PAGE_SIZE,
-        );
-        setPosts(res.data.data ?? []);
+        const { data: res } = await api.articleControllerFindByAuthor({
+          id: String(userId),
+          page: 1,
+          limit: PAGE_SIZE,
+        });
+        setPosts(res.data?.list ?? []);
         setLoaded(true);
       } catch (error) {
         console.error("InlinePostSheet loadPosts:", error);
@@ -124,7 +125,10 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
     useImperativeHandle(
       ref,
       () => ({
-        present: () => {
+        present: (initialPosts = []) => {
+          setSelected(initialPosts);
+          setEditing(initialPosts.length > 0);
+          setLink("");
           sheetRef.current?.present();
           if (!loaded && !loading) void loadPosts();
         },
@@ -295,7 +299,7 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
                     >
                       {post.cover ? (
                         <Image
-                          source={{ uri: normalizeImageUrl(post.cover) }}
+                          source={{ uri: getImageUrl(post.cover, "small") }}
                           style={styles.postCover}
                           resizeMode="cover"
                         />
@@ -392,7 +396,7 @@ const InlinePostSheet = forwardRef<InlinePostSheetRef, InlinePostSheetProps>(
               fontWeight="600"
               color={canConfirm ? "#FFFFFF" : theme.mutedForeground}
             >
-              {t("publish.editor.insert")}
+              {t(editing ? "common.confirm" : "publish.editor.insert")}
             </ThemedText>
           </Pressable>
         </BottomSheetView>

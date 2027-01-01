@@ -6,7 +6,6 @@ import {
 import Button from "@/components/ui/Button";
 import { FloatInput } from "@/components/ui/FloatInput";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { useAuthStore } from "@/store/authStore";
 import { useNavigation } from "expo-router";
 import { useCallback, useLayoutEffect, useState } from "react";
@@ -41,15 +40,17 @@ export default function ShippingAddressScreen() {
 
     setSubmittingAddress(true);
     try {
-      await api.userControllerUpdate(String(user.id), { address: trimmed });
+      await api.userControllerUpdate({
+        id: String(user.id),
+        dtoUpdateUserRequest: { address: trimmed },
+      });
       const s = useAuthStore.getState();
       if (s.token && s.refreshToken && s.user) {
         s.setAuth(s.token, s.refreshToken, { ...s.user, address: trimmed });
       }
-      toast.show(t("infoManagementPage.address.success"));
       setAddressValue("");
     } catch {
-      setAddressError(t("infoManagementPage.address.updateError"));
+      // 请求失败由拦截器提示。
     } finally {
       setSubmittingAddress(false);
     }

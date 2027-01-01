@@ -4,7 +4,6 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { useReport } from "@/hooks/useReport";
 import { useSheetBackHandler } from "@/hooks/useSheetBackHandler";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import Clipboard from "@react-native-clipboard/clipboard";
 import {
   BottomSheetBackdrop,
@@ -49,17 +48,17 @@ interface Props {
   isOwner?: boolean;
   /** 当前用户是否为文章作者（楼主），可与评论作者一起删除评论 */
   isArticleAuthor?: boolean;
-  onDeleted?: (id: number) => void;
-  onBlocked?: (userId: number) => void;
+  onDeleted?: (id: string) => void;
+  onBlocked?: (userId: string) => void;
   onClosed?: () => void;
 }
 
 /** 评论管理菜单需要的最小字段，兼容文章评论与个人主页评论两种数据类型 */
 export interface CommentActionSheetComment {
-  id: number | string;
+  id?: string;
   content?: string | null;
   author?: {
-    id?: number | string | null;
+    id?: string | null;
   } | null;
 }
 
@@ -152,21 +151,22 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
       dismiss();
       if (!plainText) return;
       Clipboard.setString(plainText);
-      toast.show(t("commentCard.copySuccess"));
-    }, [dismiss, plainText, t]);
+    }, [dismiss, plainText]);
 
     const handleReport = useCallback(() => {
       if (!comment?.id) return;
-      const commentId = Number(comment.id);
+      const commentId = comment.id;
       dismiss();
       // 成功 toast 与失败提示都由举报面板统一处理，避免两处各弹一次
       report({
         onSubmit: async ({ category, reason }) => {
           await api.reportControllerCreate({
-            type: CreateReportDtoTypeEnum.Comment,
-            category,
-            reason,
-            reportedCommentId: commentId,
+            dtoCreateReportRequest: {
+              type: CreateReportDtoTypeEnum.Comment,
+              category,
+              reason,
+              reported_comment_id: commentId,
+            },
           });
         },
       });
@@ -182,11 +182,13 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
         confirmText: t("commentCard.blockConfirmBtn"),
         onConfirm: async () => {
           try {
-            await api.messageControllerBlockPrivateUser(String(authorId));
-            onBlocked?.(Number(authorId));
+            await api.messageControllerBlockPrivateUser({
+              userId: String(authorId),
+              dtoBlockUserRequest: {},
+            });
+            onBlocked?.(authorId);
           } catch (error) {
             if (isAuthRedirectedError(error)) return;
-            toast.show(t("commentCard.blockFailed"));
           }
         },
       });
@@ -194,7 +196,7 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
 
     const handleDelete = useCallback(() => {
       if (!comment?.id) return;
-      const commentId = Number(comment.id);
+      const commentId = comment.id;
       dismiss();
       confirm({
         title: t("commentCard.deleteTitle"),
@@ -202,12 +204,10 @@ const CommentActionSheet = forwardRef<CommentActionSheetRef, Props>(
         confirmText: t("commentCard.delete"),
         onConfirm: async () => {
           try {
-            await api.commentControllerRemove(String(commentId));
-            toast.show(t("commentCard.deleteSuccess"));
+            await api.commentControllerRemove({ id: commentId });
             onDeleted?.(commentId);
           } catch (error) {
             if (isAuthRedirectedError(error)) return;
-            toast.show(t("commentCard.deleteFailed"));
           }
         },
       });

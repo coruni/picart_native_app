@@ -7,11 +7,10 @@ import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { normalizeRarity } from "@/lib/decoration";
 import DecorationPreview from "./DecorationPreview";
 
 export interface DecorationCardItem {
-  id: number;
+  id: string;
   name: string;
   type: string;
   imageUrl?: string | null;
@@ -22,8 +21,6 @@ export interface DecorationCardItem {
   sort?: number | null;
   isOwned?: boolean;
   isUsing?: boolean;
-  /** 后端给出的「可直接装备」标记；未解锁为 false */
-  canDirectEquip?: boolean;
   requiredLikes?: number | null;
   requiredComments?: number | null;
 }
@@ -52,18 +49,21 @@ function DecorationCard({
   const { t } = useTranslation();
   const { theme } = useTheme();
 
-  const owned = item.isOwned ?? item.canDirectEquip ?? false;
+  const owned = item.isOwned ?? false;
   const using = item.isUsing ?? false;
   const locked = !owned;
+  // 门槛只挂在活动来源的装饰上，购买 / 赠送 / 成就来源后端不传，别写成「赞 0 · 评 0」
+  const noThreshold =
+    item.requiredLikes == null && item.requiredComments == null;
 
-  const statusText = using
-    ? t("decorationPage.inUse")
-    : locked
-      ? t("decorationPage.lockedHint", {
-          likes: item.requiredLikes ?? 0,
-          comments: item.requiredComments ?? 0,
-        })
-      : t(`decorationPage.rarity.${normalizeRarity(item.rarity)}`);
+  const statusText = owned
+    ? null
+    : noThreshold
+        ? t("decorationPage.locked")
+        : t("decorationPage.lockedHint", {
+            likes: item.requiredLikes ?? 0,
+            comments: item.requiredComments ?? 0,
+          });
 
   const row = columns === 1;
 
@@ -104,7 +104,7 @@ function DecorationCard({
           imageUrl={item.imageUrl}
           bubbleColor={item.bubbleColor}
           avatarUri={avatarUri}
-          size={row ? 56 : 64}
+          size={row ? 48 : 52}
           dimmed={locked}
         />
 
@@ -124,18 +124,22 @@ function DecorationCard({
           size={13}
           fontWeight={using ? "600" : "400"}
           color={locked ? theme.mutedForeground : theme.foreground}
+          style={styles.centeredText}
           numberOfLines={1}
         >
           {item.name}
         </ThemedText>
 
-        <ThemedText
-          size={12}
-          color={using ? theme.primary : theme.mutedForeground}
-          numberOfLines={1}
-        >
-          {statusText}
-        </ThemedText>
+        {statusText ? (
+          <ThemedText
+            size={12}
+            color={theme.secondary}
+            style={styles.centeredText}
+            numberOfLines={1}
+          >
+            {statusText}
+          </ThemedText>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -149,6 +153,7 @@ const styles = StyleSheet.create({
   /** 两列：16 gutter + 12 列间距，各占 (100% - 16 - 12) / 2，预览在上文案在下 */
   cellColumn: {
     gap: 4,
+    alignItems: "center",
   },
   /** 单列：预览在左、文案在右，占满整行 */
   cellRow: {
@@ -181,19 +186,25 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   previewBox: {
-    width: 72,
-    height: 72,
+    width: 60,
+    height: 60,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 2,
   },
   previewBoxRow: {
-    width: 64,
-    height: 64,
+    width: 56,
+    height: 56,
     marginBottom: 0,
   },
   infoColumn: {
+    width: "100%",
+    alignItems: "center",
     gap: 4,
+  },
+  centeredText: {
+    textAlign: "center",
+    maxWidth: "100%",
   },
   infoRow: {
     flex: 1,
@@ -201,8 +212,8 @@ const styles = StyleSheet.create({
   },
   check: {
     position: "absolute",
-    right: 0,
-    bottom: 0,
+    left: 0,
+    top: 0,
     width: 20,
     height: 20,
     borderRadius: 999,

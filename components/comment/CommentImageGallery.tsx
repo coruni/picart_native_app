@@ -3,6 +3,7 @@ import GestureImageViewer from "@/components/media/GestureImageViewer";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { getImageUrl } from "@/lib/image";
+import type { DtoImageDto } from "@/api";
 import type { ImageData } from "@/types/api";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
 import HugeIcon from "@/components/ui/HugeIcon";
@@ -10,7 +11,7 @@ import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-type CommentGalleryImage = string | ImageData;
+type CommentGalleryImage = string | (DtoImageDto & Partial<ImageData>);
 
 type CommentImageGalleryProps = {
   images: CommentGalleryImage[];
@@ -30,11 +31,7 @@ function resolveImageUrl(
   image: CommentGalleryImage,
   size: "small" | "large" | "original",
 ) {
-  if (typeof image === "string") {
-    return image;
-  }
-
-  return getImageUrl(image, size) || image.url;
+  return getImageUrl(image, size) || "";
 }
 
 function getImageAspectRatio(image?: CommentGalleryImage) {
@@ -66,7 +63,7 @@ function CommentImageGallery({
   const { t } = useTranslation();
   const singleAspectRatio = getImageAspectRatio(images[0]);
   const previewUrls = useMemo(
-    () => images.map((image) => resolveImageUrl(image, "large")),
+    () => images.map((image) => resolveImageUrl(image, "small")),
     [images],
   );
   const viewerImages = useMemo(
@@ -92,10 +89,10 @@ function CommentImageGallery({
       variant="comment"
       images={viewerImages}
       commentAction={{
-        articleId,
-        parentId,
+        article_id: articleId,
+        parent_id: parentId,
         replyToName,
-        isLiked,
+        is_liked: isLiked,
         likeCount,
         onLike,
         onSubmitted,
@@ -151,7 +148,7 @@ function CommentImageGallery({
               >
                 <AsyncImage
                   source={imageUrl}
-                  contentFit="contain"
+                  contentFit="cover"
                   style={styles.multiImage}
                 />
               </Pressable>

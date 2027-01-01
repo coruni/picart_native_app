@@ -1,4 +1,5 @@
-import type { UserControllerFindAll200ResponseDataDataInner } from "@/api";
+import type { DtoUserDto, DtoUserSearchItemDto } from "@/api/generated";
+import { getImageUrl } from "@/lib/image";
 import { api, isAuthRedirectedError } from "@/api";
 import { Avatar } from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
@@ -13,7 +14,7 @@ import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 
-type User = UserControllerFindAll200ResponseDataDataInner;
+type User = DtoUserDto | DtoUserSearchItemDto;
 
 type UserSearchCardProps = {
   data: User;
@@ -33,7 +34,7 @@ function UserSearchCard({ data, keyword }: UserSearchCardProps) {
   const { t } = useTranslation();
   const router = useRouter();
 
-  const [isFollowed, setIsFollowed] = useState(Boolean(data?.isFollowed));
+  const [isFollowed, setIsFollowed] = useState(Boolean(data?.is_followed));
   const [followLoading, setFollowLoading] = useState(false);
 
   const displayName = data?.nickname || data?.username || "";
@@ -58,8 +59,8 @@ function UserSearchCard({ data, keyword }: UserSearchCardProps) {
     setIsFollowed(next);
     setFollowLoading(true);
     try {
-      if (next) await api.userControllerFollow(String(data.id));
-      else await api.userControllerUnfollow(String(data.id));
+      if (next) await api.userControllerFollow({ id: String(data.id) });
+      else await api.userControllerUnfollow({ id: String(data.id) });
     } catch (e) {
       if (isAuthRedirectedError(e)) return;
       setIsFollowed(prev);
@@ -70,7 +71,7 @@ function UserSearchCard({ data, keyword }: UserSearchCardProps) {
 
   return (
     <Pressable style={styles.row} onPress={handlePress}>
-      <Avatar uri={data?.avatar || ""} size={48} />
+      <Avatar uri={getImageUrl(data?.avatar, "large")} size={48} />
       <View style={styles.body}>
         <View style={styles.nameRow}>
           <HighlightText
@@ -97,8 +98,8 @@ function UserSearchCard({ data, keyword }: UserSearchCardProps) {
         ) : null}
         <ThemedText size={12} color={theme.secondary} style={styles.stats}>
           {t("userSearch.stats", {
-            posts: formatCount(data?.articleCount),
-            followers: formatCount(data?.followerCount),
+            posts: formatCount(data?.article_count),
+            followers: formatCount(data?.follower_count),
           })}
         </ThemedText>
       </View>

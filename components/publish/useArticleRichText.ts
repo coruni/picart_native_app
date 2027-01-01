@@ -53,6 +53,7 @@ export function useArticleRichText({
   );
   // 光标所在的链接（原生只在真正落进链接时回传范围），「移除链接」用它精确定位
   const [activeLink, setActiveLink] = useState<OnLinkDetected | null>(null);
+  const [activeCard, setActiveCard] = useState<(OnLinkDetected & { anchorX?: number; anchorY?: number }) | null>(null);
   const [historyState, setHistoryState] = useState<ArticleRichTextToolbarState>(
     { canUndo: false, canRedo: false },
   );
@@ -189,8 +190,14 @@ export function useArticleRichText({
   );
 
   const handleLinkDetected = useCallback((event: OnLinkDetected) => {
+    if (event.text === "picart-card-tap") {
+      setActiveCard(event);
+      setActiveLink(null);
+      return;
+    }
     setActiveLink(event.url ? event : null);
   }, []);
+  const dismissCard = useCallback(() => setActiveCard(null), []);
 
   // 撤销/重做前先把当前内容记下来，避免刚输入的内容还停留在快照间隔内
   const applyHistory = useCallback(
@@ -246,6 +253,8 @@ export function useArticleRichText({
     focused,
     activeState,
     activeLink,
+    activeCard,
+    dismissCard,
     historyState,
     handleFocus,
     handleBlur,

@@ -1,7 +1,7 @@
-import { ArticleControllerGetUserBrowseHistory200ResponseDataDataInner } from "@/api";
+import { DtoBrowseHistoryDto } from "@/api";
 import { useTheme } from "@/hooks/useTheme";
 import { useTranslate } from "@/hooks/useTranslate";
-import { getImageUrl } from "@/lib/image";
+import { getImageUrl, hasImage } from "@/lib/image";
 import { formatRelativeTime } from "@/lib/time";
 import { useRouter } from "expo-router";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
@@ -17,7 +17,7 @@ import { Avatar } from "../ui/Avatar";
 import ThemedText from "../ui/ThemedText";
 
 type ArticleHistoryCardProps = {
-  data: ArticleControllerGetUserBrowseHistory200ResponseDataDataInner;
+  data: DtoBrowseHistoryDto;
 };
 
 function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
@@ -37,7 +37,9 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
     { auto: true },
   );
 
-  const imageUrl = article?.cover || getImageUrl(article?.images[0], "medium");
+  // 没封面时后端下发的是全空串的图片对象（不是 null）。封面只认 cover 自身：
+  // 图集要走 images 的 1 / 2 / 3 图布局，拿首图当封面会把它压成一张小图。
+  const imageUrl = getImageUrl(article?.cover, "small");
 
   const handlePress = useCallback(() => {
     const articleId = article?.id ? String(article.id) : "";
@@ -77,7 +79,7 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
             <HugeIcon icon={PlayCircleIcon} color="white" size={24} />
           </View>
         )}
-        {data?.article?.type === "mixed" && data?.article.cover && (
+        {data?.article?.type === "mixed" && hasImage(data?.article.cover) && (
           <View
             style={{
               position: "absolute",
@@ -93,7 +95,7 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
           </View>
         )}
         {data?.article?.type === "image" &&
-          data?.article?.images?.length > 1 && (
+          (data?.article?.images?.length ?? 0) > 1 && (
             <View
               style={{
                 position: "absolute",
@@ -110,7 +112,7 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
             >
               <HugeIcon icon={Image01Icon} color="white" size={12} />
               <ThemedText color="white" size={12}>
-                +{data?.article?.imageCount - 1}
+                +{(data?.article?.images?.length ?? 0) - 1}
               </ThemedText>
             </View>
           )}
@@ -171,7 +173,7 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
         <View style={styles.timeRow}>
           <HugeIcon icon={Clock01Icon} size={14} color={theme.secondary} />
           <ThemedText size={12} color={theme.secondary}>
-            {formatRelativeTime(data?.updatedAt ?? data?.createdAt, t)}
+            {formatRelativeTime(data?.viewed_at, t)}
           </ThemedText>
         </View>
       </View>

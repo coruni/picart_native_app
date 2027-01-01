@@ -1,3 +1,7 @@
+import { useOpenDetail } from "@/hooks/useOpenDetail";
+import { Asset } from "expo-asset";
+import { File } from "expo-file-system";
+import photoPlaceholder from "@/assets/images/placeholder/photo-default.png";
 import { ArticleData } from "@/types/article";
 import GestureImageViewer from "@/components/media/GestureImageViewer";
 import {
@@ -6,7 +10,7 @@ import {
 } from "@/components/rich-text/RenderHtml";
 import { BODY_EMOJI_SCALE } from "@/constants/editorTextStyles";
 import { useTheme } from "@/hooks/useTheme";
-import { getImageUrl } from "@/lib/image";
+import { findImageByUrl, getImageUrl, resolveHtmlImages } from "@/lib/image";
 import {
   memo,
   useCallback,
@@ -22,16 +26,27 @@ import {
   type WebView as WebViewHandle,
 } from "react-native-webview";
 
+// WebView 无法直接使用 RN 的资源编号。同一份本地图只读取一次。
+let coverData: Promise<string> | undefined;
+function getCoverData() {
+  return coverData ??= Asset.fromModule(photoPlaceholder).downloadAsync()
+    .then((asset) => new File(asset.localUri!).base64())
+    .catch((error) => {
+      coverData = undefined;
+      throw error;
+    });
+}
+
 type ArticleInteractionPatch = Partial<
   Pick<
     ArticleData,
-    | "isLiked"
+    | "is_liked"
     | "likes"
-    | "isFavorited"
-    | "favoriteCount"
-    | "commentCount"
-    | "reactionStats"
-    | "userReaction"
+    | "is_favorited"
+    | "favorite_count"
+    | "comment_count"
+    | "reaction_stats"
+    | "user_reaction"
   >
 >;
 
@@ -106,12 +121,21 @@ const DOC_SCRIPT = `(function () {
   }
   var lastHeight = 0;
   function sendSize() {
-    // 用 body.scrollHeight 测量实际内容高度；documentElement.scrollHeight 会把 WebView 视口高度当最小值，
-    // 导致从译文切回更短的原文时高度不会缩小。
-    var h =
-      document.body.scrollHeight ||
-      document.documentElement.scrollHeight ||
-      0;
+    // 量 #article-body 自身高度，而不是 body.scrollHeight：
+    // scrollHeight 会把子元素建立的滚动区域（以前 pre 的 overflow-x）按可见高度算进去，长内容就漏测。
+    // getBoundingClientRect().height 反映的是内容真实占位，图片加载完、字体替换后都会跟着变。
+    var container = document.getElementById("article-body");
+    var h = 0;
+    if (container) {
+      var rect = container.getBoundingClientRect();
+      h = Math.ceil(rect.height);
+    }
+    if (!h) {
+      h =
+        document.body.scrollHeight ||
+        document.documentElement.scrollHeight ||
+        0;
+    }
     if (h !== lastHeight) {
       lastHeight = h;
       post({ type: "size", height: h });
@@ -122,6 +146,12 @@ const DOC_SCRIPT = `(function () {
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+      var card = t.closest(".inline-article-card[data-article-id]");
+      if (card) {
+        e.preventDefault();
+        post({ type: "article", id: card.getAttribute("data-article-id") });
+        return;
+      }
       var img = t.closest("img[data-image-index]");
       if (img) {
         var idx = parseInt(img.getAttribute("data-image-index"), 10);
@@ -149,7 +179,32 @@ const DOC_SCRIPT = `(function () {
     seenImgs = window.__articleDocImgs = new WeakMap();
   }
 
+  function showCoverPlaceholder(cover) {
+    cover.classList.add("inline-article-cover-placeholder");
+    if (!window.__coverRequested) {
+      window.__coverRequested = true;
+      post({ type: "coverPlaceholder" });
+    }
+  }
+
   window.__articleBindBody = function () {
+    document.querySelectorAll(".inline-article-wrapper").forEach(function (wrapper) {
+      var cover = wrapper.querySelector(".inline-article-cover");
+      if (!cover) {
+        cover = document.createElement("div");
+        cover.className = "inline-article-cover";
+        wrapper.prepend(cover);
+      }
+      var image = cover.querySelector("img");
+      if (!image || !(image.getAttribute("src") || "").trim() ||
+          (image.complete && !image.naturalWidth)) {
+        showCoverPlaceholder(cover);
+      } else if (!image.complete) {
+        image.addEventListener("error", function () {
+          showCoverPlaceholder(cover);
+        }, { once: true });
+      }
+    });
     var imgs = document.querySelectorAll("img");
     for (var i = 0; i < imgs.length; i++) {
       (function (img) {
@@ -163,7 +218,9 @@ const DOC_SCRIPT = `(function () {
     }
     if (!window.__articleDocObserved && typeof ResizeObserver !== "undefined") {
       window.__articleDocObserved = true;
-      new ResizeObserver(sendSize).observe(document.body);
+      // 观察内容容器本身：正文换掉（innerHTML）和图片回流都会体现在它的尺寸上
+      var container = document.getElementById("article-body");
+      new ResizeObserver(sendSize).observe(container || document.body);
     }
     sendSize();
   };
@@ -274,11 +331,16 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
+  /* 代码块必须自己换行，不能靠 overflow-x: auto 横向滚：
+     设了 overflow-x 之后 overflow-y 会从 visible 变成 auto，这个 pre 就成了独立滚动容器，
+     高度不再计入 body.scrollHeight，正文多出来的部分会被裁掉（详情页看起来就像内容区在内部滚）。 */
   pre {
     background: ${secondaryBg};
     border-radius: 12px;
     padding: 10px 12px;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
   }
   /* 标题用略紧的比例，正文 1.6 在 22px 上会拉太开 */
   h1 { font-size: 22px; line-height: 1.35; font-weight: 700; margin: 8px 0 12px; }
@@ -292,6 +354,8 @@ function buildStyleBlock(opts: DocStyleOptions): string {
 
   img {
     box-sizing: border-box;
+    /* 正文里的 width / height 是编辑器按当时画布算的像素值，宽度已经变了还照着它height 会顶出一块固定高度；
+       宽度交给 max-width，高度一律按比例重算，图片永远自适应容器。 */
     max-width: 100%;
     height: auto;
     border-radius: 12px;
@@ -316,6 +380,8 @@ function buildStyleBlock(opts: DocStyleOptions): string {
   }
 
   .ql-editor { width: 100%; padding-left: 0; padding-right: 0; }
+  /* 正文容器：首尾子元素的外边距不要穿透到 body 外面，否则量高度会少算一截 */
+  #article-body { width: 100%; display: flow-root; }
   .ql-align-center { text-align: center; }
   .ql-align-right { text-align: right; }
   .ql-align-justify { text-align: justify; }
@@ -366,14 +432,23 @@ function buildStyleBlock(opts: DocStyleOptions): string {
   .ql-inline-article-list {
     display: flex;
     flex-direction: column;
-    justify-self: center;
+    width: 100%;
+    max-width: 450px;
+    min-width: 0;
+    box-sizing: border-box;
+    align-self: center;
     border-radius: 8px;
-    margin: 8px 0;
+    overflow: hidden;
+    text-align: left;
+    margin: 8px auto;
   }
-  .ql-inline-article-list > .inline-article-card:first-child {
+  .ql-inline-article-list > .inline-article-card:only-child {
+    border-radius: 8px;
+  }
+  .ql-inline-article-list > .inline-article-card:first-child:not(:last-child) {
     border-radius: 8px 8px 0 0;
   }
-  .ql-inline-article-list > .inline-article-card:last-child {
+  .ql-inline-article-list > .inline-article-card:last-child:not(:first-child) {
     border-radius: 0 0 8px 8px;
   }
   .inline-article-card + .inline-article-card .inline-article-wrapper {
@@ -383,11 +458,13 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     border-radius: 0;
   }
   a.inline-article-card, .inline-article-card {
+    box-sizing: border-box;
+    text-align: left;
     text-decoration: none;
     min-width: 0;
     width: 100%;
     display: flex;
-    background-color: ${mutedBg};
+    background-color: ${secondaryBg};
     align-items: center;
     gap: 12px;
     padding-inline: 12px;
@@ -407,7 +484,7 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     aspect-ratio: 4 / 3;
     border-radius: 8px;
     overflow: hidden;
-    background: ${mutedBg};
+    background: ${secondaryBg};
     position: relative;
   }
   .inline-article-cover img {
@@ -419,12 +496,21 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     display: block;
     border: none;
     border-radius: 0;
+    margin: 0;
   }
   .inline-article-cover-placeholder {
+    background-image: var(--inline-cover-placeholder);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
     display: flex;
     align-items: center;
     justify-content: center;
     color: ${mutedFg};
+  }
+  .inline-article-cover-placeholder img,
+  .has-cover-placeholder .inline-article-cover-placeholder svg {
+    display: none;
   }
   .inline-article-content {
     flex: 1;
@@ -467,6 +553,9 @@ function buildStyleBlock(opts: DocStyleOptions): string {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
   }
   .inline-article-author-avatar-fallback {
     width: 100%;
@@ -522,17 +611,22 @@ function ArticleHtmlWebViewBase({
   onArticleInteractionChange,
 }: Props) {
   const { theme } = useTheme();
+  const openDetail = useOpenDetail();
   const [height, setHeight] = useState<number>(1);
-  const openRef = useRef<((index?: number) => void) | null>(null);
   // 不放进 ref：主题/可选中切换有新文档时要重新放行一次 onReady，正文替换时不重置
   const [readyToken, setReadyToken] = useState(0);
   const readyTokenRef = useRef(0);
   const onReadyFiredTokenRef = useRef(-1);
 
   const preparedHtml = useMemo(
-    () => prepareRichTextHtmlForDisplay(source.html ?? ""),
-    [source.html],
+    () => resolveHtmlImages(prepareRichTextHtmlForDisplay(source.html ?? ""), article?.images),
+    [source.html, article?.images],
   );
+  // 纯图片和视频文章可能没有正文，不会收到 WebView 的尺寸回调。
+  useEffect(() => {
+    if (article?.id && !preparedHtml) onReady?.();
+  }, [article?.id, preparedHtml, onReady]);
+
   const previewImageUrls = useMemo(
     () => extractPreviewImageUrls(preparedHtml),
     [preparedHtml],
@@ -540,11 +634,12 @@ function ArticleHtmlWebViewBase({
   const viewerImages = useMemo(
     () =>
       previewImageUrls.map((url) => ({
+        imageData: findImageByUrl(url, article?.images),
         previewUrl: url,
         viewerUrl: url,
-        originalUrl: getImageUrl(url, "original") || url,
+        originalUrl: getImageUrl(findImageByUrl(url, article?.images) || url, "original") || url,
       })),
-    [previewImageUrls],
+    [previewImageUrls, article?.images],
   );
   const annotatedHtml = useMemo(
     () => annotateImageIndices(preparedHtml, previewImageUrls),
@@ -577,6 +672,7 @@ function ArticleHtmlWebViewBase({
   const webViewRef = useRef<WebViewHandle | null>(null);
   const styleSignature = JSON.stringify(docStyleOptions);
   const initialDocumentRef = useRef({ body: "", html: "" });
+  const [documentHtml, setDocumentHtml] = useState("");
   const previousStyleSignatureRef = useRef(styleSignature);
   const wasInitializedRef = useRef(false);
 
@@ -586,6 +682,7 @@ function ArticleHtmlWebViewBase({
       if (!annotatedHtml) return;
       doc.body = annotatedHtml;
       doc.html = buildHtmlDocument({ body: annotatedHtml, ...docStyleOptions });
+      setDocumentHtml(doc.html);
       previousStyleSignatureRef.current = styleSignature;
       wasInitializedRef.current = true;
       readyTokenRef.current += 1;
@@ -597,6 +694,7 @@ function ArticleHtmlWebViewBase({
       // 主题 / 可选中状态变化：同正文换新文档，放行一次 onReady
       previousStyleSignatureRef.current = styleSignature;
       doc.html = buildHtmlDocument({ body: doc.body, ...docStyleOptions });
+      setDocumentHtml(doc.html);
       readyTokenRef.current += 1;
       setReadyToken(readyTokenRef.current);
       return;
@@ -606,6 +704,7 @@ function ArticleHtmlWebViewBase({
     doc.body = annotatedHtml;
     if (!wasInitializedRef.current) {
       doc.html = buildHtmlDocument({ body: annotatedHtml, ...docStyleOptions });
+      setDocumentHtml(doc.html);
       return;
     }
     // 正文（原文 ↔ 译文）只需替换 body 内容，已加载过的图片保持原样
@@ -617,17 +716,28 @@ function ArticleHtmlWebViewBase({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [annotatedHtml, styleSignature]);
 
-  const documentHtml = initialDocumentRef.current.html;
 
   const handleMessage = useCallback(
-    (event: WebViewMessageEvent) => {
-      let msg: { type?: string; index?: number; url?: string; height?: number };
+    (event: WebViewMessageEvent, open?: (index?: number) => void) => {
+      let msg: { type?: string; id?: string; index?: number; url?: string; height?: number };
       try {
         msg = JSON.parse(event.nativeEvent.data);
       } catch {
         return;
       }
       if (!msg || typeof msg.type !== "string") return;
+
+      if (msg.type === "coverPlaceholder") {
+        void getCoverData().then((data) => {
+          webViewRef.current?.injectJavaScript(
+            `document.documentElement.style.setProperty("--inline-cover-placeholder", "url(data:image/png;base64,${data})");
+             document.documentElement.classList.add("has-cover-placeholder"); true;`,
+          );
+        }).catch(() => {
+          // 本地资源不可用时保留原有 SVG。
+        });
+        return;
+      }
 
       if (msg.type === "size" && typeof msg.height === "number") {
         const next = Math.max(1, Math.round(msg.height));
@@ -638,15 +748,21 @@ function ArticleHtmlWebViewBase({
         }
         return;
       }
+      if (msg.type === "article" && typeof msg.id === "string" && /^[a-zA-Z0-9_-]+$/.test(msg.id)) {
+        if (msg.id !== String(article?.id)) {
+          openDetail("/article/[id]", msg.id);
+        }
+        return;
+      }
       if (msg.type === "image" && typeof msg.index === "number") {
-        openRef.current?.(msg.index);
+        open?.(msg.index);
         return;
       }
       if (msg.type === "link" && typeof msg.url === "string") {
         void Linking.openURL(msg.url).catch(() => {});
       }
     },
-    [onReady, readyToken],
+    [onReady, readyToken, article?.id, openDetail],
   );
 
   const handleShouldStartLoadWithRequest = useCallback(
@@ -690,23 +806,22 @@ function ArticleHtmlWebViewBase({
 
   const renderBody = useCallback(
     (open?: (index?: number) => void) => {
-      openRef.current = open ?? null;
-      if (!preparedHtml) {
+      if (!preparedHtml || !documentHtml) {
         return <View style={[{ width: contentWidth, height: 0 }, style]} />;
       }
       return (
-        <View
-          style={[{ width: contentWidth, height, overflow: "hidden" }, style]}
-        >
+        // 高度由文档上报，但这里只当最小高度用：测量偶尔偏小（图片刚解码完、字体替换）时，
+        // 固定 height 会把正文裁掉，看起来就像正文里多出一个滚动区。不写 overflow: hidden，让多出来的部分撑出去，外层 ScrollView 正常滚动。
+        <View style={[{ width: contentWidth, minHeight: height }, style]}>
           <WebView
             ref={webViewRef}
             originWhitelist={["*"]}
             source={{ html: documentHtml }}
-            style={styles.webView}
+            style={[styles.webView, { height }]}
             scrollEnabled={false}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
-            onMessage={handleMessage}
+            onMessage={(event) => handleMessage(event, open)}
             onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
             onError={handleError}
             onRenderProcessGone={handleRenderProcessGone}
@@ -747,12 +862,12 @@ function ArticleHtmlWebViewBase({
     );
   }
 
-  return renderBody();
+  return renderBody(undefined);
 }
 
 const styles = StyleSheet.create({
   webView: {
-    flex: 1,
+    // 高度由文档上报值决定；外层再给 minHeight 托底，不写 flex（flex 会摊平父容器高度）
     backgroundColor: "transparent",
   },
 });

@@ -1,4 +1,6 @@
 import { api, isAuthRedirectedError } from "@/api";
+import { ArticleCache } from "@/hooks/useArticleCache";
+import { isHandledApiError } from "@/lib/apiMessage";
 import type { CreateArticleDtoTypeEnum } from "@/api/generated";
 import ArticleRichTextInput from "@/components/publish/ArticleRichTextInput";
 import ArticleRichTextToolbar from "@/components/publish/ArticleRichTextToolbar";
@@ -17,6 +19,8 @@ import SectionPickerSheet, {
   type SectionPickerSheetRef,
 } from "@/components/publish/SectionPickerSheet";
 import TopicPickerSheet, {
+  getTopicKey,
+  isSameTopic,
   type PublishTopic,
   type TopicPickerSheetRef,
 } from "@/components/publish/TopicPickerSheet";
@@ -27,6 +31,7 @@ import Chip from "@/components/ui/Chip";
 import HugeIcon, { TOPIC_STROKE_WIDTH } from "@/components/ui/HugeIcon";
 import ThemedText from "@/components/ui/ThemedText";
 import { useAuth } from "@/hooks/useAuth";
+import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
 import {
@@ -39,15 +44,11 @@ import {
   type InlineArticleMeta,
   upgradeInlinePosts,
 } from "@/lib/inlineArticle";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl } from "@/lib/image";
 import { formatVideoSize, formatVideoTime } from "@/lib/video";
 import {
   FileTooLargeError,
-  getServerErrorMessage,
   getUploadSizeLimit,
-  hasServerResponse,
-  isTimeoutError,
-  isTooLargeRejection,
   prepareContentImage,
   uploadSingleImage,
   uploadSingleVideo,
@@ -69,6 +70,7 @@ import PencilEdit01Icon from "@hugeicons/core-free-icons/PencilEdit01Icon";
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon";
 import Video01Icon from "@hugeicons/core-free-icons/Video01Icon";
+import { useNavigation, usePreventRemove } from "expo-router/build/react-navigation";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -100,7 +102,7 @@ type PublishType = "image" | "mixed" | "video";
 const MAX_IMAGES = 9;
 const BODY_MIN_HEIGHT = 120;
 const ARTICLE_BODY_MIN_HEIGHT = 220;
-const GRID_GAP = 8;
+const IMAGE_GAP = 8;
 const PAGE_PADDING = 16;
 
 function escapeHtml(text: string): string {
@@ -156,9 +158,14 @@ function htmlToPlainText(html: string): string {
 }
 
 export default function PublishScreen() {
-  const { theme, colors } = useTheme();
+  const { theme, colors, isDark } = useTheme();
+  const [initialEditorDark] = useState(isDark);
   const { t } = useTranslation();
   const { isLoggedIn, hasHydrated } = useAuth();
+  const { confirm } = useConfirm();
+  const navigation = useNavigation();
+  const exitCheckPendingRef = useRef(false);
+  const publishedRef = useRef(false);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   // 带 id 进来就是编辑已有文章
@@ -169,6 +176,8 @@ export default function PublishScreen() {
   const [type, setType] = useState<PublishType>("image");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const imageStripRef = useRef<ScrollView>(null);
+  const revealUploadRef = useRef(false);
   const [images, setImages] = useState<ImagePicker.ImagePickerAsset[]>([]);
   const [video, setVideo] = useState<ImagePicker.ImagePickerAsset | null>(null);
   // 封面：本地裁剪后的 uri 或远端地址，空串表示没有
@@ -214,6 +223,48 @@ export default function PublishScreen() {
     getHTML: getRichTextHTML,
     resetHistory: resetRichTextHistory,
   } = richText;
+
+  // 富文本插图不一定触发纯文本更新，离开时再读一次 HTML，避免漏掉只有图片的正文。
+  usePreventRemove(isLoggedIn && !loadingArticle, ({ data }) => {
+    if (publishedRef.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
+    if (exitCheckPendingRef.current) return;
+    exitCheckPendingRef.current = true;
+
+    void (async () => {
+      const richHtml = type === "mixed" ? await getRichTextHTML() : mixedHtmlRef.current;
+      const hasContent =
+        title.trim().length > 0 ||
+        body.trim().length > 0 ||
+        richTextPlainRef.current.trim().length > 0 ||
+        htmlHasContent(richHtml) ||
+        images.length > 0 ||
+        video !== null ||
+        cover.length > 0 ||
+        inlineImageUploading;
+
+      if (!hasContent) {
+        exitCheckPendingRef.current = false;
+        navigation.dispatch(data.action);
+        return;
+      }
+
+      confirm({
+        title: t("publish.exitTitle"),
+        message: t("publish.exitMessage"),
+        confirmText: t("publish.exitConfirm"),
+        onConfirm: () => {
+          exitCheckPendingRef.current = false;
+          navigation.dispatch(data.action);
+        },
+        onCancel: () => {
+          exitCheckPendingRef.current = false;
+        },
+      });
+    })();
+  });
 
   const sectionSheetRef = useRef<SectionPickerSheetRef>(null);
   const topicSheetRef = useRef<TopicPickerSheetRef>(null);
@@ -298,7 +349,10 @@ export default function PublishScreen() {
   if (categoryId) {
     for (const parent of categories) {
       if (String(parent.id) === categoryId) {
-        selectedSection = { name: parent.name, avatar: parent.avatar };
+        selectedSection = {
+          name: parent.name ?? "",
+          avatar: getImageUrl(parent.avatar, "large"),
+        };
         break;
       }
 
@@ -307,8 +361,10 @@ export default function PublishScreen() {
       );
       if (child) {
         selectedSection = {
-          name: child.name,
-          avatar: child.avatar || parent.avatar,
+          name: child.name ?? "",
+          avatar:
+            getImageUrl(child.avatar, "large") ??
+            getImageUrl(parent.avatar, "large"),
         };
         break;
       }
@@ -316,7 +372,7 @@ export default function PublishScreen() {
   }
 
   const imageTileSize = Math.floor(
-    (width - PAGE_PADDING * 2 - GRID_GAP * 2) / 3,
+    (width - PAGE_PADDING * 2 - IMAGE_GAP * 3) / 3.5,
   );
 
   const bodyMinHeight =
@@ -339,7 +395,7 @@ export default function PublishScreen() {
   // 切换发布类型：离开文章模式前先缓存 HTML，切回来按需还原排版
   const handleSelectType = useCallback(
     async (next: PublishType) => {
-      if (next === type) return;
+      if (isEditing || next === type) return;
 
       if (type === "mixed") {
         mixedPlainRef.current = richTextPlainRef.current;
@@ -368,7 +424,7 @@ export default function PublishScreen() {
       setEditorEngaged(false);
       resetRichTextHistory(initialHtml);
     },
-    [body, getRichTextHTML, resetRichTextHistory, type],
+    [body, getRichTextHTML, isEditing, resetRichTextHistory, type],
   );
 
   const types = useMemo(
@@ -417,6 +473,7 @@ export default function PublishScreen() {
     });
     if (result.canceled) return;
 
+    revealUploadRef.current = true;
     setImages((prev) => [...prev, ...result.assets].slice(0, MAX_IMAGES));
   }, [images.length, t]);
 
@@ -490,18 +547,23 @@ export default function PublishScreen() {
 
     (async () => {
       try {
-        const { data: res } = await api.articleControllerFindOne(editId);
+        const { data: res } = await api.articleControllerFindOne({ id: editId });
         if (cancelled) return;
         const article = res.data;
+        if (!article) {
+          setLoadingArticle(false);
+          return;
+        }
 
         setTitle(article.title ?? "");
-        setCover(article.cover ?? "");
+        // 回填必须是原图（origin）：填缩略图的话再发布一次等于把压缩图当原图存回去，越编辑越糊
+        setCover(getImageUrl(article.cover, "original") ?? "");
         setSettings({
-          requireLogin: article.requireLogin ?? false,
-          requireFollow: article.requireFollow ?? false,
-          requireMembership: article.requireMembership ?? false,
-          requirePayment: article.requirePayment ?? false,
-          viewPrice: Number(article.viewPrice) || 0,
+          require_login: article.require_login ?? false,
+          require_follow: article.require_follow ?? false,
+          require_membership: article.require_membership ?? false,
+          require_payment: article.require_payment ?? false,
+          view_price: Number(article.view_price) || 0,
         });
         setCategoryId(
           article.category?.id != null ? String(article.category.id) : null,
@@ -527,9 +589,8 @@ export default function PublishScreen() {
         setImages(
           remoteImages
             .map((item) => {
-              const uri = normalizeImageUrl(
-                typeof item === "string" ? item : item.url,
-              );
+              // 同上：回填只取原图 origin，取不到就跳过这一张，绝不拿缩略图顶替
+              const uri = getImageUrl(item, "original");
               if (!uri) return null;
               return typeof item === "string"
                 ? ({ uri } as ImagePicker.ImagePickerAsset)
@@ -541,16 +602,26 @@ export default function PublishScreen() {
             })
             .filter((asset): asset is ImagePicker.ImagePickerAsset => !!asset),
         );
-        if (nextType === "video" && article.videoUrl) {
-          setVideo({ uri: article.videoUrl } as ImagePicker.ImagePickerAsset);
+        if (nextType === "video" && article.video_url) {
+          setVideo({ uri: article.video_url } as ImagePicker.ImagePickerAsset);
         }
 
         const html = article.content ?? "";
         if (nextType === "mixed") {
           // web 存的 HTML 里图片没有尺寸，原生会排成 0×0，回填前统一补齐
+          const sizes = new Map<string, { width: number; height: number }>();
+          for (const image of (article.images ?? []) as (string | ImageData)[]) {
+            if (!image || typeof image === "string") continue;
+            const uri = getImageUrl(image, "original");
+            if (uri && image.width && image.height) {
+              sizes.set(uri, { width: image.width, height: image.height });
+            }
+          }
           const prepared = await prepareArticleHtml(
             html,
             getEditorContentWidth(Dimensions.get("window").width),
+            initialEditorDark,
+            sizes,
           );
           if (cancelled) return;
           setEditorInitialHtml(prepared);
@@ -562,7 +633,7 @@ export default function PublishScreen() {
       } catch (error) {
         if (isAuthRedirectedError(error)) return;
         console.error("Failed to load article for editing:", error);
-        toast.show(t("article.actionFailed"));
+        if (!isHandledApiError(error)) toast.show(t("article.actionFailed"));
       } finally {
         if (!cancelled) setLoadingArticle(false);
       }
@@ -571,10 +642,10 @@ export default function PublishScreen() {
     return () => {
       cancelled = true;
     };
-  }, [editId, resetRichTextHistory, t]);
+  }, [editId, initialEditorDark, resetRichTextHistory, t]);
 
-  const removeTopic = useCallback((id: number) => {
-    setTopics((prev) => prev.filter((topic) => topic.id !== id));
+  const removeTopic = useCallback((target: PublishTopic) => {
+    setTopics((prev) => prev.filter((topic) => !isSameTopic(topic, target)));
   }, []);
 
   const trimmedTitle = title.trim();
@@ -653,36 +724,53 @@ export default function PublishScreen() {
             : "";
       }
 
+      // 已选的走 tag_ids，手动输入的名字没有 id，走 tag_names 让后端现建
+      const tag_ids = topics
+        .map((topic) => topic.id)
+        .filter((id): id is string => !!id);
+      const tag_names = topics
+        .filter((topic) => !topic.id)
+        .map((topic) => (topic.name ?? "").trim())
+        .filter(Boolean);
+
       const payload = {
         title: trimmedTitle,
         content,
         // 只有文章和视频带封面，图片类型忽略
         cover: type === "image" ? undefined : nextCover || undefined,
         images: imageUrls,
-        videoUrl,
+        video_url: videoUrl,
         sort: 0,
-        categoryId: Number(categoryId),
-        // 生成类型把 tagIds 标成了 string[]，后端实际按数字校验，运行时保持数字
-        tagIds: topics.map((topic) => topic.id) as unknown as string[],
+        category_id: categoryId,
+        tag_ids,
+        tag_names,
         status: "PUBLISHED" as const,
-        requireLogin: settings.requireLogin,
-        requireFollow: settings.requireFollow,
-        requirePayment: settings.requirePayment,
-        requireMembership: settings.requireMembership,
+        require_login: settings.require_login,
+        require_follow: settings.require_follow,
+        require_payment: settings.require_payment,
+        require_membership: settings.require_membership,
         // 列表页是否也要登录，跟随正文的登录限制
-        listRequireLogin: settings.requireLogin,
-        viewPrice: settings.requirePayment ? settings.viewPrice : 0,
+        list_require_login: settings.require_login,
+        view_price: settings.require_payment ? settings.view_price : 0,
         type: type as CreateArticleDtoTypeEnum,
       };
 
       if (editId) {
-        await api.articleControllerUpdate(editId, payload);
+        await api.articleControllerUpdate({ id: editId, dtoUpdateArticleRequest: payload });
+        publishedRef.current = true;
+        router.back();
       } else {
-        await api.articleControllerCreate(payload);
+        const { data: response } = await api.articleControllerCreate({ dtoCreateArticleRequest: payload });
+        const created = response.data;
+        publishedRef.current = true;
+        if (created?.id) {
+          ArticleCache.set(String(created.id), { ...created, images: created.images ?? [] });
+          router.replace({ pathname: "/article/[id]", params: { id: String(created.id) } });
+        } else {
+          // 保存已经成功，响应缺少 ID 时不留在发布页让用户重复提交。
+          router.back();
+        }
       }
-
-      toast.show(isEditing ? t("publish.updateSuccess") : t("publish.success"));
-      router.back();
     } catch (error) {
       if (isAuthRedirectedError(error)) return;
       console.error("Failed to publish article:", error);
@@ -693,31 +781,7 @@ export default function PublishScreen() {
         return;
       }
 
-      // 服务端以「文件太大」拒绝（本地拿不到上限时走这条），只能给通用说明
-      if (isTooLargeRejection(error)) {
-        toast.show({ message: t("publish.fileTooLarge"), duration: 3200 });
-        return;
-      }
-
-      // 没有响应 = 断网 / 超时 / 服务不可达。
-      if (!hasServerResponse(error)) {
-        toast.show({
-          message: isTimeoutError(error)
-            ? t("publish.uploadTimeout")
-            : t("publish.networkError"),
-          duration: 3200,
-        });
-        return;
-      }
-
-      // 服务端给了具体原因（版区不存在、正文违规等）就直接展示，别再吞掉
-      const serverMessage = getServerErrorMessage(error);
-      if (serverMessage) {
-        toast.show({ message: serverMessage, duration: 3200 });
-        return;
-      }
-
-      toast.show(t("publish.failed"));
+      if (!isHandledApiError(error)) toast.show(t("publish.failed"));
     } finally {
       setSubmitting(false);
     }
@@ -728,7 +792,6 @@ export default function PublishScreen() {
     editId,
     getRichTextHTML,
     images,
-    isEditing,
     settings,
     showTooLargeToast,
     submitting,
@@ -792,7 +855,7 @@ export default function PublishScreen() {
         </View>
       </View>
 
-      <View style={styles.flex}>
+      <View style={[styles.flex, isEditing && { paddingBottom: insets.bottom }]}>
         {loadingArticle ? (
           <View style={styles.editLoading}>
             <ActivityIndicator color={colors.primary} />
@@ -806,7 +869,7 @@ export default function PublishScreen() {
               dismissKeyboardBeforeSheet();
               sectionSheetRef.current?.present();
             }}
-            style={[styles.sectionRow, { backgroundColor: theme.muted }]}
+            style={[styles.optionRow, styles.sectionRow, { backgroundColor: theme.muted }]}
           >
             {selectedSection?.avatar ? (
               <AsyncImage
@@ -839,52 +902,52 @@ export default function PublishScreen() {
 
           {/* 封面：只有文章需要；视频的封面在视频编辑器里从视频里挑 */}
           {type === "mixed" ? (
-            <View style={[styles.coverRow, { backgroundColor: theme.muted }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                cover ? t("publish.changeCover") : t("publish.addCover")
-              }
-              onPress={pickCover}
-              style={styles.coverPick}
-            >
-              {cover ? (
-                <AsyncImage
-                  source={{ uri: cover }}
-                  style={styles.coverPreview}
-                  contentFit="cover"
-                  showLoading={false}
-                />
-              ) : (
-                <HugeIcon
-                  icon={ImageAdd01Icon}
-                  size={18}
-                  color={theme.mutedForeground}
-                />
-              )}
-              <ThemedText
-                size={13}
-                color={cover ? theme.foreground : theme.mutedForeground}
-                style={styles.coverLabel}
-                numberOfLines={1}
-              >
-                {cover ? t("publish.changeCover") : t("publish.addCover")}
-              </ThemedText>
-            </Pressable>
-            {cover ? (
+            <View style={[styles.optionRow, styles.coverRow]}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={t("publish.removeCover")}
-                hitSlop={10}
-                onPress={removeCover}
+                accessibilityLabel={
+                  cover ? t("publish.changeCover") : t("publish.addCover")
+                }
+                onPress={pickCover}
+                style={styles.coverPick}
               >
-                <HugeIcon
-                  icon={Cancel01Icon}
-                  size={16}
-                  color={theme.mutedForeground}
-                />
+                {cover ? (
+                  <AsyncImage
+                    source={{ uri: cover }}
+                    style={styles.coverPreview}
+                    contentFit="cover"
+                    showLoading={false}
+                  />
+                ) : (
+                  <HugeIcon
+                    icon={ImageAdd01Icon}
+                    size={18}
+                    color={theme.mutedForeground}
+                  />
+                )}
+                <ThemedText
+                  size={13}
+                  color={cover ? theme.foreground : theme.mutedForeground}
+                  style={styles.coverLabel}
+                  numberOfLines={1}
+                >
+                  {cover ? t("publish.changeCover") : t("publish.addCover")}
+                </ThemedText>
               </Pressable>
-            ) : null}
+              {cover ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("publish.removeCover")}
+                  hitSlop={10}
+                  onPress={removeCover}
+                >
+                  <HugeIcon
+                    icon={Cancel01Icon}
+                    size={16}
+                    color={theme.mutedForeground}
+                  />
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
 
@@ -900,7 +963,19 @@ export default function PublishScreen() {
               showsVerticalScrollIndicator={false}
             >
               {type === "image" ? (
-                <View style={styles.imageGrid}>
+                <ScrollView
+                  horizontal
+                  ref={imageStripRef}
+                  style={{ flexGrow: 0, height: imageTileSize }}
+                  contentContainerStyle={styles.imageStrip}
+                  keyboardShouldPersistTaps="handled"
+                  showsHorizontalScrollIndicator={false}
+                  onContentSizeChange={() => {
+                    if (!revealUploadRef.current) return;
+                    revealUploadRef.current = false;
+                    imageStripRef.current?.scrollToEnd({ animated: true });
+                  }}
+                >
                   {images.map((asset, index) => (
                     <View
                       key={`${asset.assetId ?? asset.uri}-${index}`}
@@ -925,29 +1000,31 @@ export default function PublishScreen() {
                       </Pressable>
                     </View>
                   ))}
-                  {images.length < MAX_IMAGES ? (
-                    <Pressable
-                      onPress={pickImages}
-                      style={[
-                        styles.addTile,
-                        {
-                          width: imageTileSize,
-                          height: imageTileSize,
-                          backgroundColor: theme.muted,
-                        },
-                      ]}
-                    >
-                      <HugeIcon
-                        icon={PlusSignIcon}
-                        size={24}
-                        color={theme.mutedForeground}
-                      />
-                      <ThemedText size={12} color={theme.mutedForeground}>
-                        {t("publish.addImage")}
-                      </ThemedText>
-                    </Pressable>
-                  ) : null}
-                </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={images.length >= MAX_IMAGES}
+                    onPress={pickImages}
+                    style={[
+                      styles.addTile,
+                      {
+                        width: imageTileSize,
+                        height: imageTileSize,
+                        backgroundColor: theme.muted,
+                      },
+                    ]}
+                  >
+                    <HugeIcon
+                      icon={PlusSignIcon}
+                      size={24}
+                      color={theme.mutedForeground}
+                    />
+                    <ThemedText size={12} color={theme.mutedForeground}>
+                      {images.length >= MAX_IMAGES
+                        ? `${images.length}/${MAX_IMAGES}`
+                        : t("publish.addImage")}
+                    </ThemedText>
+                  </Pressable>
+                </ScrollView>
               ) : null}
 
               {type === "video" ? (
@@ -1116,8 +1193,7 @@ export default function PublishScreen() {
             </ScrollView>
 
             {type === "mixed" &&
-            editorEngaged &&
-            (keyboardShown || toolbarOverlayOpen) ? (
+            ((editorEngaged && keyboardShown) || toolbarOverlayOpen || richText.activeCard !== null) ? (
               // 工具栏要贴边铺满，抵消掉 editorArea 的左右内边距
               <View style={styles.toolbarBleed}>
                 <ArticleRichTextToolbar
@@ -1125,6 +1201,8 @@ export default function PublishScreen() {
                   selectionRef={richTextSelectionRef}
                   activeState={richText.activeState}
                   activeLink={richText.activeLink}
+                  activeCard={richText.activeCard}
+                  onDismissCard={richText.dismissCard}
                   canUndo={richText.historyState.canUndo}
                   canRedo={richText.historyState.canRedo}
                   onUndo={richText.undo}
@@ -1170,12 +1248,12 @@ export default function PublishScreen() {
                 <View style={styles.topicChips}>
                   {topics.map((topic) => (
                     <Chip
-                      key={topic.id}
+                      key={getTopicKey(topic)}
                       size="sm"
                       selected
                       label={`#${topic.name}`}
                       style={styles.topicChip}
-                      onClose={() => removeTopic(topic.id)}
+                      onClose={() => removeTopic(topic)}
                     />
                   ))}
                 </View>
@@ -1184,58 +1262,60 @@ export default function PublishScreen() {
           )}
         </View>
 
-        <View
-          style={[
-            styles.typeBar,
-            {
-              backgroundColor: theme.card,
-              borderTopColor: theme.border,
-              paddingBottom: Math.max(insets.bottom, 8),
-            },
-          ]}
-        >
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            style={styles.typeScroll}
-            contentContainerStyle={styles.typeScrollContent}
+        {!isEditing && (
+          <View
+            style={[
+              styles.typeBar,
+              {
+                backgroundColor: theme.card,
+                borderTopColor: theme.border,
+                paddingBottom: Math.max(insets.bottom, 8),
+              },
+            ]}
           >
-            {types.map((item) => {
-              const active = item.value === type;
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              style={styles.typeScroll}
+              contentContainerStyle={styles.typeScrollContent}
+            >
+              {types.map((item) => {
+                const active = item.value === type;
 
-              return (
-                <Pressable
-                  key={item.value}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => {
-                    void handleSelectType(item.value);
-                  }}
-                  style={styles.typeItem}
-                >
-                  <ThemedText
-                    size={15}
-                    fontWeight={active ? "600" : "400"}
-                    color={active ? colors.primary : theme.mutedForeground}
+                return (
+                  <Pressable
+                    key={item.value}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => {
+                      void handleSelectType(item.value);
+                    }}
+                    style={styles.typeItem}
                   >
-                    {item.label}
-                  </ThemedText>
-                  <View
-                    style={[
-                      styles.typeIndicator,
-                      {
-                        backgroundColor: colors.primary,
-                        // 用透明度切换选中态：Android 上改 backgroundColor 会重建背景 drawable，把 borderRadius 丢掉
-                        opacity: active ? 1 : 0,
-                      },
-                    ]}
-                  />
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+                    <ThemedText
+                      size={15}
+                      fontWeight={active ? "600" : "400"}
+                      color={active ? colors.primary : theme.mutedForeground}
+                    >
+                      {item.label}
+                    </ThemedText>
+                    <View
+                      style={[
+                        styles.typeIndicator,
+                        {
+                          backgroundColor: colors.primary,
+                          // 用透明度切换选中态：Android 上改 backgroundColor 会重建背景 drawable，把 borderRadius 丢掉
+                          opacity: active ? 1 : 0,
+                        },
+                      ]}
+                    />
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
           </>
         )}
       </View>
@@ -1324,6 +1404,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: PAGE_PADDING,
   },
   editorContent: {
+    flexGrow: 1,
     paddingTop: 16,
     paddingBottom: 16,
     gap: 20,
@@ -1332,16 +1413,18 @@ const styles = StyleSheet.create({
   toolbarBleed: {
     marginHorizontal: -PAGE_PADDING,
   },
-  sectionRow: {
+  optionRow: {
     height: 40,
-    marginTop: 16,
-    borderRadius: 20,
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
     maxWidth: "100%",
     gap: 8,
     paddingHorizontal: 12,
+  },
+  sectionRow: {
+    marginTop: 16,
+    borderRadius: 8,
   },
   sectionAvatar: {
     width: 24,
@@ -1351,19 +1434,11 @@ const styles = StyleSheet.create({
   sectionLabel: {
     flexShrink: 1,
   },
-  /** 封面：和分类选择同一套胶囊外观，选好后显示缩略图 */
   coverRow: {
-    height: 40,
     marginTop: 8,
-    borderRadius: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    maxWidth: "100%",
-    gap: 8,
-    paddingHorizontal: 12,
   },
   coverPick: {
+    height: "100%",
     flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -1377,10 +1452,8 @@ const styles = StyleSheet.create({
   coverLabel: {
     flexShrink: 1,
   },
-  imageGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: GRID_GAP,
+  imageStrip: {
+    gap: IMAGE_GAP,
   },
   imageTile: {
     width: "100%",

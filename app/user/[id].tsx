@@ -1,12 +1,11 @@
-import {
-  api,
-  isAuthRedirectedError,
-  type UserControllerFindOne200ResponseData,
-} from "@/api";
+import { api, isAuthRedirectedError } from "@/api";
+import type { DtoUserConfigDto } from "@/api";
+import type { DtoUserProfileDto } from "@/api/generated";
 import backgroundPlaceholder from "@/assets/images/placeholder/background_placeholder.webp";
 import CommentCardSkeletonList from "@/components/profile/CommentCardSkeleton";
 import CommentsTab from "@/components/profile/CommentsTab";
 import FavoritesTab from "@/components/profile/FavoritesTab";
+import CollectionsTab from "@/components/profile/CollectionsTab";
 import HistoryTab from "@/components/profile/HistoryTab";
 import { NativePullToRefreshHeader } from "@/components/profile/NativePullToRefreshHeader";
 import PostsTab from "@/components/profile/PostsTab";
@@ -22,6 +21,7 @@ import UserActionSheet, {
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
 import { isAccountSectionHidden } from "@/lib/accountPrivacy";
+import { getImageUrl } from "@/lib/image";
 import { useAuthStore } from "@/store/authStore";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import IdCardIcon from "@hugeicons/core-free-icons/IdCardIcon";
@@ -43,7 +43,6 @@ import {
   useLocalSearchParams,
   useNavigation,
 } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import {
   useCallback,
   useEffect,
@@ -60,20 +59,32 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
-  StatusBar as RNStatusBar,
   StyleSheet,
   View,
   ViewStyle,
   useWindowDimensions,
 } from "react-native";
 import ImageColors, { type ImageColorsResult } from "react-native-image-colors";
+import Reanimated, {
+  Extrapolation,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useEvent,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, TabView } from "react-native-tab-view";
+
+const AnimatedNestedScrollViewHeader =
+  Reanimated.createAnimatedComponent(NestedScrollViewHeader);
 
 const HERO_HEIGHT = 208;
 const TAB_BAR_HEIGHT = 40;
 const CONTENT_TOP_RADIUS = 20;
 const HERO_CANVAS_HEIGHT = HERO_HEIGHT + CONTENT_TOP_RADIUS;
+const HERO_FALLBACK_COLOR = "#343844";
+const MIN_REFRESH_VISIBLE_MS = 350;
 const COLLAPSED_HERO_EXTRA = 8;
 
 function formatCount(value?: number | null): string {
@@ -85,12 +96,12 @@ function formatCount(value?: number | null): string {
 }
 
 type UserTabRoute = {
-  key: "posts" | "comments" | "favorites" | "topics" | "history";
+  key: "posts" | "comments" | "favorites" | "topics" | "collections" | "history";
   title: string;
 };
 
 type ContentScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
-type UserProfilePreview = Partial<UserControllerFindOne200ResponseData>;
+type UserProfilePreview = Partial<DtoUserProfileDto>;
 
 function parseUserPreview(
   value?: string | string[],
@@ -197,7 +208,7 @@ function UserDetails({
     <View style={styles.profileSheet}>
       <View style={styles.profileHeaderRow}>
         <FollowActionButton
-          isFollowed={profile?.isFollowed}
+          isFollowed={profile?.is_followed}
           loading={followLoading}
           disabled={!profile?.id}
           onPress={onToggleFollow}
@@ -218,7 +229,8 @@ function UserDetails({
           <HugeIcon icon={IdCardIcon} size={16} color={colors.primary} />
           <ThemedText size={12} color={theme.foreground}>
             {t("profilePage.passportId")}
-            {profile?.id ?? "--"}
+            {/* 同「我的」页：展示 nick_id 的字符串形态，不用 uuid 主键 */}
+            {profile?.nick_id_str || "--"}
           </ThemedText>
         </View>
         <View style={styles.metaLine}>
@@ -249,7 +261,7 @@ function UserDetails({
 export default function UserScreen() {
   const { id, user } = useLocalSearchParams<{ id?: string; user?: string }>();
   const userId = Array.isArray(id) ? id[0] : id;
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
   const { t } = useTranslation();
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
@@ -257,13 +269,11 @@ export default function UserScreen() {
   const navigation = useNavigation();
   const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
 
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const headerScrollYRef = useRef(0);
+  const headerScrollY = useSharedValue(0);
+  const headerAtTop = useSharedValue(true);
   const tabScrollYRef = useRef(0);
-  const heroRef = useRef<View>(null);
-  const heroImageLayerRef = useRef<View>(null);
 
-  // 统一的头像透明度：由 scrollY 插值 OR 下拉时直接 setValue
+  // 头像由滚动阈值回调和下拉回调统一控制，避免两个动画值竞争导致闪烁
   const avatarOpacity = useRef(new Animated.Value(1)).current;
   // 头像当前的可见状态，只在真正切换时下发，避免每帧无意义的 setNativeProps
   const avatarVisibleRef = useRef(true);
@@ -273,7 +283,7 @@ export default function UserScreen() {
   // 上一次下发的下拉距离，用于丢弃亚像素抖动
   const lastPullDistanceRef = useRef(0);
 
-  // 标记当前是否处于下拉状态，下拉时屏蔽 scrollY 对头像的驱动
+  // 标记当前是否处于下拉状态，下拉时屏蔽上滑阈值对头像的驱动
   const isPullingRef = useRef(false);
 
   const tabScrollOffsetsRef = useRef<Record<UserTabRoute["key"], number>>({
@@ -281,6 +291,7 @@ export default function UserScreen() {
     comments: 0,
     favorites: 0,
     topics: 0,
+    collections: 0,
     history: 0,
   });
   const activeTabKeyRef = useRef<UserTabRoute["key"]>("posts");
@@ -314,33 +325,38 @@ export default function UserScreen() {
     [initialProfile, userId],
   );
   const [tabIndex, setTabIndex] = useState(0);
+  const refreshingRef = useRef(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshSignal, setRefreshSignal] = useState(0);
+  // 每个 tab 各存一个刷新信号：下拉只让当前 tab 的 signal 变化，
+  // 其它 tab 的 signal 保持原值，它们的 effect 不会因为父组件重渲染而重跑。
+  const [tabRefreshSignals, setTabRefreshSignals] = useState<
+    Record<UserTabRoute["key"], number>
+  >({
+    posts: 0,
+    comments: 0,
+    favorites: 0,
+    topics: 0,
+    collections: 0,
+    history: 0,
+  });
   const [viewportHeight, setViewportHeight] = useState(layout.height);
   const [followLoading, setFollowLoading] = useState(false);
-  const [collapsedActionsVisible, setCollapsedActionsVisible] = useState(false);
-  const collapsedActionsVisibleRef = useRef(false);
   const actionSheetRef = useRef<UserActionSheetRef>(null);
   const [heroAccentColor, setHeroAccentColor] = useState<string>(
-    theme.secondaryBackground,
+    HERO_FALLBACK_COLOR,
   );
+
 
   useFocusEffect(
     useCallback(() => {
       navigation.setOptions({ headerShown: false });
-      StatusBar.setStyle("light");
-      RNStatusBar.setTranslucent(true);
-      return () => {
-        StatusBar.setStyle(isDark ? "light" : "dark");
-        RNStatusBar.setTranslucent(false);
-      };
-    }, [isDark, navigation]),
+    }, [navigation]),
   );
 
   const refreshUser = useCallback(async () => {
     if (!userId) return;
-    const { data } = await api.userControllerFindOne(String(userId));
-    setProfile(data.data);
+    const { data } = await api.userControllerFindOne({ id: String(userId) });
+    setProfile(data.data ?? null);
   }, [setProfile, userId]);
 
   useEffect(() => {
@@ -351,13 +367,14 @@ export default function UserScreen() {
     profile?.nickname || profile?.username || t("profilePage.defaultUser");
   const description =
     profile?.description?.trim() || t("profilePage.defaultBio");
-  const background = profile?.background;
+  const background = getImageUrl(profile?.background, "large");
   const cover = background || backgroundPlaceholder;
   const coverRecyclingKey = getImageRecyclingKey(
     cover,
     "background-placeholder",
   );
-  const avatarFrameUri = profile?.equippedDecorations?.AVATAR_FRAME?.imageUrl;
+  const avatarFrameUri =
+    profile?.equipped_decorations?.AVATAR_FRAME?.image_url;
 
   const heroMinHeight = insets.top + TAB_BAR_HEIGHT + COLLAPSED_HERO_EXTRA;
   const collapseRange = Math.max(HERO_HEIGHT - heroMinHeight, 0);
@@ -373,18 +390,18 @@ export default function UserScreen() {
     let cancelled = false;
 
     if (!background) {
-      setHeroAccentColor(theme.secondaryBackground);
+      setHeroAccentColor(HERO_FALLBACK_COLOR);
       return () => {
         cancelled = true;
       };
     }
 
-    setHeroAccentColor(theme.secondaryBackground);
+    setHeroAccentColor(HERO_FALLBACK_COLOR);
 
     ImageColors.getColors(background, {
       cache: true,
       key: background,
-      fallback: theme.secondaryBackground,
+      fallback: HERO_FALLBACK_COLOR,
     })
       .then((result: ImageColorsResult) => {
         if (cancelled) return;
@@ -395,51 +412,60 @@ export default function UserScreen() {
               result.primary ??
               result.secondary ??
               result.detail ??
-              theme.secondaryBackground)
+              HERO_FALLBACK_COLOR)
             : (result.dominant ??
               result.vibrant ??
               result.muted ??
               result.darkMuted ??
-              theme.secondaryBackground);
+              HERO_FALLBACK_COLOR);
 
-        setHeroAccentColor(nextColor || theme.secondaryBackground);
+        setHeroAccentColor(nextColor || HERO_FALLBACK_COLOR);
       })
       .catch(() => {
         if (!cancelled) {
-          setHeroAccentColor(theme.secondaryBackground);
+          setHeroAccentColor(HERO_FALLBACK_COLOR);
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [background, theme.secondaryBackground]);
+  }, [background]);
 
   const isViewingSelf =
-    !!userId && !!currentUserId && Number(userId) === Number(currentUserId);
+    !!userId && !!currentUserId && String(userId) === String(currentUserId);
 
   const tabRoutes = useMemo<UserTabRoute[]>(() => {
     const routes: UserTabRoute[] = [
       { key: "posts", title: t("profilePage.tabs.posts") },
     ];
 
-    if (isViewingSelf || profile?.config) {
-      const config = profile?.config;
-      if (isViewingSelf || !config?.hideComments) {
-        routes.push({ key: "comments", title: t("profilePage.tabs.comments") });
-      }
-      if (isViewingSelf || !config?.hideFavorites) {
-        routes.push({
-          key: "favorites",
-          title: t("profilePage.tabs.favorites"),
-        });
-      }
-      if (isViewingSelf || !config?.hideTags) {
-        routes.push({ key: "topics", title: t("profilePage.tabs.topics") });
-      }
-      if (isViewingSelf) {
-        routes.push({ key: "history", title: t("profilePage.tabs.history") });
-      }
+    // 看自己主页永远全显示；看别人主页只按对方的 hide_* 决定要不要出这个 tab。
+    // 字段缺失（接口没回 config / 后端 omitempty）= 没开隐藏 = 照常显示。
+    const config = profile?.config;
+    const hidden = (key: keyof DtoUserConfigDto) =>
+      isViewingSelf ? false : Boolean(config?.[key]);
+
+    if (!hidden("hide_comments")) {
+      routes.push({ key: "comments", title: t("profilePage.tabs.comments") });
+    }
+    if (!hidden("hide_favorites")) {
+      routes.push({
+        key: "favorites",
+        title: t("profilePage.tabs.favorites"),
+      });
+    }
+    if (!hidden("hide_tags")) {
+      routes.push({ key: "topics", title: t("profilePage.tabs.topics") });
+    }
+    if (!hidden("hide_collections")) {
+      routes.push({
+        key: "collections",
+        title: t("profilePage.tabs.collections"),
+      });
+    }
+    if (isViewingSelf) {
+      routes.push({ key: "history", title: t("profilePage.tabs.history") });
     }
 
     return routes;
@@ -449,11 +475,11 @@ export default function UserScreen() {
     () => [
       {
         label: t("profilePage.stats.posts"),
-        value: formatCount(profile?.articleCount),
+        value: formatCount(profile?.article_count),
       },
       {
         label: t("profilePage.stats.following"),
-        value: formatCount(profile?.followingCount),
+        value: formatCount(profile?.following_count),
         onPress: profile?.id
           ? () =>
               router.push({
@@ -474,7 +500,7 @@ export default function UserScreen() {
       },
       {
         label: t("profilePage.stats.followers"),
-        value: formatCount(profile?.followerCount),
+        value: formatCount(profile?.follower_count),
         onPress: profile?.id
           ? () =>
               router.push({
@@ -501,47 +527,51 @@ export default function UserScreen() {
     [profile, currentUserId, t],
   );
 
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const heroCollapseStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          headerScrollY.value,
+          [0, heroScrollRange],
+          [0, -heroSpacerHeight],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
 
-  const heroCollapseTranslateY = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, heroScrollRange],
-        outputRange: [0, -heroSpacerHeight],
-        extrapolate: "clamp",
-      }),
-    [heroScrollRange, heroSpacerHeight, scrollY],
-  );
+  const heroBlurStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [0, collapseRange * 0.85],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
-  const heroContentOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.4],
-        outputRange: [1, 0],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  const collapsedHeaderStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [collapseRange * 0.35, collapseRange * 0.75],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
-  const heroBlurOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.85],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
-
-  const collapsedHeaderOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [collapseRange * 0.35, collapseRange * 0.75],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  // 保留折叠关注按钮的显隐及占位阈值，不再为此逐帧回到 JS。
+  const collapsedActionsStyle = useAnimatedStyle(() => ({
+    display: headerScrollY.value >= collapseRange * 0.55 ? "flex" : "none",
+  }));
 
   const heroMaskColors = useMemo<readonly [string, string, string]>(
     () => ["rgba(0,0,0,0.48)", "rgba(0,0,0,0.24)", "rgba(0,0,0,0)"],
@@ -580,14 +610,31 @@ export default function UserScreen() {
   );
 
   const handleRefresh = useCallback(async () => {
+    if (refreshingRef.current) return;
+
+    refreshingRef.current = true;
     setRefreshing(true);
-    setRefreshSignal((value) => value + 1);
+    // 只刷新当前 tab：各 tab 的 signal 分开存，其它 tab 的值不动，挂在上面的 effect 就不会跟着触发
+    const activeKey = tabRoutes[tabIndex]?.key ?? "posts";
+    setTabRefreshSignals((prev) => ({
+      ...prev,
+      [activeKey]: (prev[activeKey] ?? 0) + 1,
+    }));
+
+    const startedAt = Date.now();
     try {
       await refreshUser();
     } finally {
+      // 补足最短展示时长，让刷新出现和收起的节奏与 profile 一致
+      const remaining = MIN_REFRESH_VISIBLE_MS - (Date.now() - startedAt);
+      if (remaining > 0) {
+        await new Promise((resolve) => setTimeout(resolve, remaining));
+      }
+
+      refreshingRef.current = false;
       setRefreshing(false);
 
-      // 刷新结束：把下拉位移收回去
+      // 刷新结束后原生容器不再上报位移，这里把封面收回去
       isPullingRef.current = false;
       lastPullDistanceRef.current = 0;
 
@@ -600,7 +647,7 @@ export default function UserScreen() {
       // 头像透明度归位(scrollY=0 时应为 1)
       setAvatarVisible(true);
     }
-  }, [refreshUser, pullDistance, setAvatarVisible]);
+  }, [refreshUser, pullDistance, setAvatarVisible, tabIndex, tabRoutes]);
 
   const handleTabScroll = useCallback(
     (key: UserTabRoute["key"], event: ContentScrollEvent) => {
@@ -622,7 +669,7 @@ export default function UserScreen() {
           return (
             <PostsTab
               userId={userId}
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.posts}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
@@ -630,28 +677,36 @@ export default function UserScreen() {
           return (
             <CommentsTab
               userId={userId}
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.comments}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "favorites":
           return (
             <FavoritesTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.favorites}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "topics":
           return (
             <TopicsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.topics}
+              onContentScroll={(event) => handleTabScroll(route.key, event)}
+            />
+          );
+        case "collections":
+          return (
+            <CollectionsTab
+              userId={userId}
+              refreshSignal={tabRefreshSignals.collections}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "history":
           return (
             <HistoryTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.history}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
@@ -659,7 +714,7 @@ export default function UserScreen() {
           return null;
       }
     },
-    [handleRefresh, handleTabScroll, refreshing, refreshSignal, userId],
+    [handleRefresh, handleTabScroll, refreshing, tabRefreshSignals, userId],
   );
 
   const handleTabIndexChange = useCallback((nextIndex: number) => {
@@ -685,30 +740,29 @@ export default function UserScreen() {
     }).start();
   }, [tabIndex, tabIndexAnim, tabRoutes]);
 
-  const handleHeaderScroll = useCallback(
-    (event: NestedScrollEvent) => {
-      const nextScrollY = Math.max(event.nativeEvent.contentOffset.y, 0);
-      const nextActionsVisible = nextScrollY >= collapseRange * 0.55;
-      headerScrollYRef.current = nextScrollY;
-      if (collapsedActionsVisibleRef.current !== nextActionsVisible) {
-        collapsedActionsVisibleRef.current = nextActionsVisible;
-        setCollapsedActionsVisible(nextActionsVisible);
-      }
-
-      // 更新折叠状态
-      const collapsed = nextScrollY >= collapseRange * 0.5;
-      if (collapsed !== isCollapsed) {
-        setIsCollapsed(collapsed);
-      }
-
-      scrollY.setValue(nextScrollY);
-
-      // 上滑时直接隐藏头像，回到顶部时直接显示（无过渡）
+  const handleHeaderAtTopChanged = useCallback(
+    (atTop: boolean) => {
       if (!isPullingRef.current) {
-        setAvatarVisible(nextScrollY <= 0);
+        setAvatarVisible(atTop);
       }
     },
-    [collapseRange, scrollY, isCollapsed, setAvatarVisible],
+    [setAvatarVisible],
+  );
+
+  // useEvent 接收展开后的原生 payload；onScroll 注册到 header 的原生 ref。
+  const handleHeaderScroll = useEvent<NestedScrollEvent>(
+    (event) => {
+      "worklet";
+      const nextScrollY = Math.max(event.contentOffset.y, 0);
+      headerScrollY.set(nextScrollY);
+      const atTop = nextScrollY <= 0;
+      if (headerAtTop.value !== atTop) {
+        headerAtTop.set(atTop);
+        // 连续视觉留在 UI 线程，仅跨越头像显隐阈值时通知 JS。
+        runOnJS(handleHeaderAtTopChanged)(atTop);
+      }
+    },
+    ["onScroll"],
   );
 
   const handlePullOffsetChanged = useCallback(
@@ -746,21 +800,23 @@ export default function UserScreen() {
 
   const handleToggleFollow = useCallback(async () => {
     if (!profile?.id || followLoading) return;
-    if (Number(currentUserId) === Number(profile.id)) {
+    if (!!currentUserId && String(currentUserId) === String(profile.id)) {
       showToast(t("article.cannotFollowSelf"));
       return;
     }
 
-    const nextFollowed = !profile.isFollowed;
+    const nextFollowed = !profile.is_followed;
     setFollowLoading(true);
+    // 字段必须写 DTO 的蛇形名：界面读的是 profile.is_followed，写成驼峰 isFollowed 就没人读，
+    // 表现为点了关注按钮不变，要等重新拉一次接口才刷新。
     setProfile((prev) =>
       prev
         ? {
             ...prev,
-            isFollowed: nextFollowed,
-            followerCount: Math.max(
+            is_followed: nextFollowed,
+            follower_count: Math.max(
               0,
-              (prev.followerCount || 0) + (nextFollowed ? 1 : -1),
+              (prev.follower_count || 0) + (nextFollowed ? 1 : -1),
             ),
           }
         : prev,
@@ -768,25 +824,24 @@ export default function UserScreen() {
 
     try {
       if (nextFollowed) {
-        await api.userControllerFollow(String(profile.id));
+        await api.userControllerFollow({ id: String(profile.id) });
       } else {
-        await api.userControllerUnfollow(String(profile.id));
+        await api.userControllerUnfollow({ id: String(profile.id) });
       }
     } catch (error) {
       setProfile((prev) =>
         prev
           ? {
               ...prev,
-              isFollowed: !nextFollowed,
-              followerCount: Math.max(
+              is_followed: !nextFollowed,
+              follower_count: Math.max(
                 0,
-                (prev.followerCount || 0) + (nextFollowed ? -1 : 1),
+                (prev.follower_count || 0) + (nextFollowed ? -1 : 1),
               ),
             }
           : prev,
       );
       if (isAuthRedirectedError(error)) return;
-      showToast(t("article.actionFailed"));
     } finally {
       setFollowLoading(false);
     }
@@ -826,7 +881,7 @@ export default function UserScreen() {
               { minHeight: scrollViewportHeight },
             ]}
           >
-            <NestedScrollViewHeader
+            <AnimatedNestedScrollViewHeader
               onScroll={handleHeaderScroll}
               stickyHeaderBeginIndex={2}
             >
@@ -933,7 +988,7 @@ export default function UserScreen() {
                   }}
                 />
               </View>
-            </NestedScrollViewHeader>
+            </AnimatedNestedScrollViewHeader>
 
             <View
               style={[
@@ -943,6 +998,9 @@ export default function UserScreen() {
             >
               {profile ? (
                 <TabView
+                  // 同一个路由切到另一个用户时组件是复用的，tab 内的列表 state 不会自己清，
+                  // 按 userId 换 key 让它们整体重挂，避免短暂显示上一个人的内容
+                  key={`user-tabs-${String(userId ?? "")}`}
                   style={styles.flex1}
                   navigationState={{ index: tabIndex, routes: tabRoutes }}
                   renderScene={renderScene}
@@ -973,7 +1031,7 @@ export default function UserScreen() {
         style={[styles.avatarAbsolute, { opacity: avatarOpacity }]}
       >
         <Avatar
-          uri={profile?.avatar}
+          uri={getImageUrl(profile?.avatar, "large")}
           avatarFrameUri={avatarFrameUri}
           size={80}
           border
@@ -981,59 +1039,61 @@ export default function UserScreen() {
         />
       </Animated.View>
 
-      <Animated.View
-        ref={heroRef}
+      <Reanimated.View
         pointerEvents="none"
-        style={[
-          styles.hero,
-          {
-            backgroundColor: heroAccentColor,
-            transform: [
-              { translateY: heroCollapseTranslateY },
-              { translateY: heroPullTranslateY },
-              { scale: heroPullScale },
-            ],
-          },
-        ]}
+        style={[styles.hero, heroCollapseStyle]}
       >
-        <View
-          ref={heroImageLayerRef}
+        {/* 上滑与下拉分属两层，避免同一原生 view 混用两套动画图。 */}
+        <Animated.View
           pointerEvents="none"
-          style={styles.heroImageLayer}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: heroAccentColor,
+              transform: [
+                { translateY: heroPullTranslateY },
+                { scale: heroPullScale },
+              ],
+            },
+          ]}
         >
-          {!!cover && (
-            <Animated.Image
-              source={typeof cover === "string" ? { uri: cover } : cover}
-              style={styles.heroCoverImage}
-              resizeMode="cover"
-            />
-          )}
-          {!!cover ? (
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.heroBlurLayer, { opacity: heroBlurOpacity }]}
-            >
-              <Image
-                source={cover}
-                style={styles.heroBlurCoverImage}
-                contentFit="cover"
-                transition={0}
-                blurRadius={24}
-                cachePolicy="memory-disk"
-                recyclingKey={`blur:${coverRecyclingKey}`}
+          <View pointerEvents="none" style={styles.heroImageLayer}>
+            {!!cover && (
+              <Animated.Image
+                source={typeof cover === "string" ? { uri: cover } : cover}
+                defaultSource={backgroundPlaceholder}
+                fadeDuration={0}
+                style={styles.heroCoverImage}
+                resizeMode="cover"
               />
-            </Animated.View>
-          ) : null}
-          <LinearGradient
-            pointerEvents="none"
-            colors={heroMaskColors}
-            locations={[0, 0.56, 1]}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            style={styles.heroMaskLayer}
-          />
-        </View>
-      </Animated.View>
+            )}
+            {!!cover ? (
+              <Reanimated.View
+                pointerEvents="none"
+                style={[styles.heroBlurLayer, heroBlurStyle]}
+              >
+                <Image
+                  source={cover}
+                  style={styles.heroBlurCoverImage}
+                  contentFit="cover"
+                  transition={0}
+                  blurRadius={24}
+                  cachePolicy="memory-disk"
+                  recyclingKey={`blur:${coverRecyclingKey}`}
+                />
+              </Reanimated.View>
+            ) : null}
+            <LinearGradient
+              pointerEvents="none"
+              colors={heroMaskColors}
+              locations={[0, 0.56, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={styles.heroMaskLayer}
+            />
+          </View>
+        </Animated.View>
+      </Reanimated.View>
 
       <View pointerEvents="box-none" style={styles.heroControls}>
         <Animated.View
@@ -1044,14 +1104,11 @@ export default function UserScreen() {
             <Pressable hitSlop={10} onPress={handleGoBack}>
               <ThemedIcon icon={ArrowLeft01Icon} color="white" size={26} />
             </Pressable>
-            <Animated.View
+            <Reanimated.View
               pointerEvents="box-none"
-              style={[
-                styles.collapsedIdentity,
-                { opacity: collapsedHeaderOpacity },
-              ]}
+              style={[styles.collapsedIdentity, collapsedHeaderStyle]}
             >
-              <Avatar uri={profile?.avatar || ""} size={30} />
+              <Avatar uri={getImageUrl(profile?.avatar, "large") || ""} size={30} />
               <ThemedText
                 size={16}
                 color="#fff"
@@ -1064,28 +1121,25 @@ export default function UserScreen() {
                 certification={profile?.certification}
                 size={14}
               />
-            </Animated.View>
+            </Reanimated.View>
           </View>
 
           <View style={styles.collapsedActionCapsule}>
-            <Animated.View
+            <Reanimated.View
               pointerEvents="none"
-              style={[
-                styles.collapsedActionCapsuleBg,
-                { opacity: collapsedHeaderOpacity },
-              ]}
+              style={[styles.collapsedActionCapsuleBg, collapsedHeaderStyle]}
             />
-            {collapsedActionsVisible && (
-              <Animated.View style={{ opacity: collapsedHeaderOpacity }}>
-                <FollowActionButton
-                  isFollowed={profile?.isFollowed}
-                  loading={followLoading}
-                  disabled={!profile?.id}
-                  collapsed
-                  onPress={handleToggleFollow}
-                />
-              </Animated.View>
-            )}
+            <Reanimated.View
+              style={[collapsedHeaderStyle, collapsedActionsStyle]}
+            >
+              <FollowActionButton
+                isFollowed={profile?.is_followed}
+                loading={followLoading}
+                disabled={!profile?.id}
+                collapsed
+                onPress={handleToggleFollow}
+              />
+            </Reanimated.View>
             {!isViewingSelf && (
               <Pressable
                 hitSlop={8}
@@ -1104,6 +1158,12 @@ export default function UserScreen() {
         ref={actionSheetRef}
         title={t("article.moreActions")}
         userId={userId}
+        isFollowed={profile?.is_followed}
+        peer={{
+          nickname: profile?.nickname,
+          username: profile?.username,
+          avatar: getImageUrl(profile?.avatar, "large"),
+        }}
       />
     </View>
   );

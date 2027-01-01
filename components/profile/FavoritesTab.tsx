@@ -1,10 +1,11 @@
-import { api, ArticleControllerGetFavoritedArticles200Response } from "@/api";
+import { api, ArticleControllerFindAll200Response } from "@/api";
 import ArticleCard from "@/components/article/ArticleCard";
 import { toArticleCardData } from "@/types/article";
 import ArticleCardSkeletonList from "@/components/article/ArticleCardSkeleton";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuthStore } from "@/store/authStore";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -17,7 +18,7 @@ import {
 } from "react-native";
 
 type ArticleData =
-  ArticleControllerGetFavoritedArticles200Response["data"]["data"][number];
+  NonNullable<NonNullable<ArticleControllerFindAll200Response["data"]>["list"]>[number];
 
 type FavoritesTabProps = {
   refreshSignal?: number;
@@ -30,6 +31,9 @@ export default function FavoritesTab({
 }: FavoritesTabProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
+  // 收藏是「当前账号」的数据，换号必须重新拉：这份列表是组件内 state，
+  // 只依赖 refreshSignal 的话换号后会一直显示上一个人的收藏
+  const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
 
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
@@ -48,7 +52,7 @@ export default function FavoritesTab({
 
   const fetchData = useCallback(
     async (isRefresh = false) => {
-      if (loadingRef.current) return;
+      if (!currentUserId || loadingRef.current) return;
       loadingRef.current = true;
 
       if (isRefresh) {
@@ -62,11 +66,11 @@ export default function FavoritesTab({
       }
 
       try {
-        const { data: res } = await api.articleControllerGetFavoritedArticles(
-          pageRef.current,
-          limit,
-        );
-        const newData = res.data.data;
+        const { data: res } = await api.articleControllerGetFavoritedArticles({
+          page: pageRef.current,
+          limit: limit,
+        });
+        const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {
             if (isRefresh) return newData;
@@ -89,7 +93,7 @@ export default function FavoritesTab({
         setInitialLoading(false);
       }
     },
-    [updateHasMore],
+    [updateHasMore, currentUserId],
   );
 
   useEffect(() => {
@@ -119,7 +123,7 @@ export default function FavoritesTab({
   );
 
   const keyExtractor = useCallback(
-    (item: ArticleData) => item.id.toString(),
+    (item: ArticleData) => String(item.id ?? ""),
     [],
   );
 

@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Animated, Easing, Modal, Pressable, StyleSheet, View } from "react-native";
 
 type ConfirmOptions = {
   title: string;
@@ -32,32 +32,61 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
+  const [motion] = useState(() => new Animated.Value(0));
   const optionsRef = useRef<ConfirmOptions | null>(null);
+
+  const closeDialog = useCallback(() => {
+    motion.stopAnimation();
+    Animated.timing(motion, {
+      toValue: 0,
+      duration: 140,
+      easing: Easing.in(Easing.quad),
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) {
+        setVisible(false);
+        setOptions(null);
+      }
+    });
+  }, [motion]);
+
+  const animateIn = useCallback(() => {
+    motion.stopAnimation();
+    motion.setValue(0);
+    Animated.timing(motion, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [motion]);
   const cancelCloseGuardUntilRef = useRef(0);
 
   const confirm = useCallback((options: ConfirmOptions) => {
+    motion.stopAnimation();
     optionsRef.current = options;
     setOptions(options);
     setVisible(true);
-  }, []);
+    if (visible) animateIn();
+  }, [animateIn, motion, visible]);
 
   const handleCancel = useCallback(() => {
     const currentOptions = optionsRef.current;
     cancelCloseGuardUntilRef.current = Date.now() + 300;
     optionsRef.current = null;
-    setOptions(null);
-    setVisible(false);
-    currentOptions?.onCancel?.();
-  }, []);
+    if (!currentOptions) return;
+    closeDialog();
+    currentOptions.onCancel?.();
+  }, [closeDialog]);
 
   const handleConfirm = useCallback(async () => {
     const currentOptions = optionsRef.current;
     cancelCloseGuardUntilRef.current = 0;
     optionsRef.current = null;
-    setOptions(null);
-    setVisible(false);
-    await currentOptions?.onConfirm();
-  }, []);
+    if (!currentOptions) return;
+    closeDialog();
+    await currentOptions.onConfirm();
+  }, [closeDialog]);
 
   const consumeCancelCloseGuard = useCallback(() => {
     if (Date.now() > cancelCloseGuardUntilRef.current) {
@@ -81,12 +110,25 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       <Modal
         visible={visible}
         transparent
-        animationType="fade"
+        animationType="none"
+        onShow={animateIn}
         hardwareAccelerated
         onRequestClose={handleCancel}
       >
-        <Pressable style={styles.overlay} onPress={handleCancel}>
-          <Pressable style={[styles.card, { backgroundColor: theme.card }]}>
+        <Animated.View style={[styles.overlay, { opacity: motion }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={handleCancel} />
+          <Animated.View
+            style={[
+              styles.card,
+              { backgroundColor: theme.card },
+              {
+                transform: [
+                  { scale: motion.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
+                  { translateY: motion.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
+                ],
+              },
+            ]}
+          >
             <View style={styles.header}>
               <ThemedText fontWeight="600" size={16}>
                 {options?.title}
@@ -97,8 +139,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             </ThemedText>
             <View style={styles.actions}>
               <Pressable
-                style={[
+                style={({ pressed }) => [
                   styles.btn,
+                  { opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
                   {
                     borderColor: "transparent",
                     backgroundColor: theme.primary + "26",
@@ -111,8 +154,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 </ThemedText>
               </Pressable>
               <Pressable
-                style={[
+                style={({ pressed }) => [
                   styles.btn,
+                  { opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
                   {
                     backgroundColor: theme.primary,
                     borderColor: theme.primary,
@@ -130,8 +174,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 </ThemedText>
               </Pressable>
             </View>
-          </Pressable>
-        </Pressable>
+          </Animated.View>
+        </Animated.View>
       </Modal>
     </ConfirmContext.Provider>
   );

@@ -293,7 +293,7 @@ index 53d761c..ccd6de4 100644
  
    private static class List {
 diff --git a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/common/spans/EnrichedImageSpan.kt b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/common/spans/EnrichedImageSpan.kt
-index ba09436..4f1ff47 100644
+index ba09436..33ccfa1 100644
 --- a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/common/spans/EnrichedImageSpan.kt
 +++ b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/common/spans/EnrichedImageSpan.kt
 @@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
@@ -382,21 +382,203 @@ index ba09436..4f1ff47 100644
    }
  
    override fun getDrawable(): Drawable {
-@@ -130,6 +172,9 @@ open class EnrichedImageSpan :
+@@ -114,6 +156,25 @@ open class EnrichedImageSpan :
+     val d = drawable
+ 
+     if (d !is AsyncDrawable) {
++      if (source?.startsWith("picart-article://card/") == true) {
++        d.callback = object : Drawable.Callback {
++          override fun invalidateDrawable(who: Drawable) {
++            val start = text?.getSpanStart(this@EnrichedImageSpan) ?: -1
++            val end = text?.getSpanEnd(this@EnrichedImageSpan) ?: -1
++            if (text != null && start >= 0 && end >= 0) {
++              val redraw = ForceRedrawSpan()
++              text.setSpan(redraw, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
++              text.removeSpan(redraw)
++            }
++          }
++          override fun scheduleDrawable(who: Drawable, what: Runnable, at: Long) {
++            Handler(Looper.getMainLooper()).postAtTime(what, at)
++          }
++          override fun unscheduleDrawable(who: Drawable, what: Runnable) {
++            Handler(Looper.getMainLooper()).removeCallbacks(what)
++          }
++        }
++      }
+       return
+     }
+ 
+@@ -130,6 +191,100 @@ open class EnrichedImageSpan :
    fun getHeight(): Int = height
  
    companion object {
 +    /** 与 web 端 `.ql-image` 的 `border-radius: 12px` 对齐 */
 +    private const val CORNER_RADIUS_DP = 12f
 +
++    private fun createArticleCard(src: String, width: Int, height: Int): Drawable {
++      val data = try {
++        org.json.JSONObject(android.net.Uri.decode(src.substringAfter("picart-article://card/")))
++      } catch (_: Exception) { org.json.JSONObject() }
++      val posts = data.optJSONArray("posts") ?: org.json.JSONArray().put(data)
++      val dark = data.optBoolean("dark")
++      return object : Drawable() {
++        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
++        private val images = mutableMapOf<String, android.graphics.Bitmap>()
++        init {
++          for (index in 0 until posts.length()) {
++          val post = posts.getJSONObject(index)
++          for (key in listOf("cover", "authorAvatar")) {
++            val url = post.optString(key)
++            if (url.startsWith("https://") || url.startsWith("http://")) {
++              cardExecutor.execute {
++                try {
++                  val connection = java.net.URL(url).openConnection().apply {
++                    connectTimeout = 8000
++                    readTimeout = 8000
++                  }
++                  val bitmap = connection.getInputStream().use { BitmapFactory.decodeStream(it) }
++                  if (bitmap != null) Handler(Looper.getMainLooper()).post {
++                    images["$index:$key"] = bitmap
++                    invalidateSelf()
++                  }
++                } catch (_: Exception) { }
++              }
++            }
++          }
++          }
++        }
++        override fun draw(canvas: Canvas) {
++          val saved = canvas.save()
++          canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
++          canvas.scale(bounds.width() / width.toFloat(), bounds.height() / height.toFloat())
++          paint.color = android.graphics.Color.parseColor(if (dark) "#282a30" else "#f2f3f5")
++          canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), 8f, 8f, paint)
++          val clip = Path().apply { addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), 8f, 8f, Path.Direction.CW) }
++          canvas.clipPath(clip)
++          for (index in 0 until posts.length()) {
++          val data = posts.getJSONObject(index)
++          val row = canvas.save()
++          canvas.translate(0f, index * 84f)
++          if (index > 0) {
++            paint.color = android.graphics.Color.parseColor(if (dark) "#41444d" else "#e0e3e9")
++            canvas.drawRect(12f, 0f, width-12f, 1f, paint)
++          }
++          fun drawImage(key: String, rect: RectF, radius: Float) {
++            val count = canvas.save()
++            val path = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
++            canvas.clipPath(path)
++            paint.color = android.graphics.Color.parseColor(if (dark) "#41444d" else "#e0e3e9")
++            canvas.drawRect(rect, paint)
++            val bitmap = images["$index:$key"]
++            if (bitmap != null) {
++              val factor = maxOf(rect.width() / bitmap.width, rect.height() / bitmap.height)
++              val w = bitmap.width * factor
++              val h = bitmap.height * factor
++              canvas.drawBitmap(bitmap, null, RectF(rect.centerX()-w/2, rect.centerY()-h/2, rect.centerX()+w/2, rect.centerY()+h/2), paint)
++            }
++            canvas.restoreToCount(count)
++          }
++          drawImage("cover", RectF(12f, 12f, 92f, 72f), 8f)
++          paint.color = android.graphics.Color.parseColor(if (dark) "#f0f1f4" else "#20232a")
++          paint.textSize = 14f
++          paint.typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
++          val title = data.optString("title").ifBlank { "Post #${data.optString("id")}" }
++          canvas.drawText(android.text.TextUtils.ellipsize(title, android.text.TextPaint(paint), maxOf(width-112f, 1f), android.text.TextUtils.TruncateAt.END).toString(), 100f, 32f, paint)
++          drawImage("authorAvatar", RectF(100f, 51f, 118f, 69f), 9f)
++          paint.color = android.graphics.Color.parseColor(if (dark) "#b5b8c2" else "#6b7080")
++          paint.textSize = 12f
++          paint.typeface = android.graphics.Typeface.DEFAULT
++          val views = data.optLong("views").toString()
++          val countWidth = paint.measureText(views)
++          canvas.drawText(views, width-12f-countWidth, 65f, paint)
++          val author = android.text.TextUtils.ellipsize(data.optString("authorName"), android.text.TextPaint(paint), maxOf(width-146f-countWidth, 1f), android.text.TextUtils.TruncateAt.END)
++          canvas.drawText(author.toString(), 124f, 65f, paint)
++          canvas.restoreToCount(row)
++          }
++          canvas.restoreToCount(saved)
++        }
++        override fun setAlpha(alpha: Int) { paint.alpha = alpha }
++        override fun setColorFilter(filter: android.graphics.ColorFilter?) { paint.colorFilter = filter }
++        @Deprecated("Deprecated in Java")
++        override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
++      }
++    }
++
++    private val cardExecutor = java.util.concurrent.Executors.newFixedThreadPool(2)
++
      fun prepareDrawableForImage(
        src: String,
        width: Int,
+@@ -137,6 +292,10 @@ open class EnrichedImageSpan :
+     ): Drawable? {
+       var cleanPath = src
+ 
++      if (src.startsWith("picart-article://card/")) {
++        return createArticleCard(src, width, height)
++      }
++
+       if (cleanPath.startsWith("http://") || cleanPath.startsWith("https://")) {
+         return AsyncDrawable(cleanPath)
+       }
 diff --git a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/EnrichedTextInputView.kt b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/EnrichedTextInputView.kt
-index 023cc20..4bebfe9 100644
+index 023cc20..0d050ea 100644
 --- a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/EnrichedTextInputView.kt
 +++ b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/EnrichedTextInputView.kt
-@@ -564,14 +564,12 @@ class EnrichedTextInputView :
+@@ -284,7 +284,53 @@ class EnrichedTextInputView :
+   }
+ 
+   // https://github.com/facebook/react-native/blob/36df97f500aa0aa8031098caf7526db358b6ddc1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/views/textinput/ReactEditText.kt#L295C1-L296C1
++  private var articleTouchX = 0f
++  private var articleTouchY = 0f
++  private var articleTouchMoved = false
++
+   override fun onTouchEvent(ev: MotionEvent): Boolean {
++    if (ev.action == MotionEvent.ACTION_DOWN) {
++      articleTouchX = ev.x
++      articleTouchY = ev.y
++      articleTouchMoved = false
++    } else if (ev.action == MotionEvent.ACTION_MOVE &&
++      (kotlin.math.abs(ev.x - articleTouchX) > 12 * resources.displayMetrics.density ||
++       kotlin.math.abs(ev.y - articleTouchY) > 12 * resources.displayMetrics.density)) {
++      articleTouchMoved = true
++    } else if (ev.action == MotionEvent.ACTION_UP && !articleTouchMoved) {
++      val current = text
++      val textLayout = layout
++      if (current != null && textLayout != null) {
++        val x = ev.x - totalPaddingLeft + scrollX
++        val y = ev.y - totalPaddingTop + scrollY
++        if (y >= 0 && y < textLayout.height) {
++          val line = textLayout.getLineForVertical(y.toInt())
++          val offset = textLayout.getOffsetForHorizontal(line, x)
++          val spans = current.getSpans(maxOf(0, offset - 1), minOf(current.length, offset + 1), com.swmansion.enriched.common.spans.EnrichedImageSpan::class.java)
++          for (span in spans) {
++            val uri = span.source ?: continue
++            if (!uri.startsWith("picart-article://card/")) continue
++            val start = current.getSpanStart(span)
++            val end = current.getSpanEnd(span)
++            val left = textLayout.getPrimaryHorizontal(start)
++            val right = left + span.drawable.bounds.width()
++            if (x < left || x > right) continue
++            val reactContext = context as ReactContext
++            val location = IntArray(2)
++            getLocationInWindow(location)
++            val density = resources.displayMetrics.density
++            UIManagerHelper.getEventDispatcherForReactTag(reactContext, id)?.dispatchEvent(
++              com.swmansion.enriched.textinput.events.OnLinkDetectedEvent(
++                UIManagerHelper.getSurfaceId(reactContext), id, "picart-card-tap", uri,
++                start - current.zwsCountBefore(start), end - current.zwsCountBefore(end), experimentalSynchronousEvents,
++                ((location[0] + ev.x) / density).toDouble(), ((location[1] + ev.y) / density).toDouble(),
++              ),
++            )
++            return true
++          }
++        }
++      }
++    }
+     when (ev.action) {
+       MotionEvent.ACTION_DOWN -> {
+         detectScrollMovement = true
+@@ -564,14 +610,12 @@ class EnrichedTextInputView :
      // This ensured that newly created spans will take the new font size into account
      htmlStyle.invalidateStyles()
      layoutManager.invalidateLayout()
@@ -411,7 +593,7 @@ index 023cc20..4bebfe9 100644
    }
  
    private fun applyLineSpacing() {
-@@ -1005,6 +1003,30 @@ class EnrichedTextInputView :
+@@ -1005,6 +1049,30 @@ class EnrichedTextInputView :
      selection?.validateStyles()
    }
  
@@ -442,7 +624,7 @@ index 023cc20..4bebfe9 100644
    fun requestHTML(requestId: Int) {
      val html =
        try {
-@@ -1031,33 +1053,6 @@ class EnrichedTextInputView :
+@@ -1031,33 +1099,6 @@ class EnrichedTextInputView :
      }
    }
  
@@ -476,7 +658,7 @@ index 023cc20..4bebfe9 100644
    private fun isHeadingBold(
      style: HtmlStyle,
      span: EnrichedInputSpan,
-@@ -1119,7 +1114,6 @@ class EnrichedTextInputView :
+@@ -1119,7 +1160,6 @@ class EnrichedTextInputView :
        }
      }
      layoutManager.invalidateLayout()
@@ -516,6 +698,28 @@ index 9dcbb82..d012f5f 100644
    override fun measure(
      context: Context,
      localData: ReadableMap?,
+diff --git a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/events/OnLinkDetectedEvent.kt b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/events/OnLinkDetectedEvent.kt
+index 7292074..4abae12 100644
+--- a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/events/OnLinkDetectedEvent.kt
++++ b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/events/OnLinkDetectedEvent.kt
+@@ -12,6 +12,8 @@ class OnLinkDetectedEvent(
+   private val start: Int,
+   private val end: Int,
+   private val experimentalSynchronousEvents: Boolean,
++  private val anchorX: Double? = null,
++  private val anchorY: Double? = null,
+ ) : Event<OnLinkDetectedEvent>(surfaceId, viewId) {
+   override fun getEventName(): String = EVENT_NAME
+ 
+@@ -21,6 +23,8 @@ class OnLinkDetectedEvent(
+     eventData.putString("url", url)
+     eventData.putInt("start", start)
+     eventData.putInt("end", end)
++    anchorX?.let { eventData.putDouble("anchorX", it) }
++    anchorY?.let { eventData.putDouble("anchorY", it) }
+     return eventData
+   }
+ 
 diff --git a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/spans/EnrichedLineHeightSpan.kt b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/spans/EnrichedLineHeightSpan.kt
 index ddaeb7a..0395c57 100644
 --- a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/spans/EnrichedLineHeightSpan.kt
@@ -777,8 +981,24 @@ index dc8d346..f9a68e5 100644
 +    )
 +  }
  }
+diff --git a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/styles/ParametrizedStyles.kt b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/styles/ParametrizedStyles.kt
+index 387eec3..4c59691 100644
+--- a/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/styles/ParametrizedStyles.kt
++++ b/node_modules/react-native-enriched-html/android/src/main/java/com/swmansion/enriched/textinput/styles/ParametrizedStyles.kt
+@@ -64,6 +64,11 @@ class ParametrizedStyles(
+     }
+ 
+     val spanEnd = start + text.length
++    if (text.isEmpty()) {
++      view.selection?.validateStyles()
++      isSettingLinkSpan = false
++      return
++    }
+     val span = EnrichedInputLinkSpan(url, view.htmlStyle, true)
+     val (safeStart, safeEnd) = spannable.getSafeSpanBoundaries(start, spanEnd)
+     spannable.setSpan(span, safeStart, safeEnd, EnrichedSpanFlags.forSpan(span))
 diff --git a/node_modules/react-native-enriched-html/ios/EnrichedTextInputView.mm b/node_modules/react-native-enriched-html/ios/EnrichedTextInputView.mm
-index a899aa6..f02ec4f 100644
+index a899aa6..74e04f8 100644
 --- a/node_modules/react-native-enriched-html/ios/EnrichedTextInputView.mm
 +++ b/node_modules/react-native-enriched-html/ios/EnrichedTextInputView.mm
 @@ -661,6 +661,18 @@ Class<RCTComponentViewProtocol> EnrichedTextInputViewCls(void) {
@@ -903,6 +1123,44 @@ index a899aa6..f02ec4f 100644
    }
  }
  
+@@ -1387,11 +1451,19 @@ Class<RCTComponentViewProtocol> EnrichedTextInputViewCls(void) {
+     _recentlyActiveLinkData = linkData;
+     _recentlyActiveLinkRange = range;
+ 
++    CGPoint anchor = CGPointZero;
++    if ([linkData.text isEqualToString:@"picart-card-tap"]) {
++      NSUInteger glyph = [textView.layoutManager glyphIndexForCharacterAtIndex:range.location];
++      CGRect bounds = [textView.layoutManager boundingRectForGlyphRange:NSMakeRange(glyph, 1) inTextContainer:textView.textContainer];
++      anchor = [textView convertPoint:CGPointMake(CGRectGetMidX(bounds) + textView.textContainerInset.left, CGRectGetMinY(bounds) + textView.textContainerInset.top) toView:nil];
++    }
+     emitter->onLinkDetected({
+         .text = [linkData.text toCppString],
+         .url = [linkData.url toCppString],
+         .start = static_cast<int>(range.location),
+         .end = static_cast<int>(range.location + range.length),
++        .anchorX = static_cast<float>(anchor.x),
++        .anchorY = static_cast<float>(anchor.y),
+     });
+   }
+ }
+@@ -2079,6 +2151,17 @@ Class<RCTComponentViewProtocol> EnrichedTextInputViewCls(void) {
+ - (void)onTextBlockTap:(TextBlockTapGestureRecognizer *)gr {
+   if (gr.state != UIGestureRecognizerStateEnded)
+     return;
++  if (gr.tapKind == TextBlockTapKindArticle) {
++    NSUInteger index = gr.characterIndex;
++    if (index >= textView.textStorage.length) return;
++    ImageAttachment *attachment = [textView.textStorage attribute:NSAttachmentAttributeName atIndex:index effectiveRange:nil];
++    if (![attachment isKindOfClass:[ImageAttachment class]]) return;
++    LinkData *data = [[LinkData alloc] init];
++    data.text = @"picart-card-tap";
++    data.url = attachment.imageData.uri;
++    [self emitOnLinkDetectedEvent:data range:NSMakeRange(index, 1)];
++    return;
++  }
+   if (![self->textView isFirstResponder]) {
+     [self->textView becomeFirstResponder];
+   }
 diff --git a/node_modules/react-native-enriched-html/ios/extensions/CssStyleUtils.h b/node_modules/react-native-enriched-html/ios/extensions/CssStyleUtils.h
 new file mode 100644
 index 0000000..f496886
@@ -1116,6 +1374,32 @@ index 0000000..f0d9fec
 +}
 +
 +@end
+diff --git a/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.cpp b/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.cpp
+index 26fa754..d332be5 100644
+--- a/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.cpp
++++ b/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.cpp
+@@ -198,6 +198,8 @@ void EnrichedTextInputViewEventEmitter::onLinkDetected(OnLinkDetected event) con
+ payload.setProperty(runtime, "url", event.url);
+ payload.setProperty(runtime, "start", event.start);
+ payload.setProperty(runtime, "end", event.end);
++payload.setProperty(runtime, "anchorX", event.anchorX);
++payload.setProperty(runtime, "anchorY", event.anchorY);
+     return payload;
+   });
+ }
+diff --git a/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.h b/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.h
+index 0da8313..daad8cb 100644
+--- a/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.h
++++ b/node_modules/react-native-enriched-html/ios/generated/ReactCodegen/ReactNativeEnrichedSpec/EventEmitters.h
+@@ -175,6 +175,8 @@ class EnrichedTextInputViewEventEmitter : public ViewEventEmitter {
+     std::string url;
+     int start;
+     int end;
++    float anchorX;
++    float anchorY;
+     };
+ 
+   struct OnMentionDetected {
 diff --git a/node_modules/react-native-enriched-html/ios/htmlParser/HtmlParser.mm b/node_modules/react-native-enriched-html/ios/htmlParser/HtmlParser.mm
 index 0ed3d87..89972fc 100644
 --- a/node_modules/react-native-enriched-html/ios/htmlParser/HtmlParser.mm
@@ -1379,6 +1663,94 @@ index 008f0fc..7a25cfa 100644
  @interface EnrichedTextBoldStyle : BoldStyle
  @end
  
+diff --git a/node_modules/react-native-enriched-html/ios/interfaces/ImageAttachment.mm b/node_modules/react-native-enriched-html/ios/interfaces/ImageAttachment.mm
+index c852966..8f2ac43 100644
+--- a/node_modules/react-native-enriched-html/ios/interfaces/ImageAttachment.mm
++++ b/node_modules/react-native-enriched-html/ios/interfaces/ImageAttachment.mm
+@@ -73,6 +73,83 @@ static NSCache<NSString *, UIImage *> *ImageAttachmentCache(void) {
+ }
+ 
+ - (void)loadAsync {
++  if ([self.uri hasPrefix:@"picart-article://card/"]) {
++    NSString *encoded = [self.uri substringFromIndex:[@"picart-article://card/" length]];
++    NSData *json = [[encoded stringByRemovingPercentEncoding] dataUsingEncoding:NSUTF8StringEncoding];
++    NSDictionary *card = json ? [NSJSONSerialization JSONObjectWithData:json options:0 error:nil] : nil;
++    if (![card isKindOfClass:[NSDictionary class]]) return;
++    NSArray *posts = [card[@"posts"] isKindOfClass:[NSArray class]] ? card[@"posts"] : @[card];
++    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
++      NSMutableDictionary *images = [NSMutableDictionary dictionary];
++      for (NSDictionary *post in posts) {
++      for (NSString *key in @[@"cover", @"authorAvatar"]) {
++        NSString *value = post[key];
++        if (![value isKindOfClass:[NSString class]] ||
++            !([value hasPrefix:@"https://"] || [value hasPrefix:@"http://"])) continue;
++        NSURLRequest *request = [NSURLRequest requestWithURL:[NSURL URLWithString:value]
++                                              cachePolicy:NSURLRequestReturnCacheDataElseLoad timeoutInterval:8];
++        dispatch_semaphore_t signal = dispatch_semaphore_create(0);
++        [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *bytes, NSURLResponse *response, NSError *error) {
++          UIImage *image = bytes ? [UIImage imageWithData:bytes] : nil;
++          if (image) images[value] = image;
++          dispatch_semaphore_signal(signal);
++        }] resume];
++        dispatch_semaphore_wait(signal, DISPATCH_TIME_FOREVER);
++      }
++      }
++      dispatch_async(dispatch_get_main_queue(), ^{
++        BOOL dark = [card[@"dark"] boolValue];
++        CGSize size = CGSizeMake(MAX(self.width, 120), MAX(self.height, 84));
++        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size];
++        UIImage *image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
++          [(dark ? [UIColor colorWithWhite:0.16 alpha:1] : [UIColor colorWithWhite:0.95 alpha:1]) setFill];
++          [[UIBezierPath bezierPathWithRoundedRect:(CGRect){CGPointZero,size} cornerRadius:8] fill];
++          [[UIBezierPath bezierPathWithRoundedRect:(CGRect){CGPointZero,size} cornerRadius:8] addClip];
++          for (NSUInteger index = 0; index < posts.count; index++) {
++          NSDictionary *card = posts[index];
++          CGContextSaveGState(context.CGContext);
++          CGContextTranslateCTM(context.CGContext, 0, index * 84);
++          if (index > 0) {
++            [(dark ? [UIColor darkGrayColor] : [UIColor colorWithWhite:0.88 alpha:1]) setFill];
++            UIRectFill(CGRectMake(12,0,size.width-24,1));
++          }
++          void (^drawImage)(NSString *, CGRect, CGFloat) = ^(NSString *key, CGRect rect, CGFloat radius) {
++            CGContextSaveGState(context.CGContext);
++            [[UIBezierPath bezierPathWithRoundedRect:rect cornerRadius:radius] addClip];
++            [(dark ? [UIColor darkGrayColor] : [UIColor colorWithWhite:0.88 alpha:1]) setFill];
++            UIRectFill(rect);
++            UIImage *source = images[card[key] ?: @""];
++            if (source && source.size.width > 0 && source.size.height > 0) {
++              CGFloat factor = MAX(rect.size.width/source.size.width,rect.size.height/source.size.height);
++              CGSize target = CGSizeMake(source.size.width*factor,source.size.height*factor);
++              [source drawInRect:CGRectMake(CGRectGetMidX(rect)-target.width/2,CGRectGetMidY(rect)-target.height/2,target.width,target.height)];
++            }
++            CGContextRestoreGState(context.CGContext);
++          };
++          drawImage(@"cover", CGRectMake(12,12,80,60), 8);
++          drawImage(@"authorAvatar", CGRectMake(100,51,18,18), 9);
++          NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
++          style.lineBreakMode = NSLineBreakByTruncatingTail;
++          UIColor *fg = dark ? [UIColor whiteColor] : [UIColor colorWithWhite:0.13 alpha:1];
++          UIColor *secondary = dark ? [UIColor lightGrayColor] : [UIColor grayColor];
++          NSString *title = [card[@"title"] isKindOfClass:[NSString class]] ? card[@"title"] : @"";
++          [title drawInRect:CGRectMake(100,16,MAX(size.width-112,1),24) withAttributes:@{NSFontAttributeName:[UIFont systemFontOfSize:14 weight:UIFontWeightMedium],NSForegroundColorAttributeName:fg,NSParagraphStyleAttributeName:style}];
++          NSString *views = [card[@"views"] description] ?: @"0";
++          NSDictionary *meta = @{NSFontAttributeName:[UIFont systemFontOfSize:12],NSForegroundColorAttributeName:secondary,NSParagraphStyleAttributeName:style};
++          CGFloat countWidth = [views sizeWithAttributes:meta].width;
++          [views drawInRect:CGRectMake(size.width-12-countWidth,52,countWidth,18) withAttributes:meta];
++          NSString *author = [card[@"authorName"] isKindOfClass:[NSString class]] ? card[@"authorName"] : @"";
++          [author drawInRect:CGRectMake(124,52,MAX(size.width-146-countWidth,1),18) withAttributes:meta];
++          CGContextRestoreGState(context.CGContext);
++          }
++        }];
++        [ImageAttachmentCache() setObject:image forKey:self.uri];
++        self.storedAnimatedImage = image;
++        [self notifyUpdate];
++      });
++    });
++    return;
++  }
+   NSURL *url = [NSURL URLWithString:self.uri];
+   if (!url) {
+     self.storedAnimatedImage = [UIImage systemImageNamed:@"photo"];
 diff --git a/node_modules/react-native-enriched-html/ios/interfaces/StyleHeaders.h b/node_modules/react-native-enriched-html/ios/interfaces/StyleHeaders.h
 index aca5d4a..df548ef 100644
 --- a/node_modules/react-native-enriched-html/ios/interfaces/StyleHeaders.h
@@ -1888,6 +2260,54 @@ index 8382692..7f13d12 100644
    ];
  
    NSMutableDictionary *dict = [NSMutableDictionary new];
+diff --git a/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.h b/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.h
+index b9f5f48..1a80e15 100644
+--- a/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.h
++++ b/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.h
+@@ -1,6 +1,7 @@
+ typedef NS_ENUM(NSInteger, TextBlockTapKind) {
+   TextBlockTapKindNone = 0,
+   TextBlockTapKindCheckbox,
++  TextBlockTapKindArticle,
+ };
+ 
+ @class EnrichedTextInputView;
+diff --git a/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.mm b/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.mm
+index 16f6d23..6d98d6e 100644
+--- a/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.mm
++++ b/node_modules/react-native-enriched-html/ios/utils/TextBlockTapGestureRecognizer.mm
+@@ -1,6 +1,7 @@
+ #import "TextBlockTapGestureRecognizer.h"
+ #import "CheckboxHitTestUtils.h"
+ #import "EnrichedTextInputView.h"
++#import "ImageAttachment.h"
+ 
+ @implementation TextBlockTapGestureRecognizer {
+   TextBlockTapKind _tapKind;
+@@ -41,6 +42,23 @@
+ 
+   UITouch *touch = touches.anyObject;
+   CGPoint point = [touch locationInView:self.input->textView];
++  UITextView *view = self.input->textView;
++  CGPoint containerPoint = CGPointMake(point.x - view.textContainerInset.left, point.y - view.textContainerInset.top);
++  NSUInteger glyph = [view.layoutManager glyphIndexForPoint:containerPoint inTextContainer:view.textContainer];
++  if (glyph < view.layoutManager.numberOfGlyphs) {
++    NSUInteger index = [view.layoutManager characterIndexForGlyphAtIndex:glyph];
++    if (index < view.textStorage.length) {
++      id attachment = [view.textStorage attribute:NSAttachmentAttributeName atIndex:index effectiveRange:nil];
++      CGRect bounds = [view.layoutManager boundingRectForGlyphRange:NSMakeRange(glyph, 1) inTextContainer:view.textContainer];
++      if ([attachment isKindOfClass:[ImageAttachment class]] &&
++          [((ImageAttachment *)attachment).imageData.uri hasPrefix:@"picart-article://card/"] && CGRectContainsPoint(bounds, containerPoint)) {
++        _tapKind = TextBlockTapKindArticle;
++        _characterIndex = index;
++        [super touchesBegan:touches withEvent:event];
++        return;
++      }
++    }
++  }
+   NSInteger checkboxIndex =
+       [CheckboxHitTestUtils hitTestCheckboxAtPoint:point inInput:self.input];
+ 
 diff --git a/node_modules/react-native-enriched-html/lib/module/native/EnrichedTextInput.js b/node_modules/react-native-enriched-html/lib/module/native/EnrichedTextInput.js
 index cb357ee..4e072b1 100644
 --- a/node_modules/react-native-enriched-html/lib/module/native/EnrichedTextInput.js
@@ -1990,10 +2410,19 @@ index feffab4..3155343 100644
  
    const handleMentionEvent = (e: NativeSyntheticEvent<OnMentionEvent>) => {
 diff --git a/node_modules/react-native-enriched-html/src/spec/EnrichedTextInputNativeComponent.ts b/node_modules/react-native-enriched-html/src/spec/EnrichedTextInputNativeComponent.ts
-index 20e9d12..b0084b6 100644
+index 20e9d12..5492861 100644
 --- a/node_modules/react-native-enriched-html/src/spec/EnrichedTextInputNativeComponent.ts
 +++ b/node_modules/react-native-enriched-html/src/spec/EnrichedTextInputNativeComponent.ts
-@@ -482,6 +482,13 @@ interface NativeCommands {
+@@ -131,6 +131,8 @@ export interface OnLinkDetected {
+   url: string;
+   start: Int32;
+   end: Int32;
++  anchorX: Float;
++  anchorY: Float;
+ }
+ 
+ export interface OnMentionDetectedInternal {
+@@ -482,6 +484,13 @@ interface NativeCommands {
      viewRef: React.ElementRef<ComponentType>,
      alignment: string
    ) => void;
@@ -2007,7 +2436,7 @@ index 20e9d12..b0084b6 100644
  }
  
  export const Commands: NativeCommands = codegenNativeCommands<NativeCommands>({
-@@ -516,6 +523,9 @@ export const Commands: NativeCommands = codegenNativeCommands<NativeCommands>({
+@@ -516,6 +525,9 @@ export const Commands: NativeCommands = codegenNativeCommands<NativeCommands>({
      'addMention',
      'requestHTML',
      'setTextAlignment',

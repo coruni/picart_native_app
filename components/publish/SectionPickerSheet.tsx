@@ -4,6 +4,7 @@ import HugeIcon from "@/components/ui/HugeIcon";
 import ThemedText from "@/components/ui/ThemedText";
 import { useSheetBackHandler } from "@/hooks/useSheetBackHandler";
 import { useTheme } from "@/hooks/useTheme";
+import { getImageUrl } from "@/lib/image";
 import type { ParentCategory } from "@/store/categoryStore";
 import {
   BottomSheetBackdrop,
@@ -40,7 +41,7 @@ interface SectionPickerSheetProps {
   onSelect: (value: string) => void;
 }
 
-type SectionChild = ParentCategory["children"][number];
+type SectionChild = NonNullable<ParentCategory["children"]>[number];
 
 const HANDLE_HEIGHT = 28;
 const SHEET_HEIGHT_RATIO = 0.6;
@@ -66,7 +67,7 @@ const SectionPickerSheet = forwardRef<
   const { height: windowHeight } = useWindowDimensions();
   const sheetRef = useRef<BottomSheetModal>(null);
   const sheetBack = useSheetBackHandler(sheetRef);
-  const [activeParentId, setActiveParentId] = useState<number | null>(null);
+  const [activeParentId, setActiveParentId] = useState<string | null>(null);
 
   // 固定默认高度（60% 屏高），切换主板块时面板高度保持恒定，左右两列各自在固定视口内滚动
   const sheetHeight = useMemo(
@@ -129,8 +130,8 @@ const SectionPickerSheet = forwardRef<
     : [];
 
   const handleSelect = useCallback(
-    (id: number) => {
-      onSelect(String(id));
+    (id?: string) => {
+      onSelect(String(id ?? ""));
       sheetRef.current?.dismiss();
     },
     [onSelect],
@@ -187,7 +188,7 @@ const SectionPickerSheet = forwardRef<
                   key={parent.id}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
-                  onPress={() => setActiveParentId(parent.id)}
+                  onPress={() => setActiveParentId(parent.id ?? null)}
                   style={styles.railItem}
                 >
                   <View
@@ -198,7 +199,7 @@ const SectionPickerSheet = forwardRef<
                   >
                     <AsyncImage
                       source={
-                        parent.avatar ? { uri: parent.avatar } : MenuPng
+                        getImageUrl(parent.avatar, "large") || MenuPng
                       }
                       style={styles.railAvatar}
                       contentFit="cover"
@@ -230,7 +231,9 @@ const SectionPickerSheet = forwardRef<
 
             {sections.map((section) => {
               const active = String(section.id) === selectedValue;
-              const avatarUri = section.avatar || activeParent?.avatar;
+              const avatarUri =
+                getImageUrl(section.avatar, "large") ||
+                getImageUrl(activeParent?.avatar, "large");
 
               return (
                 <Pressable
@@ -253,7 +256,7 @@ const SectionPickerSheet = forwardRef<
                   />
                   <View style={styles.sectionText}>
                     <ThemedText
-                      size={16}
+                      size={14}
                       fontWeight="600"
                       color={active ? "#ffffff" : theme.foreground}
                       numberOfLines={2}
@@ -262,7 +265,7 @@ const SectionPickerSheet = forwardRef<
                     </ThemedText>
                     {section.description ? (
                       <ThemedText
-                        size={12}
+                        size={11}
                         color={
                           active ? "rgba(255,255,255,0.78)" : theme.secondary
                         }
@@ -350,14 +353,14 @@ const styles = StyleSheet.create({
   railAvatarWrap: {
     width: 52,
     height: 52,
-    borderRadius: 14,
+    borderRadius: 10,
     borderWidth: 1,
     padding: 4,
   },
   railAvatar: {
     width: "100%",
     height: "100%",
-    borderRadius: 12,
+    borderRadius: 8,
   },
   railCaret: {
     position: "absolute",
@@ -384,14 +387,14 @@ const styles = StyleSheet.create({
   sectionItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    padding: 12,
-    borderRadius: 14,
+    gap: 10,
+    padding: 10,
+    borderRadius: 10,
   },
   sectionAvatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
   },
   sectionText: {
     flex: 1,

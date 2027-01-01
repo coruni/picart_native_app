@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Staring",
+    "CFBundleName": "Staring"
+  },
+  "android": {
+    "app_name": "Staring"
+  }
+}

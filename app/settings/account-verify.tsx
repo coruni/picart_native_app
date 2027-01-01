@@ -1,7 +1,7 @@
 import { api } from "@/api";
 import type {
   ApplyCertificationDtoTypeEnum,
-  UserCertificationControllerGetMyCertificationStatus200ResponseData,
+  DtoCertificationDto,
 } from "@/api/generated";
 import {
   SettingsRow,
@@ -15,6 +15,7 @@ import { FloatInput } from "@/components/ui/FloatInput";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
+import { isHandledApiError } from "@/lib/apiMessage";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect, useNavigation } from "expo-router";
 import { useCallback, useLayoutEffect, useState } from "react";
@@ -32,7 +33,7 @@ type VerifyType = "official" | "creator";
 type ApplicationStatus = "PENDING" | "APPROVED" | "REJECTED" | "REVOKED";
 type LoadState = "loading" | "ready" | "error";
 
-type Application = UserCertificationControllerGetMyCertificationStatus200ResponseData;
+type Application = DtoCertificationDto;
 
 const SLOGAN_MAX = 80;
 const DESCRIPTION_MAX = 500;
@@ -89,8 +90,7 @@ export default function AccountVerifyScreen() {
 
   const loadStatus = useCallback(async () => {
     try {
-      const response =
-        await api.userCertificationControllerGetMyCertificationStatus();
+      const response = await api.userControllerGetMyCertification();
       const data = response.data.data;
       setApplication(data && data.id ? data : null);
       setLoadState("ready");
@@ -133,8 +133,8 @@ export default function AccountVerifyScreen() {
       const [url] = await uploadCommentImages([asset]);
       if (!url) throw new Error("empty upload result");
       setMaterials((current) => [...current, url]);
-    } catch {
-      setError(t("accountSettingPage.certify.uploadFailed"));
+    } catch (error) {
+      if (!isHandledApiError(error)) setError(t("accountSettingPage.certify.uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -166,21 +166,23 @@ export default function AccountVerifyScreen() {
 
     setSubmitting(true);
     try {
-      await api.userCertificationControllerApply({
-        type: resolveApplyType(verifyType),
-        organizationName: trimmedOrg || undefined,
-        realName: trimmedRealName || undefined,
-        slogan: trimmedSlogan || undefined,
-        description: trimmedDescription,
-        materials,
+      await api.userControllerApply({
+        dtoApplyCertificationRequest: {
+          type: resolveApplyType(verifyType),
+          organization_name: trimmedOrg || undefined,
+          real_name: trimmedRealName || undefined,
+          slogan: trimmedSlogan || undefined,
+          description: trimmedDescription,
+          materials,
+        },
       });
-      toast.show(t("accountSettingPage.certify.submitSuccess"));
       setOrganizationName("");
       setRealName("");
       setSlogan("");
       setDescription("");
       setMaterials([]);
       setLoadState("loading");
+      // 重读状态后页面自己会变成「审核中」，不用再弹提示
       await loadStatus();
     } catch (submitError) {
       const response = (
@@ -193,17 +195,10 @@ export default function AccountVerifyScreen() {
       )?.response;
 
       if (response?.status === 409) {
-        setError(t("accountSettingPage.certify.alreadyApplied"));
         // 服务端判定已有申请时立即回读，避免界面停留在可提交状态
         await loadStatus();
-      } else {
-        const message = response?.data?.message;
-        const resolved = Array.isArray(message) ? message[0] : message;
-        setError(
-          resolved?.trim()
-            ? resolved
-            : t("accountSettingPage.certify.submitFailed"),
-        );
+      } else if (!isHandledApiError(submitError)) {
+        setError(t("accountSettingPage.certify.submitFailed"));
       }
     } finally {
       setSubmitting(false);
@@ -274,10 +269,10 @@ export default function AccountVerifyScreen() {
             value={appliedType}
             showBorder
           />
-          {application.organizationName ? (
+          {application.organization_name ? (
             <SettingsRow
               label={t("accountSettingPage.certify.organizationLabel")}
-              value={application.organizationName}
+              value={application.organization_name}
               showBorder
             />
           ) : null}
@@ -290,7 +285,7 @@ export default function AccountVerifyScreen() {
           ) : null}
           <SettingsRow
             label={t("accountSettingPage.certify.submittedAt")}
-            value={formatDate(application.createdAt)}
+            value={formatDate(application.created_at)}
           />
         </SettingsSection>
 
@@ -342,15 +337,15 @@ export default function AccountVerifyScreen() {
           />
           <SettingsRow
             label={t("accountSettingPage.certify.submittedAt")}
-            value={formatDate(application?.createdAt)}
+            value={formatDate(application?.created_at)}
             showBorder={Boolean(
-              previousStatus === "REJECTED" && application?.reviewReason,
+              previousStatus === "REJECTED" && application?.review_reason,
             )}
           />
-          {previousStatus === "REJECTED" && application?.reviewReason ? (
+          {previousStatus === "REJECTED" && application?.review_reason ? (
             <View style={styles.reasonBox}>
               <ThemedText size={13} color={theme.danger} lineHeight={20}>
-                {application.reviewReason}
+                {application.review_reason}
               </ThemedText>
             </View>
           ) : null}

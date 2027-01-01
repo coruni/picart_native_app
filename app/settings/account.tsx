@@ -8,14 +8,13 @@ import {
   hasNextRow,
   SettingsSwitchRow,
 } from "@/components/settings/SettingsRows";
-import { toast } from "@/hooks/useToast";
 import { useAuthStore } from "@/store/authStore";
 import { router, useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 function readWatermarkFromStore(): boolean | null {
-  const value = useAuthStore.getState().user?.config?.watermarkEnabled;
+  const value = useAuthStore.getState().user?.config?.watermark_enabled;
   return typeof value === "boolean" ? value : null;
 }
 
@@ -43,7 +42,7 @@ export default function AccountSettingsScreen() {
       try {
         const response = await api.userControllerGetUserConfig();
         if (!active) return;
-        setWatermarkEnabled(Boolean(response.data?.data?.watermarkEnabled));
+        setWatermarkEnabled(Boolean(response.data?.data?.watermark_enabled));
       } catch {
         // 读取失败时落到「关闭」态，用户仍可手动开启
         if (active) setWatermarkEnabled(false);
@@ -63,13 +62,15 @@ export default function AccountSettingsScreen() {
 
       try {
         await api.userControllerUpdateUserConfig({
-          watermarkEnabled: nextValue,
+          dtoUpdateUserConfigRequest: {
+            watermark_enabled: nextValue,
+          },
         });
 
         // 回写 store，离开页面再进来时先显示新值
         const state = useAuthStore.getState();
         if (state.token && state.refreshToken && state.user) {
-          const patch = { watermarkEnabled: nextValue };
+          const patch = { watermark_enabled: nextValue };
           void state.setAuth(state.token, state.refreshToken, {
             ...state.user,
             config: { ...state.user.config, ...patch },
@@ -77,7 +78,6 @@ export default function AccountSettingsScreen() {
         }
       } catch {
         setWatermarkEnabled(previousValue);
-        toast.show(t("accountSettingPage.watermarkSaveFailed"));
       } finally {
         setSavingWatermark(false);
       }
@@ -108,10 +108,7 @@ export default function AccountSettingsScreen() {
 
   return (
     <SettingsScreen contentStyle={{ paddingTop: 16 }}>
-      <SettingsSection
-        title={t("accountSettingPage.manageSection")}
-        footer={t("accountSettingPage.manageFooter")}
-      >
+      <SettingsSection title={t("accountSettingPage.manageSection")}>
         {accountRows.map((row, index) => (
           <SettingsRow
             key={row.key}
@@ -123,10 +120,7 @@ export default function AccountSettingsScreen() {
         ))}
       </SettingsSection>
 
-      <SettingsSection
-        title={t("accountSettingPage.verifySection")}
-        footer={t("accountSettingPage.verifyFooter")}
-      >
+      <SettingsSection title={t("accountSettingPage.verifySection")}>
         {verifyRows.map((row, index) => (
           <SettingsRow
             key={row.key}
@@ -138,18 +132,24 @@ export default function AccountSettingsScreen() {
         ))}
       </SettingsSection>
 
-      <SettingsSection
-        title={t("accountSettingPage.watermarkSection")}
-        footer={t("accountSettingPage.watermarkFooter")}
-      >
+      <SettingsSection title={t("accountSettingPage.watermarkSection")}>
         <SettingsSwitchRow
           label={t("accountSettingPage.watermarkLabel")}
-          hint={t("accountSettingPage.watermarkHint")}
           checked={watermarkEnabled ?? false}
           loading={watermarkEnabled === null || savingWatermark}
           onCheckedChange={(checked) => {
             void handleToggleWatermark(checked);
           }}
+        />
+      </SettingsSection>
+
+      {/* 应用商店硬性要求：账号注销入口必须能在应用内直接找到 */}
+      <SettingsSection>
+        <SettingsRow
+          label={t("accountSettingPage.deletion.entry")}
+          destructive
+          chevron
+          onPress={() => router.push("/settings/account-deletion")}
         />
       </SettingsSection>
     </SettingsScreen>

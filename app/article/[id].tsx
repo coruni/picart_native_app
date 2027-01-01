@@ -3,6 +3,7 @@ import {
   isAuthRedirectedError,
 } from "@/api";
 import ArticleBottomBar from "@/components/article/ArticleBottomBar";
+import ArticleCollectionNav from "@/components/article/ArticleCollectionNav";
 import ArticleHeader from "@/components/article/ArticleHeader";
 import ArticleSwiper from "@/components/article/ArticleSwiper";
 import ArticleVideoPlayer from "@/components/article/ArticleVideoPlayer";
@@ -18,7 +19,7 @@ import {
   hasTranslatableContent,
   translateHtml,
 } from "@/lib/translate";
-import { resolveLanguage, useSettingsStore } from "@/store/settingsStore";
+import { useSettingsStore } from "@/store/settingsStore";
 import { router, useLocalSearchParams } from "expo-router";
 
 import MicroSoftPng from "@/assets/images/microsoft-color.png";
@@ -31,6 +32,7 @@ import AsyncImage from "@/components/ui/AsyncImage";
 import Loading from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { formatRelativeTime } from "@/lib/time";
+import { getImageUrl, hasImage } from "@/lib/image";
 import { useAuthStore } from "@/store/authStore";
 import type { ArticleData } from "@/types/article";
 import BanIcon from "@hugeicons/core-free-icons/BanIcon";
@@ -70,6 +72,11 @@ function getComparableArticleImageValue(image: ArticleData["images"][number]) {
   }
 
   return {
+    origin: image.origin,
+    large: image.large,
+    medium: image.medium,
+    small: image.small,
+    original: image.original,
     url: image.url,
     width: image.width,
     height: image.height,
@@ -86,8 +93,8 @@ function getArticleRenderSignature(article?: Partial<ArticleData>) {
     content: article.content ?? "",
     type: article.type ?? "",
     cover: article.cover ?? "",
-    videoUrl: article.videoUrl ?? "",
-    imageCount: article.imageCount ?? 0,
+    video_url: article.video_url ?? "",
+    image_count: (article.images ?? []).length,
     images: (article.images ?? []).map(getComparableArticleImageValue),
   });
 }
@@ -100,8 +107,8 @@ function getArticleAuthorSignature(author?: ArticleData["author"]) {
     username: author.username,
     nickname: author.nickname,
     avatar: author.avatar,
-    isFollowed: author.isFollowed,
-    equippedDecorations: author.equippedDecorations,
+    is_followed: author.is_followed,
+    equipped_decorations: author.equipped_decorations,
   });
 }
 
@@ -131,8 +138,8 @@ function mergeArticlePreservingContent(
           content: current.content,
           type: current.type,
           cover: current.cover,
-          videoUrl: current.videoUrl,
-          imageCount: current.imageCount,
+          video_url: current.video_url,
+          image_count: (current.images ?? []).length,
           images: current.images,
         }
       : {}),
@@ -220,7 +227,6 @@ export default function ArticleScreen() {
 
   // 自动翻译 HTML 正文
   const autoTranslate = useSettingsStore((s) => s.autoTranslate);
-  const appLang = useSettingsStore((s) => resolveLanguage(s.language));
   const [translatedContent, setTranslatedContent] = useState<string | null>(
     null,
   );
@@ -231,23 +237,25 @@ export default function ArticleScreen() {
   // 用户手动切换到原文视图（不清缓存，可随时切回译文）
   const [showingOriginal, setShowingOriginal] = useState(false);
 
-  // 文章语言和当前 UI 语言相同时不需要显示已翻译 banner
-  const articleLangMatchesUi =
-    detectedLang !== null
-      ? appLang.startsWith(detectedLang) || detectedLang.startsWith(appLang)
-      : false;
-  // 译文必须真的和原文不一样才算「翻译过」：纯数字 / 纯符号的标题和正文翻出来和原文完全相同，不能挂标语
+  // 只要标题或正文真的被换掉了，就得给用户一个切回原文的入口。
+  // 不看语言是否相同（以前用 detectedLang 和 appLang 比对来隐藏，混排文章被判成同语言时按钮会整个消失）；
+  // 也不靠「译文 !== 原文」比较 —— 换文章 / 内容刷新时两边可能不同步，漏掉标识比多显示烦人得多。
   const titleWasTranslated =
     titleTranslation !== null &&
     titleTranslation.trim() !== (currentArticle?.title ?? "").trim();
-  const contentWasTranslated =
-    translateStatus === "done" &&
-    translatedContent !== null &&
-    translatedContent !== (currentArticle?.content ?? "");
-  const showTranslateBanner =
-    (titleWasTranslated || contentWasTranslated) && !articleLangMatchesUi;
-  const contentFadeAnim = useRef(new Animated.Value(1)).current;
+  // "done" 由 translateHtml 的 translated 结论决定（有段落真的换了），不是靠字符串比对
+  const contentWasTranslated = translateStatus === "done" && translatedContent !== null;
+  const showTranslateBanner = titleWasTranslated || contentWasTranslated;
+  const [contentFadeAnim] = useState(() => new Animated.Value(1));
+  // 正在翻译中的内容（同一份内容不重复发请求）
   const translatingContentRef = useRef<string | null>(null);
+  // 已经翻译完成的内容（含确认无需翻译），效果里据它跳过重复翻译
+  const translatedSourceRef = useRef<string | null>(null);
+  // 失败重试次数（按内容计），同一份内容失败后最多再试一次，避免断网时无限重试
+  const translateRetryRef = useRef<{ source: string; count: number }>({
+    source: "",
+    count: 0,
+  });
 
   useEffect(() => {
     const html = currentArticle?.content;
@@ -268,12 +276,23 @@ export default function ArticleScreen() {
       setTranslateStatus("idle");
       setShowingOriginal(false);
       translatingContentRef.current = null;
+      translatedSourceRef.current = null;
+      translateRetryRef.current = { source: "", count: 0 };
       contentFadeAnim.setValue(1);
       return;
     }
 
-    // 同一篇文章已在翻译中或已完成，跳过
+    // 同一份内容正在翻译中就跳过。翻译结束后守卫会放开，失败才能重试。
     if (translatingContentRef.current === html) return;
+    // 这份内容已经翻完（成功或确认无需翻译），effect 因状态变化重跑时不必再来一遍
+    if (translatedSourceRef.current === html) return;
+    // 同一份内容失败过一次后允许自动重试一次；再失败就不再自动重试，避免断网时反复请求
+    if (
+      translateRetryRef.current.source === html &&
+      translateRetryRef.current.count >= 2
+    ) {
+      return;
+    }
     translatingContentRef.current = html;
     setShowingOriginal(false);
 
@@ -282,23 +301,42 @@ export default function ArticleScreen() {
     if (cachedTranslation !== null) {
       setTranslatedContent(cachedTranslation);
       setDetectedLang(getDetectedLang(html));
-      setTranslateStatus("done");
+      // 缓存里存的就是原文，说明这篇本来没有可翻内容
+      setTranslateStatus(cachedTranslation === html ? "idle" : "done");
+      translatedSourceRef.current = html;
+      translatingContentRef.current = null;
       return;
     }
 
     setTranslateStatus("loading");
 
     void translateHtml(html)
-      .then(({ html: translated, detectedLang: detected }) => {
+      .then(({ html: translated, detectedLang: detected, translated: didTranslate }) => {
         if (translatingContentRef.current !== html) return;
         setTranslatedContent(translated);
         setDetectedLang(detected);
-        setTranslateStatus("done");
+        // 以翻译函数自己的结论为准：它知道有没有段落真的被换掉
+        setTranslateStatus(didTranslate ? "done" : "idle");
+        translatedSourceRef.current = html;
       })
       .catch(() => {
         if (translatingContentRef.current !== html) return;
-        // 失败立即回到原文
+        // 失败回到原文；translatedSourceRef 保持为空，让 effect 有机会重试一次
         setTranslateStatus("error");
+        translateRetryRef.current = {
+          source: html,
+          count:
+            translateRetryRef.current.source === html
+              ? translateRetryRef.current.count + 1
+              : 1,
+        };
+      })
+      .finally(() => {
+        // 放开守卫：以前这里不清，一次失败之后 effect 再跑都会被拦住，
+        // 正文就永远停在原文（标题走 useTranslate 早就翻好了，看起来像「只翻了标题」）。
+        if (translatingContentRef.current === html) {
+          translatingContentRef.current = null;
+        }
       });
   }, [
     currentArticle?.content,
@@ -347,7 +385,7 @@ export default function ArticleScreen() {
 
       // 未命中缓存：仅触发数据请求，overlay 由 renderReady 控制
       try {
-        const { data } = await api.articleControllerFindOne(articleId);
+        const { data } = await api.articleControllerFindOne({ id: articleId });
         if (activeArticleIdRef.current !== articleId) return;
         if (data.data) {
           applyIncomingArticle(data.data as ArticleData);
@@ -414,7 +452,7 @@ export default function ArticleScreen() {
       <View style={{ aspectRatio: 16 / 9 }}>
         <AsyncImage
           cachePolicy={"disk"}
-          source={{ uri: currentArticle?.cover }}
+          source={{ uri: getImageUrl(currentArticle?.cover, "large") }}
           style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       </View>
@@ -435,7 +473,7 @@ export default function ArticleScreen() {
       if (!prev) return prev;
       const nextArticle = {
         ...prev,
-        commentCount: (prev.commentCount || 0) + 1,
+        commentCount: (prev.comment_count || 0) + 1,
       };
       articleStateRef.current = nextArticle;
       if (articleId) ArticleCache.set(articleId, nextArticle);
@@ -451,7 +489,7 @@ export default function ArticleScreen() {
       if (!prev) return prev;
       const nextArticle = {
         ...prev,
-        commentCount: Math.max(0, (prev.commentCount || 0) - 1),
+        commentCount: Math.max(0, (prev.comment_count || 0) - 1),
       };
       articleStateRef.current = nextArticle;
       if (articleId) ArticleCache.set(articleId, nextArticle);
@@ -468,13 +506,13 @@ export default function ArticleScreen() {
       updates: Partial<
         Pick<
           ArticleData,
-          | "isLiked"
+          | "is_liked"
           | "likes"
-          | "isFavorited"
-          | "favoriteCount"
-          | "commentCount"
-          | "reactionStats"
-          | "userReaction"
+          | "is_favorited"
+          | "favorite_count"
+          | "comment_count"
+          | "reaction_stats"
+          | "user_reaction"
         >
       >,
     ) => {
@@ -498,15 +536,17 @@ export default function ArticleScreen() {
   );
 
   const updateAuthorFollowState = useCallback(
-    (isFollowed: boolean) => {
-      setArticleAuthor((prev) => (prev ? { ...prev, isFollowed } : prev));
+    (followed: boolean) => {
+      // 字段是 DTO 的蛇形 is_followed：写成驼峰 isFollowed 只是往对象上加了个没人读的键，
+      // 界面依旧按旧值渲染，表现为点关注按钮没反应、要重新拉一次文章才变。
+      setArticleAuthor((prev) => (prev ? { ...prev, is_followed: followed } : prev));
       setArticle((prev) => {
         if (!prev?.author) return prev;
         const nextArticle = {
           ...prev,
           author: {
             ...prev.author,
-            isFollowed,
+            is_followed: followed,
           },
         };
         articleStateRef.current = nextArticle;
@@ -518,26 +558,26 @@ export default function ArticleScreen() {
   );
 
   const handleToggleFollow = useCallback(async () => {
-    if (Number(currentUserId) === Number(articleAuthor?.id)) {
+    // uid 是 UUID：Number() 两端都是 NaN，NaN === NaN 恒 false，判自己会一直判不出来
+    if (!!currentUserId && String(currentUserId) === String(articleAuthor?.id)) {
       showToast(t("article.cannotFollowSelf"));
       return;
     }
     if (!articleAuthor?.id || followLoading) return;
 
-    const nextFollowed = !articleAuthor.isFollowed;
+    const nextFollowed = !articleAuthor.is_followed;
     setFollowLoading(true);
     updateAuthorFollowState(nextFollowed);
 
     try {
       if (nextFollowed) {
-        await api.userControllerFollow(String(articleAuthor.id));
+        await api.userControllerFollow({ id: String(articleAuthor.id) });
       } else {
-        await api.userControllerUnfollow(String(articleAuthor.id));
+        await api.userControllerUnfollow({ id: String(articleAuthor.id) });
       }
     } catch (error) {
       updateAuthorFollowState(!nextFollowed);
       if (isAuthRedirectedError(error)) return;
-      showToast(t("article.actionFailed"));
     } finally {
       setFollowLoading(false);
     }
@@ -552,7 +592,7 @@ export default function ArticleScreen() {
 
   const articleTags = currentArticle?.tags ?? [];
 
-  const handleOpenTag = useCallback((tag: ArticleData["tags"][number]) => {
+  const handleOpenTag = useCallback((tag: NonNullable<ArticleData["tags"]>[number]) => {
     router.push(
       {
         pathname: "/topic/[id]",
@@ -583,14 +623,14 @@ export default function ArticleScreen() {
           }}
         >
           <ArticleVideoPlayer
-            videoUrl={currentArticle.videoUrl}
+            videoUrl={currentArticle.video_url}
             cover={currentArticle.cover}
           />
         </View>
       );
     }
 
-    if (currentArticle?.type === "mixed" && currentArticle.cover) {
+    if (currentArticle?.type === "mixed" && hasImage(currentArticle.cover)) {
       return renderCover();
     }
 
@@ -619,11 +659,14 @@ export default function ArticleScreen() {
   );
 
   // 视频文章：视频作为固定头部置于 ScrollView 上方（始终吸顶），此时 ScrollView 内少了媒体子节点，评论标签索引比普通文章少 1。
+  // 合集导航只在有合集时才挂进 children（没合集直接不渲染），节点数会变，索引得跟着算。
+  // 非视频：媒体 0 / 正文 1 / 话题 2 / [合集] / 统计 / 操作 / 分隔条 / 评论标签 → 6（有合集 7）；视频整体前移一位 → 5（有合集 6）。
   const isVideoArticle = currentArticle?.type === "video";
-  const stickyHeaderIndices = useMemo(
-    () => (isVideoArticle ? [5] : [6]),
-    [isVideoArticle],
-  );
+  const hasCollectionNav = !!currentArticle?.collection?.id;
+  const stickyHeaderIndices = useMemo(() => {
+    const labelIndex = (isVideoArticle ? 5 : 6) + (hasCollectionNav ? 1 : 0);
+    return [labelIndex];
+  }, [hasCollectionNav, isVideoArticle]);
 
   return (
     <SafeAreaView
@@ -640,7 +683,7 @@ export default function ArticleScreen() {
       />
 
       <View style={{ flex: 1, position: "relative" }}>
-        <Animated.View
+        {currentArticle && <Animated.View
           style={{
             flex: 1,
             opacity: fadeAnim,
@@ -765,6 +808,14 @@ export default function ArticleScreen() {
               ))}
             </View>
 
+            {/* 合集导航：文章被作者收进合集时才有数据，没有就整块不渲染 */}
+            {hasCollectionNav ? (
+              <ArticleCollectionNav
+                collection={currentArticle?.collection}
+                currentArticleId={articleId}
+              />
+            ) : null}
+
             {/* 统计 */}
 
             <View
@@ -785,7 +836,7 @@ export default function ArticleScreen() {
                 >
                   <HugeIcon icon={Clock01Icon} size={16} color={theme.secondary} />
                   <ThemedText size={12} color={theme.secondary}>
-                    {formatRelativeTime(currentArticle?.createdAt, t)}
+                    {formatRelativeTime(currentArticle?.created_at, t)}
                   </ThemedText>
                 </View>
                 <ThemedText
@@ -811,13 +862,13 @@ export default function ArticleScreen() {
                   gap: 4,
                 }}
               >
-                {currentArticle?.allowReprint ? (
+                {currentArticle?.allow_reprint ? (
                   <HugeIcon icon={Forward01Icon} size={16} color={theme.secondary} />
                 ) : (
                   <HugeIcon icon={BanIcon} size={16} color={theme.secondary} />
                 )}
                 <ThemedText size={12} color={theme.secondary}>
-                  {currentArticle?.allowReprint
+                  {currentArticle?.allow_reprint
                     ? t("article.allowReprint")
                     : t("article.notAllowReprint")}
                 </ThemedText>
@@ -844,7 +895,8 @@ export default function ArticleScreen() {
                   e.nativeEvent.layout.y - commentStickyHeaderHeight;
               }}
             >
-              <ArticleCommentList
+              {/* 正文完成首次布局后再挂评论，避免开页时同时渲染两个列表。 */}
+              {renderReady && <ArticleCommentList
                 articleId={articleId}
                 articleAuthorId={articleAuthor?.id}
                 refreshSignal={commentRefreshSignal}
@@ -852,10 +904,10 @@ export default function ArticleScreen() {
                 sortKey={commentSortKey}
                 onSortKeyChange={setCommentSortKey}
                 onCommentDeleted={handleCommentDeleted}
-              />
+              />}
             </View>
           </ScrollView>
-        </Animated.View>
+        </Animated.View>}
         {showLoading && (
           <View
             style={{
@@ -873,7 +925,7 @@ export default function ArticleScreen() {
       </View>
       {currentArticle && !showLoading && (
         <ArticleBottomBar
-          key={`${currentArticle.id}-${currentArticle.isLiked}-${currentArticle.likes}-${currentArticle.isFavorited}-${currentArticle.favoriteCount}-${currentArticle.commentCount}`}
+          key={`${currentArticle.id}-${currentArticle.is_liked}-${currentArticle.likes}-${currentArticle.is_favorited}-${currentArticle.favorite_count}-${currentArticle.comment_count}`}
           article={currentArticle}
           onScrollToComments={handleScrollToComments}
           onCommentSubmitted={handleCommentSubmitted}

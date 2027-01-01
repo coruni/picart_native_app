@@ -1,40 +1,52 @@
 {
   "expo": {
-    "name": "CeryLab",
-    "slug": "cerylab",
+    "name": "星环",
+    "locales": {
+      "en": "./locales/en/app.json",
+      "zh": "./locales/zh/app.json"
+    },
+    "slug": "staring-community",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "cerylab",
+    "scheme": "staring",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.cerylab.app",
+      "bundleIdentifier": "com.staring.community",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "需要访问相册以选择图片用于评论上传。"
+        "NSPhotoLibraryUsageDescription": "选择相册中的图片，用于设置头像、主页封面、发布内容与证照材料。",
+        "NSPhotoLibraryAddUsageDescription": "保存图片到相册。",
+        "NSCameraUsageDescription": "拍摄照片，用于设置头像、主页封面或上传内容。"
       }
     },
     "android": {
       "permissions": [
+        "CAMERA",
         "READ_MEDIA_IMAGES",
         "READ_MEDIA_VIDEO",
         "READ_EXTERNAL_STORAGE",
-        "POST_NOTIFICATIONS"
+        "WRITE_EXTERNAL_STORAGE",
+        "POST_NOTIFICATIONS",
+        "VIBRATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#F5F7FF",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/staring-adaptive.png",
+        "monochromeImage": "./assets/images/staring-adaptive.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.cerylab.app"
+      "package": "com.xboundless.community"
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/staring-logo.png"
     },
     "plugins": [
       "expo-router",
@@ -42,26 +54,41 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/staring-logo.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#F5F7FF",
           "dark": {
-            "image": "./assets/images/splash-icon-dark.png",
+            "image": "./assets/images/staring-logo.png",
             "backgroundColor": "#000000"
           }
         }
       ],
       [
+        "expo-media-library",
+        {
+          "photosPermission": "选择相册中的图片，用于设置头像、主页封面、发布内容与证照材料。",
+          "savePhotosPermission": "保存图片到相册。",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": [
+            "photo",
+            "video"
+          ]
+        }
+      ],
+      [
         "expo-image-picker",
         {
-          "photosPermission": "需要访问相册以选择图片用于评论上传。"
+          "photosPermission": "选择相册中的图片或视频，用于设置头像、主页封面、发布内容与证照材料。",
+          "cameraPermission": "拍摄照片，用于设置头像、主页封面或上传内容。",
+          "microphonePermission": false
         }
       ],
       "expo-secure-store",
       "expo-sqlite",
       "expo-video",
       "./plugins/withMedia3Pin",
+      "./plugins/withReleaseSigning",
       [
         "expo-notifications",
         {

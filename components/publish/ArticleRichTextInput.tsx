@@ -112,6 +112,9 @@ export default function ArticleRichTextInput({
       onLinkDetected={onLinkDetected}
       style={{
         minHeight: ARTICLE_EDITOR_MIN_HEIGHT,
+        // 短正文填满标题下方的空间，长正文仍按内容撑高。
+        flexGrow: 1,
+        flexShrink: 0,
         paddingVertical: 8,
         color: theme.foreground,
         // 正文 16 / 行高 26（1.6 倍）。

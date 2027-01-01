@@ -1,8 +1,8 @@
 import api from "@/api/client";
-import type { BannerControllerFindAll200ResponseDataDataInner } from "@/api/generated";
+import type { DtoBannerDto } from "@/api/generated";
 import AsyncImage from "@/components/ui/AsyncImage";
 import { useTheme } from "@/hooks/useTheme";
-import { normalizeImageUrl } from "@/lib/image";
+import { getImageUrl } from "@/lib/image";
 import { type Href, router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import PagerView from "react-native-pager-view";
 
-type Banner = BannerControllerFindAll200ResponseDataDataInner;
+type Banner = DtoBannerDto;
 
 interface HomeBannerProps {
   /** 每张 banner 停留时长（ms），默认 4000 */
@@ -113,7 +113,8 @@ export default function HomeBanner({
     api
       .bannerControllerFindActive()
       .then(({ data }) => {
-        const list = data.data ?? [];
+        // 这个接口后端回的是数组，spec 里写成了单个 BannerDto（见 docs/api-compat-handover.md）
+        const list = (data.data as unknown as DtoBannerDto[] | undefined) ?? [];
         if (list.length > 0) setBanners(shuffle(list));
       })
       .catch(() => {});
@@ -152,7 +153,7 @@ export default function HomeBanner({
   };
 
   const handlePress = useCallback((banner: Banner) => {
-    openBannerLink(banner.linkUrl);
+    openBannerLink(banner.link_url);
   }, []);
 
   if (!shouldRender) return null;
@@ -178,10 +179,10 @@ export default function HomeBanner({
               <Pressable
                 style={styles.page}
                 onPress={() => handlePress(banner)}
-                accessibilityRole={banner.linkUrl ? "button" : undefined}
+                accessibilityRole={banner.link_url ? "button" : undefined}
               >
                 <AsyncImage
-                  source={{ uri: normalizeImageUrl(banner.imageUrl) }}
+                  source={{ uri: getImageUrl(banner.image_url, "small") }}
                   style={styles.image}
                   contentFit="cover"
                   showLoading={i === 0}

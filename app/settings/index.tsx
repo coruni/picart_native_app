@@ -1,4 +1,3 @@
-import { api, getDeviceId, resetApiInstances } from "@/api";
 import {
   SettingsScreen,
   SettingsSection,
@@ -11,8 +10,8 @@ import {
 import { useConfirm } from "@/hooks/useConfirm";
 import { toast } from "@/hooks/useToast";
 import { clearAppCache, measureCache } from "@/lib/cache";
+import { signOut } from "@/lib/session";
 import { isVersionNewer } from "@/lib/version";
-import { clearAuth } from "@/store/authStore";
 import { useConfigStore } from "@/store/configStore";
 import Constants from "expo-constants";
 import { router, useNavigation } from "expo-router";
@@ -43,11 +42,12 @@ export default function SettingsScreenPage() {
   const { t } = useTranslation();
   const { confirm } = useConfirm();
   const navigation = useNavigation();
-  const config = useConfigStore((state) => state.config);
   const fetchConfig = useConfigStore((state) => state.fetchConfig);
-  const appName = config?.app_name ?? t("settingsPage.appFallbackName");
+  const appName = t("settingsPage.appFallbackName");
   const [cacheSize, setCacheSize] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: t("settingsPage.title") });
@@ -79,7 +79,6 @@ export default function SettingsScreenPage() {
         try {
           const snapshot = await clearAppCache();
           setCacheSize(snapshot.display);
-          toast.show(t("settingsPage.clearCacheSuccess"));
         } catch {
           toast.show(t("settingsPage.clearCacheFailed"));
         } finally {
@@ -90,48 +89,52 @@ export default function SettingsScreenPage() {
   }, [clearing, confirm, t]);
 
   const handleCheckUpdate = useCallback(async () => {
-    await fetchConfig();
-    const latest = useConfigStore.getState().config;
-    const latestVersion = latest?.app_android_version || latest?.app_version;
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      await fetchConfig();
+      const latest = useConfigStore.getState().config;
+      const latestVersion = latest?.app_android_version || latest?.app_version;
 
-    if (isVersionNewer(latestVersion, CURRENT_VERSION)) {
-      confirm({
-        title: t("settingsPage.updateAvailableTitle", { version: latestVersion }),
-        message: latest?.app_update_message || t("settingsPage.updateAvailableMessage"),
-        confirmText: t("settingsPage.updateConfirm"),
-        onConfirm: () => {
-          router.push("/settings/about");
-        },
-      });
-      return;
+      if (isVersionNewer(latestVersion, CURRENT_VERSION)) {
+        confirm({
+          title: t("settingsPage.updateAvailableTitle", { version: latestVersion }),
+          message: latest?.app_update_message || t("settingsPage.updateAvailableMessage"),
+          confirmText: t("settingsPage.updateConfirm"),
+          onConfirm: () => {
+            router.push("/settings/about");
+          },
+        });
+      }
+      // 已是最新不再弹提示：行内「检查中…」消失就代表查完了
+    } finally {
+      setCheckingUpdate(false);
     }
-
-    toast.show(t("settingsPage.updateLatest"));
-  }, [confirm, fetchConfig, t]);
+  }, [checkingUpdate, confirm, fetchConfig, t]);
 
   const handleLogout = useCallback(() => {
+    if (loggingOut) return;
     confirm({
       title: t("settingsPage.logoutTitle"),
       message: t("settingsPage.logoutMessage"),
       confirmText: t("settingsPage.logout"),
       onConfirm: async () => {
+        // 确认框一按就关，退出要清本地存储 + 通知服务端，中间有几帧白屏的空窗，按钮上挂个转圈说明在做事
+        setLoggingOut(true);
         try {
-          const deviceId = await getDeviceId();
-          await api.userControllerLogout(deviceId);
-        } catch {
-          // 服务端登出失败不阻塞本地退出
-        }
-        await clearAuth();
-        resetApiInstances();
+          await signOut();
 
-        // 退出后回首页，而不是留在「我的」：我的页会继续拉个人信息，没有 token 就是 401，又被送回登录页，在「我的 → 登录 → 我的」之间来回弹。
-        if (router.canDismiss()) {
-          router.dismissAll();
+          // 退出后回首页，而不是留在「我的」：我的页会继续拉个人信息，没有 token 就是 401，又被送回登录页，在「我的 → 登录 → 我的」之间来回弹。
+          if (router.canDismiss()) {
+            router.dismissAll();
+          }
+          router.replace("/");
+        } finally {
+          setLoggingOut(false);
         }
-        router.replace("/");
       },
     });
-  }, [confirm, t]);
+  }, [confirm, loggingOut, t]);
 
   const handlers: RowHandlers = {
     account: () => router.push("/settings/account"),
@@ -189,7 +192,10 @@ export default function SettingsScreenPage() {
       value:
         cacheSize === null ? t("settingsPage.cacheSizeUnknown") : cacheSize,
     },
-    update: { label: t("settingsPage.checkUpdate") },
+    update: {
+      label: t("settingsPage.checkUpdate"),
+      value: checkingUpdate ? t("settingsPage.checkingUpdate") : undefined,
+    },
     feedback: { label: t("settingsPage.feedback") },
     community: { label: t("settingsPage.communityGuidelines") },
     privacyPolicy: { label: t("settingsPage.privacyPolicy") },
@@ -219,6 +225,7 @@ export default function SettingsScreenPage() {
 
       <SettingsLogoutButton
         label={t("settingsPage.logout")}
+        loading={loggingOut}
         onPress={handleLogout}
       />
     </SettingsScreen>

@@ -5,9 +5,12 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**code** | **number** |  | [default to undefined]
-**message** | **string** |  | [default to undefined]
-**data** | [**ArticleControllerCheckFavoriteStatus200ResponseData**](ArticleControllerCheckFavoriteStatus200ResponseData.md) |  | [default to undefined]
+**data** | [**DtoFavoriteStatusDto**](DtoFavoriteStatusDto.md) |  | [optional] [default to undefined]
+**message** | **string** |  | [optional] [default to undefined]
+**message_args** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
+**status_code** | **number** |  | [optional] [default to undefined]
+**timestamp** | **number** |  | [optional] [default to undefined]
+**trace_id** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -15,9 +18,12 @@ Name | Type | Description | Notes
 import { ArticleControllerCheckFavoriteStatus200Response } from './api';
 
 const instance: ArticleControllerCheckFavoriteStatus200Response = {
-    code,
-    message,
     data,
+    message,
+    message_args,
+    status_code,
+    timestamp,
+    trace_id,
 };
 ```
 

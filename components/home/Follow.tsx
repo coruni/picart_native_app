@@ -1,8 +1,5 @@
-import {
-  api,
-  ArticleControllerFindAll200Response,
-  ArticleControllerFindAllTypeEnum,
-} from "@/api";
+import { api } from "@/api";
+import type { DtoArticleDto } from "@/api/generated";
 import ArticleCard from "@/components/article/ArticleCard";
 import { toArticleCardData } from "@/types/article";
 import ArticleCardSkeletonList from "@/components/article/ArticleCardSkeleton";
@@ -13,7 +10,7 @@ import ThemedText from "@/components/ui/ThemedText";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
@@ -24,7 +21,7 @@ import {
   View,
 } from "react-native";
 
-type ArticleData = ArticleControllerFindAll200Response["data"]["data"][number];
+type ArticleData = DtoArticleDto;
 
 export default function FollowScreen() {
   const { theme } = useTheme();
@@ -43,7 +40,6 @@ export default function FollowScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
-  const [topicsRefreshSignal, setTopicsRefreshSignal] = useState(0);
 
   const fetchData = useCallback(
     async (isRefresh = false) => {
@@ -63,14 +59,11 @@ export default function FollowScreen() {
       }
 
       try {
-        const { data: res } = await api.articleControllerFindAll(
-          pageRef.current,
-          limit,
-          undefined,
-          undefined,
-          ArticleControllerFindAllTypeEnum.Following,
-        );
-        const newData = res.data.data;
+        const { data: res } = await api.articleControllerFindAll({
+          page: pageRef.current,
+          limit: limit,
+        });
+        const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {
             if (isRefresh) return newData;
@@ -108,8 +101,8 @@ export default function FollowScreen() {
     return () => clearTimeout(task);
   }, [fetchData, isLoggedIn]);
 
+  // 下拉只刷新文章列表；顶部话题块常驻，不随下拉重新拉取（否则高度会反复变化）
   const onRefresh = useCallback(() => {
-    setTopicsRefreshSignal((current) => current + 1);
     fetchData(true);
   }, [fetchData]);
   const onEndReached = useCallback(() => {
@@ -124,13 +117,16 @@ export default function FollowScreen() {
   );
 
   const keyExtractor = useCallback(
-    (item: ArticleData) => item.id.toString(),
+    (item: ArticleData) => String(item.id ?? ""),
     [],
   );
 
   useRegisterScrollToTop("follow", () => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
   });
+
+  // 固定 header 元素：FollowTopics 常驻，下拉刷新不触发它重新挂载 / 重新请求
+  const listHeader = useMemo(() => <FollowTopics />, []);
 
   if (!isLoggedIn) {
     return (
@@ -176,9 +172,7 @@ export default function FollowScreen() {
       maxToRenderPerBatch={10}
       windowSize={10}
       removeClippedSubviews
-      ListHeaderComponent={
-        <FollowTopics refreshSignal={topicsRefreshSignal} />
-      }
+      ListHeaderComponent={listHeader}
       ListEmptyComponent={
         !initialLoading ? (
           <View style={styles.emptyWrap}>

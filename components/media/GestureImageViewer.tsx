@@ -1,25 +1,33 @@
 import {
   api,
-  ArticleLikeDtoReactionTypeEnum,
+  DtoArticleReactionRequestReactionTypeEnum,
   isAuthRedirectedError,
 } from "@/api";
+import { reactArticle } from "@/api/compat";
 import { ArticleData } from "@/types/article";
+import { TipBubble } from "@/constants/theme";
 import ShareModal from "@/components/article/ShareModal";
 import CommentComposerModal from "@/components/comment/CommentComposerModal";
+import ImageActionSheet, {
+  type ImageSaveState,
+} from "@/components/media/ImageActionSheet";
 import { useConfirm } from "@/hooks/useConfirm";
 import { ReportDismissHandle, ReportProvider } from "@/hooks/useReport";
 import { useTheme } from "@/hooks/useTheme";
 import { useTranslate } from "@/hooks/useTranslate";
 import { ensureLoggedInForAction } from "@/lib/authGate";
 import { getImageUrl } from "@/lib/image";
+import { saveImageToLibrary } from "@/lib/saveImage";
 import { useAuthStore } from "@/store/authStore";
-import type { ImageData } from "@/types/api";
+import type { ImageSource } from "@/lib/image";
 import {
   BottomSheetModal,
   BottomSheetModalProvider,
 } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
-import { useGlobalSearchParams, usePathname, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useOpenDetail } from "@/hooks/useOpenDetail";
+import { useRoute } from "expo-router";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
 import Message02Icon from "@hugeicons/core-free-icons/Message02Icon";
@@ -49,7 +57,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { GestureHandlerRootView, Gesture, GestureDetector } from "react-native-gesture-handler";
 import {
   GestureViewer,
   useGestureViewerEvent,
@@ -60,7 +68,7 @@ import { Avatar } from "../ui/Avatar";
 import ThemedText from "../ui/ThemedText";
 
 export type GestureImageViewerItem = {
-  imageData?: ImageData;
+  imageData?: ImageSource;
   previewUrl: string;
   viewerUrl: string;
   originalUrl?: string;
@@ -70,10 +78,10 @@ export type GestureImageViewerItem = {
 };
 
 export type GestureImageViewerAuthor = {
-  avatar?: string | null;
-  equippedDecorations?: {
+  avatar?: ImageSource;
+  equipped_decorations?: {
     AVATAR_FRAME?: {
-      imageUrl?: string | null;
+      image_url?: string | null;
     } | null;
   } | null;
 };
@@ -81,10 +89,10 @@ export type GestureImageViewerAuthor = {
 type GestureImageViewerVariant = "article" | "comment";
 
 type GestureImageViewerCommentAction = {
-  articleId?: string;
-  parentId?: number | string;
+  article_id?: string;
+  parent_id?: number | string;
   replyToName?: string;
-  isLiked?: boolean;
+  is_liked?: boolean;
   likeCount?: number;
   onLike?: () => void;
   onSubmitted?: () => void;
@@ -93,7 +101,7 @@ type GestureImageViewerCommentAction = {
 type ArticleInteractionPatch = Partial<
   Pick<
     ArticleData,
-    "isLiked" | "likes" | "isFavorited" | "favoriteCount" | "commentCount"
+    "is_liked" | "likes" | "is_favorited" | "favorite_count" | "comment_count"
   >
 >;
 
@@ -200,6 +208,11 @@ function ViewerChrome({
   const [controlsHidden, setControlsHidden] = useState(!visible);
   const chromeHiddenTargetRef = useRef(!visible);
   const profile = useAuthStore((state) => state.profile);
+  const user = useAuthStore((state) => state.user);
+  const currentAccount = profile?.id === user?.id ? profile : user;
+  const commentAvatarUrl =
+    getImageUrl(currentAccount?.avatar, "large") ||
+    getImageUrl(user?.avatar, "large");
   const { theme } = useTheme();
 
   // 文章标题跟随「自动翻译」开关，与列表卡片同一套策略
@@ -209,10 +222,14 @@ function ViewerChrome({
   const activeImage = images[currentIndex] ?? images[0];
   const isOriginalLoaded = Boolean(originalLoadedMap[currentIndex]);
   const originalSize = formatFileSize(activeImage?.sizeBytes);
-  const shouldShowOriginalButton = Boolean(originalSize) && !isOriginalLoaded;
+  const originalUrl = getImageUrl(activeImage?.imageData, "original") || activeImage?.originalUrl;
+  const largeUrl = getImageUrl(activeImage?.imageData, "large") || activeImage?.viewerUrl;
+  const shouldShowOriginalButton = Boolean(
+    originalUrl && originalUrl !== largeUrl,
+  ) && !isOriginalLoaded;
   const originalLabel = originalSize
     ? t("imageViewer.viewOriginalWithSize", { size: originalSize })
-    : "";
+    : t("imageViewer.viewOriginal");
   const isArticleVariant = variant === "article" && Boolean(article);
   const showCommentBar = canOpenCommentComposer || !isArticleVariant;
 
@@ -336,7 +353,7 @@ function ViewerChrome({
               rounded
               uri={author?.avatar ?? undefined}
               avatarFrameUri={
-                author?.equippedDecorations?.AVATAR_FRAME?.imageUrl ?? undefined
+                author?.equipped_decorations?.AVATAR_FRAME?.image_url ?? undefined
               }
             />
             <View
@@ -467,7 +484,7 @@ function ViewerChrome({
               ]}
               onPress={onOpenCommentComposer}
             >
-              <Avatar uri={profile?.avatar} size={24} />
+              <Avatar uri={commentAvatarUrl} size={24} />
               <ThemedText color="white">
                 {t("commentComposer.placeholder")}
               </ThemedText>
@@ -480,9 +497,9 @@ function ViewerChrome({
               >
                 <HugeIcon
                   icon={ThumbsUpIcon}
-                  color={commentAction?.isLiked ? theme.primary : "white"}
-                  strokeWidth={commentAction?.isLiked ? 0 : ICON_STROKE_WIDTH}
-                  fill={commentAction?.isLiked ? theme.primary : undefined}
+                  color={commentAction?.is_liked ? theme.primary : "white"}
+                  strokeWidth={commentAction?.is_liked ? 0 : ICON_STROKE_WIDTH}
+                  fill={commentAction?.is_liked ? theme.primary : undefined}
                   size={22}
                 />
                 <ThemedText color="white" size={12}>
@@ -521,9 +538,8 @@ function ViewerModal({
   } = useConfirm();
   const insets = useSafeAreaInsets();
   const { width: viewportWidth, height: viewportHeight } = useWindowDimensions();
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useGlobalSearchParams<{ id?: string | string[] }>();
+  const openDetail = useOpenDetail();
+  const route = useRoute();
   const currentUserId = useAuthStore(
     (state) => state.profile?.id ?? state.user?.id,
   );
@@ -535,21 +551,24 @@ function ViewerModal({
   >({});
   const [showShare, setShowShare] = useState(false);
   const [showCommentComposer, setShowCommentComposer] = useState(false);
+  const [saveSheetOpen, setSaveSheetOpen] = useState(false);
+  const [saveTargetIndex, setSaveTargetIndex] = useState(0);
+  const [saveState, setSaveState] = useState<ImageSaveState>("idle");
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
   const [articleLikeLoading, setArticleLikeLoading] = useState(false);
   const [articleFavoriteLoading, setArticleFavoriteLoading] = useState(false);
   const [articleAuthorFollowLoading, setArticleAuthorFollowLoading] =
     useState(false);
   const [articleAuthorFollowState, setArticleAuthorFollowState] = useState(() => ({
-    authorId: article?.author?.id,
-    isFollowed: article?.author?.isFollowed ?? false,
+    author_id: article?.author?.id,
+    is_followed: article?.author?.is_followed ?? false,
   }));
   const [articleInteraction, setArticleInteraction] = useState(() => ({
-    isLiked: article?.isLiked ?? false,
+    is_liked: article?.is_liked ?? false,
     likes: article?.likes ?? 0,
-    isFavorited: article?.isFavorited ?? false,
-    favoriteCount: article?.favoriteCount ?? 0,
-    commentCount: article?.commentCount ?? 0,
+    is_favorited: article?.is_favorited ?? false,
+    favorite_count: article?.favorite_count ?? 0,
+    comment_count: article?.comment_count ?? 0,
   }));
 
   // 失败提示只能画在 Modal 里面：root 层的 ToastProvider 会被原生 Modal 盖住，系统 Alert 又和全站样式不统一。
@@ -626,6 +645,9 @@ function ViewerModal({
 
   const shareRef = useRef<BottomSheetModal>(null);
   const commentComposerRef = useRef<BottomSheetModal>(null);
+  const saveSheetRef = useRef<BottomSheetModal>(null);
+  // 保存成功后让「已保存到相册」停留一下再收面板，不然一瞬间就消失等于没有反馈
+  const saveDoneTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const keyboardVisibleRef = useRef(false);
   // 举报 sheet 挂在 Modal 里的 ReportProvider 上，这里只留一个收起它的入口：原生 Modal 会吞掉 Android 返回键
   const reportDismissRef = useRef<(() => void) | null>(null);
@@ -633,18 +655,19 @@ function ViewerModal({
     reportDismissRef.current = dismiss;
   }, []);
   const composerArticleId =
-    variant === "comment" ? commentAction?.articleId : article?.id;
+    variant === "comment" ? commentAction?.article_id : article?.id;
   const canOpenCommentComposer = Boolean(composerArticleId);
   const articleAuthorId = article?.author?.id;
   const canToggleArticleAuthorFollow =
     Boolean(articleAuthorId) &&
     isLoggedIn &&
     !articleAuthorFollowLoading &&
-    Number(currentUserId) !== Number(articleAuthorId);
+    !!currentUserId &&
+    String(currentUserId) !== String(articleAuthorId);
   const articleAuthorFollowed =
-    articleAuthorFollowState.authorId === articleAuthorId
-      ? articleAuthorFollowState.isFollowed
-      : (article?.author?.isFollowed ?? false);
+    articleAuthorFollowState.author_id === articleAuthorId
+      ? articleAuthorFollowState.is_followed
+      : (article?.author?.is_followed ?? false);
   const resolvedArticle = useMemo(() => {
     if (!article?.author) {
       return article;
@@ -654,7 +677,7 @@ function ViewerModal({
       ...article,
       author: {
         ...article.author,
-        isFollowed: articleAuthorFollowed,
+        is_followed: articleAuthorFollowed,
       },
     };
   }, [article, articleAuthorFollowed]);
@@ -698,8 +721,11 @@ function ViewerModal({
     if (showCommentComposer) {
       commentComposerRef.current?.dismiss();
     }
+    if (saveSheetOpen) {
+      saveSheetRef.current?.dismiss();
+    }
     onClose();
-  }, [onClose, reportSheetOpen, showCommentComposer, showShare]);
+  }, [onClose, reportSheetOpen, saveSheetOpen, showCommentComposer, showShare]);
 
   const handleRequestClose = useCallback(() => {
     if (consumeCancelCloseGuard()) {
@@ -721,6 +747,11 @@ function ViewerModal({
       return;
     }
 
+    if (saveSheetOpen) {
+      saveSheetRef.current?.dismiss();
+      return;
+    }
+
     if (showCommentComposer) {
       commentComposerRef.current?.dismiss();
       return;
@@ -738,6 +769,7 @@ function ViewerModal({
     consumeCancelCloseGuard,
     dismissConfirm,
     reportSheetOpen,
+    saveSheetOpen,
     showCommentComposer,
     showShare,
   ]);
@@ -764,13 +796,8 @@ function ViewerModal({
     });
   }, [composerArticleId, showCommentComposer]);
 
-  const currentArticleId = Array.isArray(params.id) ? params.id[0] : params.id;
-  // 已在文章详情页打开查看器时，不再显示「查看文章」入口
-  const isCurrentArticle =
-    Boolean(resolvedArticle?.id) &&
-    (pathname === `/article/${resolvedArticle?.id}` ||
-      (pathname === "/article/[id]" &&
-        String(currentArticleId) === String(resolvedArticle?.id)));
+  const isCurrentArticle = route.name === "article/[id]" &&
+    (route.params as { id?: string } | undefined)?.id === String(resolvedArticle?.id);
 
   const handleOpenArticle = useCallback(() => {
     if (!resolvedArticle?.id) {
@@ -783,23 +810,16 @@ function ViewerModal({
       return;
     }
 
-    router.push(
-      {
-        pathname: "/article/[id]",
-        params: {
-          id: String(resolvedArticle.id),
-          author: JSON.stringify(resolvedArticle.author),
-        },
-      },
-      { dangerouslySingular: true },
-    );
-  }, [close, isCurrentArticle, resolvedArticle, router]);
+    openDetail("/article/[id]", String(resolvedArticle.id), {
+      author: JSON.stringify(resolvedArticle.author),
+    });
+  }, [close, isCurrentArticle, resolvedArticle, openDetail]);
 
   const handleToggleArticleAuthorFollow = useCallback(async () => {
     if (
       !article?.author?.id ||
       articleAuthorFollowLoading ||
-      Number(currentUserId) === Number(article.author.id)
+      String(currentUserId) === String(article.author.id)
     ) {
       return;
     }
@@ -809,21 +829,20 @@ function ViewerModal({
 
     try {
       if (nextFollowed) {
-        await api.userControllerFollow(String(article.author.id));
+        await api.userControllerFollow({ id: String(article.author.id) });
       } else {
-        await api.userControllerUnfollow(String(article.author.id));
+        await api.userControllerUnfollow({ id: String(article.author.id) });
       }
 
       setArticleAuthorFollowState({
-        authorId: article.author.id,
-        isFollowed: nextFollowed,
+        author_id: article.author.id,
+        is_followed: nextFollowed,
       });
     } catch (error) {
       if (isAuthRedirectedError(error)) {
         return;
       }
 
-      showHint(t("article.actionFailed"));
     } finally {
       setArticleAuthorFollowLoading(false);
     }
@@ -846,48 +865,48 @@ function ViewerModal({
     }
 
     const previousState = {
-      isLiked: articleInteraction.isLiked,
+      is_liked: articleInteraction.is_liked,
       likes: articleInteraction.likes,
     };
-    const nextLiked = !previousState.isLiked;
+    const nextLiked = !previousState.is_liked;
     const nextLikes = Math.max(0, previousState.likes + (nextLiked ? 1 : -1));
 
     setArticleLikeLoading(true);
     setArticleInteraction((current) => ({
       ...current,
-      isLiked: nextLiked,
+      is_liked: nextLiked,
       likes: nextLikes,
     }));
     onArticleInteractionChange?.({
-      isLiked: nextLiked,
+      is_liked: nextLiked,
       likes: nextLikes,
     });
 
     try {
       if (nextLiked) {
-        await api.articleControllerLike(String(article.id), {
-          reactionType: ArticleLikeDtoReactionTypeEnum.Like,
-        });
+        await reactArticle(
+          String(article.id),
+          DtoArticleReactionRequestReactionTypeEnum.Like,
+        );
       } else {
-        await api.articleControllerDislikeArticle(String(article.id), {});
+        await api.articleControllerDislikeArticle({ id: String(article.id) });
       }
     } catch (error) {
       setArticleInteraction((current) => ({
         ...current,
-        isLiked: previousState.isLiked,
+        is_liked: previousState.is_liked,
         likes: previousState.likes,
       }));
       onArticleInteractionChange?.(previousState);
       if (isAuthRedirectedError(error)) {
         return;
       }
-      showHint(t("article.actionFailed"));
     } finally {
       setArticleLikeLoading(false);
     }
   }, [
     article,
-    articleInteraction.isLiked,
+    articleInteraction.is_liked,
     articleInteraction.likes,
     articleLikeLoading,
     onArticleInteractionChange,
@@ -905,51 +924,50 @@ function ViewerModal({
     }
 
     const previousState = {
-      isFavorited: articleInteraction.isFavorited,
-      favoriteCount: articleInteraction.favoriteCount,
+      is_favorited: articleInteraction.is_favorited,
+      favorite_count: articleInteraction.favorite_count,
     };
-    const nextFavorited = !previousState.isFavorited;
+    const nextFavorited = !previousState.is_favorited;
     const nextFavoriteCount = Math.max(
       0,
-      previousState.favoriteCount + (nextFavorited ? 1 : -1),
+      previousState.favorite_count + (nextFavorited ? 1 : -1),
     );
 
     setArticleFavoriteLoading(true);
     setArticleInteraction((current) => ({
       ...current,
-      isFavorited: nextFavorited,
-      favoriteCount: nextFavoriteCount,
+      is_favorited: nextFavorited,
+      favorite_count: nextFavoriteCount,
     }));
     onArticleInteractionChange?.({
-      isFavorited: nextFavorited,
-      favoriteCount: nextFavoriteCount,
+      is_favorited: nextFavorited,
+      favorite_count: nextFavoriteCount,
     });
 
     try {
       if (nextFavorited) {
-        await api.articleControllerFavoriteArticle(String(article.id));
+        await api.articleControllerFavoriteArticle({ id: String(article.id) });
       } else {
-        await api.articleControllerUnfavoriteArticle(String(article.id));
+        await api.articleControllerUnfavoriteArticle({ id: String(article.id) });
       }
     } catch (error) {
       setArticleInteraction((current) => ({
         ...current,
-        isFavorited: previousState.isFavorited,
-        favoriteCount: previousState.favoriteCount,
+        is_favorited: previousState.is_favorited,
+        favorite_count: previousState.favorite_count,
       }));
       onArticleInteractionChange?.(previousState);
       if (isAuthRedirectedError(error)) {
         return;
       }
-      showHint(t("article.actionFailed"));
     } finally {
       setArticleFavoriteLoading(false);
     }
   }, [
     article,
     articleFavoriteLoading,
-    articleInteraction.favoriteCount,
-    articleInteraction.isFavorited,
+    articleInteraction.favorite_count,
+    articleInteraction.is_favorited,
     onArticleInteractionChange,
     showHint,
     t,
@@ -961,14 +979,14 @@ function ViewerModal({
       return;
     }
 
-    const nextCommentCount = articleInteraction.commentCount + 1;
+    const nextCommentCount = articleInteraction.comment_count + 1;
     setArticleInteraction((current) => ({
       ...current,
-      commentCount: nextCommentCount,
+      comment_count: nextCommentCount,
     }));
     onCommentSubmitted?.();
   }, [
-    articleInteraction.commentCount,
+    articleInteraction.comment_count,
     commentAction,
     onCommentSubmitted,
     variant,
@@ -1002,6 +1020,78 @@ function ViewerModal({
     [],
   );
 
+  const handleLongPressImage = useCallback((index: number) => {
+    setSaveTargetIndex(index);
+    setSaveState("idle");
+    setSaveSheetOpen(true);
+  }, []);
+
+  // 打开面板统一在这里 present：长按回调会被 useMemo 捕获，里面碰 ref 会被 React Compiler 拦下
+  useEffect(() => {
+    if (!saveSheetOpen) {
+      return;
+    }
+
+    if (saveDoneTimerRef.current) {
+      clearTimeout(saveDoneTimerRef.current);
+      saveDoneTimerRef.current = null;
+    }
+    saveSheetRef.current?.present();
+  }, [saveSheetOpen]);
+
+  // 存原图，没有原图才退到查看器那张
+  const handleSaveImage = useCallback(async () => {
+    if (saveState !== "idle") {
+      return;
+    }
+
+    const target = images[saveTargetIndex];
+    const url = target?.imageData
+      ? getImageUrl(target.imageData, "original") ||
+        target.originalUrl ||
+        target.viewerUrl
+      : target?.originalUrl || target?.viewerUrl;
+
+    if (!url) {
+      showHint(t("imageViewer.saveFailed"));
+      return;
+    }
+
+    setSaveState("saving");
+    const result = await saveImageToLibrary(url);
+
+    if (result === "saved") {
+      setSaveState("saved");
+      saveDoneTimerRef.current = setTimeout(() => {
+        saveDoneTimerRef.current = null;
+        saveSheetRef.current?.dismiss();
+      }, 900);
+      return;
+    }
+
+    setSaveState("idle");
+    saveSheetRef.current?.dismiss();
+    showHint(
+      result === "denied"
+        ? t("imageViewer.saveDenied")
+        : t("imageViewer.saveFailed"),
+    );
+  }, [images, saveState, saveTargetIndex, showHint, t]);
+
+  // 这个库的手势组合里只有双击 / 单击 / 捏合 / 拖动，没有长按，只能给每张图单独再挂一层。
+  const longPressGestures = useMemo(
+    () =>
+      images.map((_, index) =>
+        Gesture.LongPress()
+          .minDuration(450)
+          // 稍微晃一下不算长按，超过这个距离就交给外层的翻页 / 拖动
+          .maxDistance(12)
+          .runOnJS(true)
+          .onStart(() => handleLongPressImage(index)),
+      ),
+    [handleLongPressImage, images],
+  );
+
   const renderItem = useCallback(
     (item: GestureImageViewerItem, index: number) => {
       const isOriginalLoaded = Boolean(originalLoadedMap[index]);
@@ -1011,17 +1101,22 @@ function ViewerModal({
             item.originalUrl ||
             item.viewerUrl
           : item.originalUrl || item.viewerUrl
-        : item.viewerUrl;
+        : getImageUrl(item.imageData, "large") || item.viewerUrl;
 
       return (
-        <Image
-          source={{ uri: sourceUrl }}
-          contentFit="contain"
-          style={styles.viewerImage}
-        />
+        <GestureDetector gesture={longPressGestures[index]}>
+          {/* collapsable={false}：Android 会把没有背景的子 View 拍平，拍平后手势就挂不上了 */}
+          <View style={styles.viewerImage} collapsable={false}>
+            <Image
+              source={{ uri: sourceUrl }}
+              contentFit="contain"
+              style={styles.viewerImage}
+            />
+          </View>
+        </GestureDetector>
       );
     },
-    [originalLoadedMap],
+    [longPressGestures, originalLoadedMap],
   );
 
   return (
@@ -1029,11 +1124,13 @@ function ViewerModal({
       <Modal
         transparent
         visible
-        animationType="fade"
+        animationType="none"
         statusBarTranslucent
         presentationStyle="overFullScreen"
         onRequestClose={handleRequestClose}
       >
+        {/* 跟查看器一起挂载，别等图片加载或弹窗动画完成才切白色图标。 */}
+        <StatusBar style="light" animated={false} />
         {/* Android 原生 Modal 会切断根节点 GestureHandlerRootView，必须在这里补一层 */}
         <GestureHandlerRootView style={styles.modalRoot}>
           <BottomSheetModalProvider>
@@ -1071,11 +1168,11 @@ function ViewerModal({
               images={images}
               originalLoadedMap={originalLoadedMap}
               visible={chromeVisible}
-              articleLiked={articleInteraction.isLiked}
+              articleLiked={articleInteraction.is_liked}
               articleLikeCount={articleInteraction.likes}
-              articleCommentCount={articleInteraction.commentCount}
-              articleFavorited={articleInteraction.isFavorited}
-              articleFavoriteCount={articleInteraction.favoriteCount}
+              articleCommentCount={articleInteraction.comment_count}
+              articleFavorited={articleInteraction.is_favorited}
+              articleFavoriteCount={articleInteraction.favorite_count}
               articleAuthorFollowed={articleAuthorFollowed}
               canOpenCommentComposer={canOpenCommentComposer}
               canToggleArticleAuthorFollow={canToggleArticleAuthorFollow}
@@ -1107,8 +1204,9 @@ function ViewerModal({
               >
                 <View style={styles.hintBubble}>
                   <ThemedText
-                    size={13}
-                    color="#ffffff"
+                    size={14}
+                    lineHeight={20}
+                    color={TipBubble.color}
                     style={styles.hintText}
                   >
                     {hint}
@@ -1137,13 +1235,26 @@ function ViewerModal({
                 onError={showHint}
                 onFollowChange={(isFollowed) =>
                   setArticleAuthorFollowState({
-                    authorId: articleAuthorId,
-                    isFollowed,
+                    author_id: articleAuthorId,
+                    is_followed: isFollowed,
                   })
                 }
                 onClose={() => setShowShare(false)}
               />
             </ReportProvider>
+            <ImageActionSheet
+              ref={saveSheetRef}
+              state={saveState}
+              onSave={handleSaveImage}
+              onClose={() => {
+                if (saveDoneTimerRef.current) {
+                  clearTimeout(saveDoneTimerRef.current);
+                  saveDoneTimerRef.current = null;
+                }
+                setSaveSheetOpen(false);
+                setSaveState("idle");
+              }}
+            />
             <CommentComposerModal
               ref={commentComposerRef}
               articleId={
@@ -1152,7 +1263,7 @@ function ViewerModal({
                   : undefined
               }
               parentId={
-                showCommentComposer ? commentAction?.parentId : undefined
+                showCommentComposer ? commentAction?.parent_id : undefined
               }
               replyToName={
                 showCommentComposer ? commentAction?.replyToName : undefined
@@ -1217,10 +1328,10 @@ const styles = StyleSheet.create({
   },
   hintBubble: {
     maxWidth: "100%",
-    paddingHorizontal: 14,
+    paddingHorizontal: 18,
     paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: "rgba(0,0,0,0.78)",
+    borderRadius: 8,
+    backgroundColor: TipBubble.backgroundColor,
   },
   hintText: {
     textAlign: "center",

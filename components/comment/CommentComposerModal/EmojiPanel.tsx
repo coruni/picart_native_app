@@ -2,7 +2,7 @@ import ThemedText from "@/components/ui/ThemedText";
 import { normalizeImageUrl } from "@/lib/image";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import {
   EMOJI_IMAGE_SIZE,
@@ -12,6 +12,8 @@ import type { EmojiGroup, EmojiItem } from "./composerTypes";
 
 /** 指示器尺寸对齐项目 tab 的 tabIndicator：20×4 圆角胶囊 */
 const CATEGORY_INDICATOR_WIDTH = 20;
+const GRID_PADDING = 14;
+const GRID_GAP = 8;
 
 type EmojiPanelProps = {
   groups: EmojiGroup[];
@@ -39,6 +41,7 @@ function EmojiPanel({
   onSelectEmoji,
 }: EmojiPanelProps) {
   const { t } = useTranslation();
+  const [columns, setColumns] = useState(0);
 
   // 分类按钮的横向布局，用来把胶囊指示器挪到选中项正下方。
   const categoryLayoutsRef = useRef<Record<number, { x: number; width: number }>>(
@@ -146,26 +149,38 @@ function EmojiPanel({
           />
         </ScrollView>
       </View>
-      <ScrollView
+      <View
         style={styles.emojiList}
-        contentContainerStyle={styles.emojiGrid}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+        onLayout={({ nativeEvent: { layout } }) => {
+          const usable = layout.width - 2 * GRID_PADDING + GRID_GAP;
+          setColumns(Math.max(1, Math.floor(usable / (EMOJI_IMAGE_SIZE + 4 + GRID_GAP))));
+        }}
       >
-        {selectedItems.map((emoji) => (
-          <Pressable
-            key={emoji.id}
-            style={styles.emojiButton}
-            onPress={() => onSelectEmoji(emoji)}
-          >
-            <Image
-              source={{ uri: normalizeImageUrl(emoji.url) }}
-              style={styles.emojiImage}
-              resizeMode="contain"
-            />
-          </Pressable>
-        ))}
-      </ScrollView>
+        {columns > 0 && (
+          <FlatList
+            key={columns}
+            data={selectedItems}
+            numColumns={columns}
+            keyExtractor={(emoji) => String(emoji.id)}
+            contentContainerStyle={styles.emojiGrid}
+            columnWrapperStyle={columns > 1 ? styles.emojiRow : undefined}
+            initialNumToRender={5}
+            maxToRenderPerBatch={4}
+            windowSize={3}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <Pressable style={styles.emojiButton} onPress={() => onSelectEmoji(item)}>
+                <Image
+                  source={{ uri: normalizeImageUrl(item.url) }}
+                  style={styles.emojiImage}
+                  resizeMode="contain"
+                />
+              </Pressable>
+            )}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -212,12 +227,13 @@ const styles = StyleSheet.create({
     height: 24,
   },
   emojiGrid: {
-    paddingHorizontal: 14,
+    paddingHorizontal: GRID_PADDING,
     paddingTop: 10,
     paddingBottom: 16,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
+    gap: GRID_GAP,
+  },
+  emojiRow: {
+    gap: GRID_GAP,
   },
   emojiButton: {
     width: EMOJI_IMAGE_SIZE + 4,

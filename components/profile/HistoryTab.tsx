@@ -1,16 +1,12 @@
-import {
-  api,
-  ArticleControllerGetUserBrowseHistory200Response,
-  ArticleControllerGetUserBrowseHistoryOrderEnum,
-} from "@/api";
+import { api, ArticleControllerGetUserBrowseHistory200Response } from "@/api";
 import ArticleHistoryCard from "@/components/article/ArticleHistoryCard";
 import CommentCardSkeletonList from "@/components/profile/CommentCardSkeleton";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
 import { formatDateYMD, toDate } from "@/lib/time";
+import { useAuthStore } from "@/store/authStore";
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon";
 import HugeIcon from "@/components/ui/HugeIcon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -25,8 +21,14 @@ import {
   View,
 } from "react-native";
 
-type HistoryData =
-  ArticleControllerGetUserBrowseHistory200Response["data"]["data"][number];
+type HistoryData = NonNullable<
+  NonNullable<ArticleControllerGetUserBrowseHistory200Response["data"]>["list"]
+>[number];
+
+// 一条历史记录对应一篇文章（看多次记在 view_count 里），article_id 就是唯一键
+function historyKey(item: HistoryData): string {
+  return item.article_id ?? "";
+}
 
 type HistoryRow =
   | {
@@ -39,7 +41,9 @@ type HistoryRow =
     }
   | { type: "item"; key: string; data: HistoryData };
 
-type SortOrder = ArticleControllerGetUserBrowseHistoryOrderEnum;
+// 后端按 order 排序，值分别是 newest / oldest
+type SortOrder = "newest" | "oldest";
+const BROWSE_ORDER = { Newest: "newest", Oldest: "oldest" } as const;
 
 type HistoryTabProps = {
   refreshSignal?: number;
@@ -53,12 +57,15 @@ export default function HistoryTab({
   const { theme } = useTheme();
   const { t } = useTranslation();
   const { confirm } = useConfirm();
+  // 浏览历史同样属于当前账号，换号要重新拉，否则列表还停在上一个人的记录上
+  const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
 
   const pageRef = useRef(1);
   const loadingRef = useRef(false);
+  const clearingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const orderRef = useRef<SortOrder>(
-    ArticleControllerGetUserBrowseHistoryOrderEnum.Newest,
+    BROWSE_ORDER.Newest,
   );
   const limit = 20;
 
@@ -67,7 +74,7 @@ export default function HistoryTab({
   const [initialLoading, setInitialLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
   const [sortOrder, setSortOrder] = useState<SortOrder>(
-    ArticleControllerGetUserBrowseHistoryOrderEnum.Newest,
+    BROWSE_ORDER.Newest,
   );
   const [clearing, setClearing] = useState(false);
 
@@ -78,7 +85,7 @@ export default function HistoryTab({
 
   const fetchData = useCallback(
     async (isRefresh = false) => {
-      if (loadingRef.current) return;
+      if (!currentUserId || loadingRef.current || clearingRef.current) return;
       loadingRef.current = true;
 
       if (isRefresh) {
@@ -92,22 +99,19 @@ export default function HistoryTab({
       }
 
       try {
-        const { data: res } = await api.articleControllerGetUserBrowseHistory(
-          pageRef.current,
-          limit,
-          undefined,
-          undefined,
-          undefined,
-          orderRef.current,
-        );
-        const newData = res.data.data;
+        const { data: res } = await api.articleControllerGetUserBrowseHistory({
+          page: pageRef.current,
+          limit: limit,
+          order: orderRef.current,
+        });
+        const newData = res.data?.list ?? [];
         if (newData.length > 0) {
           setData((prev) => {
             if (isRefresh) return newData;
-            const existingIds = new Set(prev.map((item) => item.id));
+            const existingIds = new Set(prev.map(historyKey));
             return [
               ...prev,
-              ...newData.filter((item) => !existingIds.has(item.id)),
+              ...newData.filter((item) => !existingIds.has(historyKey(item))),
             ];
           });
           pageRef.current += 1;
@@ -123,7 +127,7 @@ export default function HistoryTab({
         setInitialLoading(false);
       }
     },
-    [updateHasMore],
+    [updateHasMore, currentUserId],
   );
 
   useEffect(() => {
@@ -142,12 +146,12 @@ export default function HistoryTab({
   }, [fetchData, refreshSignal]);
 
   const onEndReached = useCallback(() => {
-    if (!loadingRef.current) fetchData(false);
-  }, [fetchData]);
+    if (!loadingRef.current && !initialLoading && !clearing) fetchData(false);
+  }, [fetchData, initialLoading, clearing]);
 
   const handleSortChange = useCallback(
     (next: SortOrder) => {
-      if (next === orderRef.current || loadingRef.current) return;
+      if (next === orderRef.current || loadingRef.current || clearingRef.current) return;
       orderRef.current = next;
       setSortOrder(next);
       setInitialLoading(true);
@@ -157,28 +161,29 @@ export default function HistoryTab({
   );
 
   const handleClear = useCallback(() => {
-    if (clearing || data.length === 0) return;
+    if (clearing || initialLoading || loadingRef.current || data.length === 0) return;
     confirm({
       title: t("history.clearTitle"),
       message: t("history.clearMessage"),
       confirmText: t("history.clearConfirm"),
       onConfirm: async () => {
+        if (loadingRef.current || clearingRef.current) return;
+        clearingRef.current = true;
         setClearing(true);
         try {
           await api.articleControllerClearBrowseHistory();
           setData([]);
           updateHasMore(false);
           pageRef.current = 1;
-          toast.show(t("history.clearSuccess"));
         } catch (e) {
           console.error("HistoryTab clear:", e);
-          toast.show(t("history.clearFailed"));
         } finally {
+          clearingRef.current = false;
           setClearing(false);
         }
       },
     });
-  }, [clearing, confirm, data.length, t, updateHasMore]);
+  }, [clearing, initialLoading, confirm, data.length, t, updateHasMore]);
 
   const listData = useMemo<HistoryRow[]>(() => {
     const todayKey = formatDateYMD(new Date());
@@ -186,7 +191,7 @@ export default function HistoryTab({
     let lastDateKey: string | null = null;
 
     for (const item of data) {
-      const dateValue = item.updatedAt ?? item.createdAt;
+      const dateValue = item.viewed_at;
       const dateKey = formatDateYMD(dateValue) || "unknown";
       if (dateKey !== lastDateKey) {
         lastDateKey = dateKey;
@@ -200,7 +205,7 @@ export default function HistoryTab({
           first: rows.length === 0,
         });
       }
-      rows.push({ type: "item", key: `item-${item.id}`, data: item });
+      rows.push({ type: "item", key: `item-${historyKey(item)}`, data: item });
     }
 
     return rows;
@@ -245,12 +250,10 @@ export default function HistoryTab({
 
   const keyExtractor = useCallback((item: HistoryRow) => item.key, []);
 
-  if (initialLoading) return <CommentCardSkeletonList count={5} />;
-
   return (
     <FlatList
       style={[styles.flex1, { backgroundColor: theme.card }]}
-      data={listData}
+      data={initialLoading ? [] : listData}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       stickyHeaderIndices={[0]}
@@ -269,7 +272,7 @@ export default function HistoryTab({
             <Pressable
               onPress={() =>
                 handleSortChange(
-                  ArticleControllerGetUserBrowseHistoryOrderEnum.Newest,
+                  BROWSE_ORDER.Newest,
                 )
               }
               style={{
@@ -278,7 +281,7 @@ export default function HistoryTab({
                 paddingVertical: 4,
                 backgroundColor:
                   sortOrder ===
-                  ArticleControllerGetUserBrowseHistoryOrderEnum.Newest
+                  BROWSE_ORDER.Newest
                     ? theme.primary + "20"
                     : theme.secondaryBackground,
               }}
@@ -287,7 +290,7 @@ export default function HistoryTab({
                 size={13}
                 color={
                   sortOrder ===
-                  ArticleControllerGetUserBrowseHistoryOrderEnum.Newest
+                  BROWSE_ORDER.Newest
                     ? theme.primary
                     : theme.secondary
                 }
@@ -298,7 +301,7 @@ export default function HistoryTab({
             <Pressable
               onPress={() =>
                 handleSortChange(
-                  ArticleControllerGetUserBrowseHistoryOrderEnum.Oldest,
+                  BROWSE_ORDER.Oldest,
                 )
               }
               style={{
@@ -307,7 +310,7 @@ export default function HistoryTab({
                 paddingVertical: 4,
                 backgroundColor:
                   sortOrder ===
-                  ArticleControllerGetUserBrowseHistoryOrderEnum.Oldest
+                  BROWSE_ORDER.Oldest
                     ? theme.primary + "20"
                     : theme.secondaryBackground,
               }}
@@ -316,7 +319,7 @@ export default function HistoryTab({
                 size={13}
                 color={
                   sortOrder ===
-                  ArticleControllerGetUserBrowseHistoryOrderEnum.Oldest
+                  BROWSE_ORDER.Oldest
                     ? theme.primary
                     : theme.secondary
                 }
@@ -327,18 +330,19 @@ export default function HistoryTab({
           </View>
           <Pressable
             onPress={handleClear}
-            disabled={clearing || data.length === 0}
+            disabled={clearing || initialLoading || loadingMore || data.length === 0}
             hitSlop={6}
             style={{
               borderRadius: 6,
-              padding: 6,
+              justifyContent: "center",
+              alignItems: "center",
+              paddingHorizontal: 6,
+              paddingVertical: 4,
               opacity: clearing || data.length === 0 ? 0.4 : 1,
               backgroundColor: theme.secondaryBackground,
             }}
           >
-            <ThemedText>
-              <HugeIcon icon={Delete02Icon} size={18} color={theme.secondary} />
-            </ThemedText>
+            <HugeIcon icon={Delete02Icon} size={18} color={theme.secondary} />
           </Pressable>
         </View>
       }
@@ -356,16 +360,16 @@ export default function HistoryTab({
       windowSize={10}
       removeClippedSubviews
       ListEmptyComponent={
-        !initialLoading ? (
+        initialLoading ? <CommentCardSkeletonList count={5} /> : (
           <View style={styles.emptyWrap}>
             <ThemedText size={14} color={theme.secondary}>
               {t("noContent")}
             </ThemedText>
           </View>
-        ) : null
+        )
       }
       ListFooterComponent={
-        data.length > 0 ? (
+        !initialLoading && data.length > 0 ? (
           <ListFooterLoadingComponent
             loading={loadingMore}
             hasMore={hasMore}

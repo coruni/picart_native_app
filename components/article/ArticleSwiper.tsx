@@ -22,7 +22,7 @@ type ArticleSwiperProps = {
     updates: Partial<
       Pick<
         ArticleData,
-        "isLiked" | "likes" | "isFavorited" | "favoriteCount" | "commentCount"
+        "is_liked" | "likes" | "is_favorited" | "favorite_count" | "comment_count"
       >
     >,
   ) => void;
@@ -35,8 +35,8 @@ const SLOT_WIDTH = DOT_SIZE + DOT_MARGIN * 2;
 const VISIBLE_COUNT = 5;
 const PADDING_H = 2;
 const LOCK_SLOT = 3;
-// 下限压得很低是故意的：只要比图片本身比例高，contain 就会在上下留白，所以宁可让横幅图矮一点，也不要撑高留白
-const MIN_IMAGE_HEIGHT = 100;
+// 给矮图保留最小展示区域，图片仍按 contain 完整显示
+const MIN_IMAGE_HEIGHT = 180;
 const MAX_IMAGE_HEIGHT = 480;
 /** 量不到尺寸时先按 4:3 占位，量到再换 */
 const FALLBACK_IMAGE_RATIO = 3 / 4;
@@ -88,11 +88,9 @@ export default function ArticleSwiper({
   const { width } = useWindowDimensions();
   const viewerImages = images.map((item) => {
     const viewerUrl =
-      typeof item === "string" ? item : getImageUrl(item, "large") || item.url;
+      getImageUrl(item, "large") || "";
     const originalUrl =
-      typeof item === "string"
-        ? item
-        : getImageUrl(item, "original") || item.url;
+      getImageUrl(item, "original") || viewerUrl;
 
     return {
       imageData: typeof item === "string" ? undefined : item,
@@ -125,11 +123,10 @@ export default function ArticleSwiper({
   // 相册区高度按「实际展示的首张图」的比例算，比例和容器一致才不会上下留白。
   const firstItem = images[0];
   const firstImageUrl = firstItem
-    ? (getImageUrl(firstItem, "large") ??
-      (typeof firstItem === "string" ? firstItem : firstItem.url))
+    ? getImageUrl(firstItem, "large") ?? null
     : null;
   const metadataRatio =
-    firstItem && typeof firstItem !== "string" && firstItem.width > 0
+    firstItem && typeof firstItem !== "string" && firstItem.width && firstItem.width > 0 && firstItem.height && firstItem.height > 0
       ? firstItem.height / firstItem.width
       : FALLBACK_IMAGE_RATIO;
   const firstImageRatio = useImageRatio(firstImageUrl, metadataRatio);

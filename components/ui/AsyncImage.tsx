@@ -1,5 +1,6 @@
-import imageError from "@/assets/images/placeholder/image_error.webp";
-import imagePlaceholder from "@/assets/images/placeholder/image_placeholder.webp";
+import imageError from "@/assets/images/placeholder/photo-error.png";
+import imageLoading from "@/assets/images/placeholder/photo-loading.png";
+import imagePlaceholder from "@/assets/images/placeholder/photo-default.png";
 import { useTheme } from "@/hooks/useTheme";
 import { Image, ImageProps } from "expo-image";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -31,11 +32,43 @@ function hasImageSource(source: ImageProps["source"]): boolean {
   if (!source) return false;
   if (typeof source === "string") return source.trim().length > 0;
   if (Array.isArray(source)) return source.some(hasImageSource);
-  if (typeof source === "object" && "uri" in source) {
-    const uri = (source as { uri?: unknown }).uri;
-    return typeof uri !== "string" || uri.trim().length > 0;
+  if (typeof source === "object") {
+    if ("nativeRefType" in source) return true;
+    return ["uri", "blurhash", "thumbhash"].some((key) => {
+      const value = (source as Record<string, unknown>)[key];
+      return typeof value === "string" && value.trim().length > 0;
+    });
   }
   return true;
+}
+
+/**
+ * 把 `{ uri }` 这类每帧新建的对象收敛成同一个引用。
+ *
+ * expo-image 按 source 对象是否变化决定要不要重新解析图片：调用方写
+ * `source={{ uri }}` 时每次 render 都是新对象，图片会重新走一遍解码，
+ * 已经在屏上的封面就会闪一下。这里按 uri 字符串缓存对象，值不变就复用。
+ */
+const stableSourceCache = new Map<string, ImageProps["source"]>();
+
+function stabilizeSource(source: ImageProps["source"]): ImageProps["source"] {
+  if (!source || typeof source !== "object" || Array.isArray(source)) return source;
+  if (!("uri" in source)) return source;
+  const uri = (source as { uri?: unknown }).uri;
+  if (typeof uri !== "string" || !uri.trim()) return source;
+
+  const cached = stableSourceCache.get(uri);
+  // 只有「仅带 uri」的简单 source 才复用：带 headers 等额外字段的必须按原样传
+  const isPlainSource = Object.keys(source).every((key) => key === "uri");
+  if (!isPlainSource) return source;
+  if (cached) return cached;
+
+  stableSourceCache.set(uri, source);
+  if (stableSourceCache.size > MAX_CACHED_IMAGE_KEYS) {
+    const oldest = stableSourceCache.keys().next().value;
+    if (oldest !== undefined) stableSourceCache.delete(oldest);
+  }
+  return source;
 }
 
 function getImageSourceKey(source: ImageProps["source"]): string | null {
@@ -79,20 +112,23 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
   onError,
   ...rest
 }) => {
-  const [hasError, setHasError] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [failedKey, setFailedKey] = useState<string>();
+  const [loadingKey, setLoadingKey] = useState<string>();
   const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef = useRef(false);
 
   const hasSource = hasImageSource(source);
-  const imageSource = hasSource ? source : placeholder;
+  const loadingImage = placeholder === imagePlaceholder ? imageLoading : placeholder;
+  const imageSource = stabilizeSource(hasSource ? source : placeholder ?? errorImage);
   const sourceKey = getImageSourceKey(imageSource) ?? undefined;
+  const hasError = hasSource && !!sourceKey && failedKey === sourceKey;
   // 会话内已加载过：跳过骨架、跳过淡入，直接显示（滚动回收复用时最常见）
   const hasLoadedSource = sourceKey
     ? loadedImageSourceKeys.has(sourceKey)
     : false;
   const shouldShowLoading = showLoading && hasSource && !hasLoadedSource;
-  const showSkeleton = isLoading && shouldShowLoading && !hasError;
+  // 原生占位图已经覆盖加载期，只有自定义加载层或未提供占位图时才需要骨架。
+  const needsOverlay = shouldShowLoading && (loadingComponent != null || !placeholder);
+  const showSkeleton = needsOverlay && !!sourceKey && loadingKey === sourceKey && !hasError;
 
   const clearLoadingTimer = useCallback(() => {
     if (loadingTimerRef.current) {
@@ -103,15 +139,14 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
 
   const handleLoadStart = useCallback(() => {
     clearLoadingTimer();
-    if (!mountedRef.current) return;
-    setHasError(false);
-    if (!shouldShowLoading) return;
+    setFailedKey(undefined);
+    setLoadingKey(undefined);
+    if (!needsOverlay) return;
 
     loadingTimerRef.current = setTimeout(() => {
-      if (!mountedRef.current) return;
-      setIsLoading(true);
+      setLoadingKey(sourceKey);
     }, LOADING_SKELETON_DELAY);
-  }, [clearLoadingTimer, shouldShowLoading]);
+  }, [clearLoadingTimer, needsOverlay, sourceKey]);
 
   const handleLoad = useCallback(() => {
     clearLoadingTimer();
@@ -120,25 +155,18 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
       loadedImageSourceKeys.add(sourceKey);
       pruneLoadedKeys();
     }
-    if (!mountedRef.current) return;
-    setHasError(false);
-    setIsLoading(false);
+    setFailedKey(undefined);
+    setLoadingKey(undefined);
   }, [clearLoadingTimer, hasSource, sourceKey]);
 
   const handleError = useCallback(() => {
     clearLoadingTimer();
-    if (!mountedRef.current) return;
-    setIsLoading(false);
-    setHasError(true);
-  }, [clearLoadingTimer]);
+    if (sourceKey) loadedImageSourceKeys.delete(sourceKey);
+    setLoadingKey(undefined);
+    setFailedKey(sourceKey);
+  }, [clearLoadingTimer, sourceKey]);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      clearLoadingTimer();
-    };
-  }, [clearLoadingTimer]);
+  useEffect(() => clearLoadingTimer, [clearLoadingTimer]);
 
   const resolvedTransition =
     transition ??
@@ -151,10 +179,12 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
       <Image
         {...rest}
         source={imageSource}
-        placeholder={shouldShowLoading ? placeholder : undefined}
+        contentFit={!hasSource && placeholder === imagePlaceholder ? "contain" : rest.contentFit}
+        placeholder={showLoading && hasSource ? loadingImage : undefined}
+        placeholderContentFit={rest.placeholderContentFit ?? "contain"}
         cachePolicy="memory-disk"
         transition={resolvedTransition}
-        recyclingKey={recyclingKey ?? (hasSource ? sourceKey : undefined)}
+        recyclingKey={recyclingKey ?? sourceKey}
         style={[
           StyleSheet.absoluteFill,
           style,
@@ -176,19 +206,20 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
       />
 
       {hasError ? (
-        <View style={StyleSheet.absoluteFill}>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {errorComponent ?? (
             <Image
               cachePolicy="memory-disk"
               source={errorImage}
-              style={[StyleSheet.absoluteFill, style]}
+              contentFit={errorImage === imageError ? "contain" : rest.contentFit ?? "contain"}
+              style={StyleSheet.absoluteFill}
             />
           )}
         </View>
       ) : null}
 
       {showSkeleton ? (
-        <View style={StyleSheet.absoluteFill}>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {loadingComponent ?? <ImageSkeleton />}
         </View>
       ) : null}

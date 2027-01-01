@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
 
 export type HomeScrollContextType = {
+  setPagerSwipeEnabled: (enabled: boolean) => void;
   register: (key: string, fn: () => void) => void;
   unregister: (key: string) => void;
 };
@@ -13,7 +14,9 @@ export const HomeScrollContext = createContext<HomeScrollContextType | null>(
 export function useRegisterScrollToTop(key: string, fn: () => void) {
   const ctx = useContext(HomeScrollContext);
   const fnRef = useRef(fn);
-  fnRef.current = fn;
+  useLayoutEffect(() => {
+    fnRef.current = fn;
+  }, [fn]);
 
   useEffect(() => {
     if (!ctx) return;

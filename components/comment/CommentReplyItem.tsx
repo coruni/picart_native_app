@@ -1,4 +1,4 @@
-import type { CommentControllerFindAll200ResponseDataDataInnerRepliesInner } from "@/api/generated";
+import type { DtoCommentDto } from "@/api/generated";
 import CommentImageGallery from "@/components/comment/CommentImageGallery";
 import { Avatar } from "@/components/ui/Avatar";
 import RenderHtml from "@/components/rich-text/RenderHtml";
@@ -16,12 +16,12 @@ const OP_BADGE_COLOR = "#12ADB3";
 const REPLY_BODY_STYLE = { fontSize: 14, lineHeight: 21 };
 
 interface Props {
-  reply: CommentControllerFindAll200ResponseDataDataInnerRepliesInner;
+  reply: DtoCommentDto;
   articleId: string;
-  rootParentId?: number;
-  articleAuthorId?: number;
-  onLike: (id: number) => void;
-  onReply: (id: number) => void;
+  rootParentId?: string;
+  articleAuthorId?: string;
+  onLike: (id: string) => void;
+  onReply: (id: string) => void;
   onPress?: () => void;
 }
 
@@ -41,16 +41,14 @@ function CommentReplyItem({
   const contentWidth = width - 100;
 
   const author = reply.author;
-  const parent = reply.parent;
-  const replyToAuthor = parent?.author;
-  const replyTo =
-    parent && rootParentId && parent.id !== rootParentId
-      ? parent.author?.nickname || parent.author?.username
-      : null;
+  // parent 是后端补的「被回复的那条评论」，只用来显示 @昵称；拿不到就不显示
+  const replyToAuthor = reply.parent?.author;
+  const replyTo = replyToAuthor?.nickname || replyToAuthor?.username || null;
   const hasContent = hasRenderableContent(reply.content, reply.images);
   const hasBody = hasRenderableHtml(reply.content);
   const showAuthorBadge =
-    articleAuthorId && reply.author?.id === Number(articleAuthorId);
+    articleAuthorId != null &&
+    String(reply.author?.id) === String(articleAuthorId);
 
   const handleAuthorPress = useCallback(() => {
     if (!author?.id) return;
@@ -165,12 +163,12 @@ function CommentReplyItem({
         images={reply.images || []}
         contentWidth={contentWidth}
         articleId={articleId}
-        parentId={rootParentId ?? reply.id}
+        parentId={String(rootParentId ?? reply.id ?? "")}
         replyToName={author?.nickname || author?.username || ""}
-        isLiked={reply.isLiked}
+        isLiked={reply.is_liked}
         likeCount={reply.likes || 0}
         displayMode="link"
-        onLike={() => onLike(reply.id)}
+        onLike={() => onLike(String(reply.id ?? ""))}
       />
 
     </Wrapper>

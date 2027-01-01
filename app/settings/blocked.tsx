@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import ThemedText from "@/components/ui/ThemedText";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useTheme } from "@/hooks/useTheme";
-import { toast } from "@/hooks/useToast";
+import { getImageUrl } from "@/lib/image";
 import { router, useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,12 +27,12 @@ async function fetchBlockedUsers(): Promise<BlockedUser[]> {
     ids.map(async (id) => {
       const rawId = String(id);
       try {
-        const detail = await api.userControllerFindOne(rawId);
+        const detail = await api.userControllerFindOne({ id: rawId });
         const data = detail.data?.data;
         return {
           id: rawId,
           nickname: data?.nickname || data?.username || rawId,
-          avatar: data?.avatar || undefined,
+          avatar: getImageUrl(data?.avatar, "large") || undefined,
         } satisfies BlockedUser;
       } catch {
         return { id: rawId, nickname: rawId } satisfies BlockedUser;
@@ -107,11 +107,10 @@ export default function BlockedUsersScreen() {
         onConfirm: async () => {
           setPendingId(user.id);
           try {
-            await api.messageControllerUnblockPrivateUser(user.id);
+            await api.messageControllerUnblockPrivateUser({ userId: user.id });
             setUsers((prev) => prev.filter((item) => item.id !== user.id));
-            toast.show(t("blockedUsersPage.unblockSuccess"));
           } catch {
-            toast.show(t("blockedUsersPage.unblockFailed"));
+            // 请求失败由拦截器提示，保留当前列表。
           } finally {
             setPendingId(null);
           }

@@ -1,10 +1,12 @@
-import { api, type UserControllerGetProfile200ResponseData } from "@/api";
+import { api } from "@/api";
+import type { DtoUserProfileDto } from "@/api/generated";
 import backgroundPlaceholder from "@/assets/images/placeholder/background_placeholder.webp";
 import ImageCropperSheet, {
   type ImageCropperSheetRef,
 } from "@/components/media/ImageCropperSheet";
 import CommentsTab from "@/components/profile/CommentsTab";
 import FavoritesTab from "@/components/profile/FavoritesTab";
+import CollectionsTab from "@/components/profile/CollectionsTab";
 import HistoryTab from "@/components/profile/HistoryTab";
 import { NativePullToRefreshHeader } from "@/components/profile/NativePullToRefreshHeader";
 import PostsTab from "@/components/profile/PostsTab";
@@ -15,7 +17,9 @@ import ThemedText from "@/components/ui/ThemedText";
 import CertificationBadge from "@/components/user/CertificationBadge";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
-import { uploadSingleImage } from "@/lib/uploadImage";
+import { getApiErrorMessage } from "@/lib/apiMessage";
+import { getImageUrl } from "@/lib/image";
+import { uploadAvatarImage } from "@/lib/uploadImage";
 import { useAuthStore } from "@/store/authStore";
 import BubblesIcon from "@hugeicons/core-free-icons/BubblesIcon";
 import IdCardIcon from "@hugeicons/core-free-icons/IdCardIcon";
@@ -31,7 +35,6 @@ import { PullToRefresh } from "@sdcx/pull-to-refresh";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -45,13 +48,25 @@ import {
   useWindowDimensions,
 } from "react-native";
 import ImageColors, { type ImageColorsResult } from "react-native-image-colors";
+import Reanimated, {
+  Extrapolation,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useEvent,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, TabView } from "react-native-tab-view";
+
+const AnimatedNestedScrollViewHeader =
+  Reanimated.createAnimatedComponent(NestedScrollViewHeader);
 
 const HERO_HEIGHT = 208;
 const TAB_BAR_HEIGHT = 40;
 const CONTENT_TOP_RADIUS = 20;
 const HERO_CANVAS_HEIGHT = HERO_HEIGHT + CONTENT_TOP_RADIUS;
+const HERO_FALLBACK_COLOR = "#343844";
 const COLLAPSED_HERO_EXTRA = 8;
 /** 刷新动画最短展示时长：接口过快返回时补足，避免菊花一闪而过 */
 const MIN_REFRESH_VISIBLE_MS = 350;
@@ -69,14 +84,14 @@ function getImageRecyclingKey(value: unknown, fallback: string): string {
 }
 
 type ProfileTabRoute = {
-  key: "posts" | "comments" | "favorites" | "topics" | "history";
+  key: "posts" | "comments" | "favorites" | "topics" | "collections" | "history";
   title: string;
 };
 
 type ContentScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
 
 interface ProfileDetailsProps {
-  profile: UserControllerGetProfile200ResponseData | null;
+  profile: DtoUserProfileDto | null;
   displayName: string;
   description: string;
   stats: { label: string; value: string; onPress?: () => void }[];
@@ -117,7 +132,8 @@ function ProfileDetails({
           <HugeIcon icon={IdCardIcon} size={16} color={colors.primary} />
           <ThemedText size={12} color={theme.foreground}>
             {t("profilePage.passportId")}
-            {profile?.id ?? "--"}
+            {/* 对外展示的是 nick_id（自增号码），不是 uuid 主键；bigint 超 2^53 会丢精度，一律用 str 形态 */}
+            {profile?.nick_id_str || "--"}
           </ThemedText>
         </View>
         <View style={styles.metaLine}>
@@ -150,7 +166,7 @@ function ProfileDetails({
 }
 
 export default function ProfileScreen() {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
   const { t } = useTranslation();
   const { showToast } = useToast();
   const insets = useSafeAreaInsets();
@@ -161,31 +177,33 @@ export default function ProfileScreen() {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const setProfile = useAuthStore((s) => s.setProfile);
-  const displayProfile =
-    profile ??
-    (user as unknown as UserControllerGetProfile200ResponseData | null);
+  const displayProfile: DtoUserProfileDto | null = profile ?? user;
 
   const backgroundCropperRef = useRef<ImageCropperSheetRef>(null);
-  const [localBackground, setLocalBackground] = useState<string | undefined>(
-    undefined,
-  );
+  // 刚换上、还没被服务端回填的背景图，连带记下它属于哪个账号：
+  // tab 页组件常驻，这份 state 不会跟着 profile 一起刷新，只按 state 判断会让新账号看到旧账号的图
+  const [localBackground, setLocalBackground] = useState<{
+    ownerId?: string;
+    uri: string;
+  } | null>(null);
   const [uploadingBackground, setUploadingBackground] = useState(false);
 
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const headerScrollYRef = useRef(0);
+  const headerScrollY = useSharedValue(0);
+  const headerAtTop = useSharedValue(true);
   const tabScrollYRef = useRef(0);
 
-  // 统一的头像透明度：由 scrollY 插值 OR 下拉时直接 setValue 不用 Animated.multiply，避免两个动画值竞争导致闪烁
+  // 头像由滚动阈值回调和下拉回调统一控制，避免两个动画值竞争导致闪烁
   const avatarOpacity = useRef(new Animated.Value(1)).current;
   // 头像当前的可见状态，只在真正切换时下发，避免每帧无意义的 setNativeProps
   const avatarVisibleRef = useRef(true);
+  const [avatarVisible, setAvatarVisibleState] = useState(true);
 
   // 下拉距离（px，>=0）。
   const pullDistance = useRef(new Animated.Value(0)).current;
   // 上一次下发的下拉距离，用于丢弃亚像素抖动
   const lastPullDistanceRef = useRef(0);
 
-  // 标记当前是否处于下拉状态，下拉时屏蔽 scrollY 对头像的驱动
+  // 标记当前是否处于下拉状态，下拉时屏蔽上滑阈值对头像的驱动
   const isPullingRef = useRef(false);
 
   const tabScrollOffsetsRef = useRef<Record<ProfileTabRoute["key"], number>>({
@@ -193,6 +211,7 @@ export default function ProfileScreen() {
     comments: 0,
     favorites: 0,
     topics: 0,
+    collections: 0,
     history: 0,
   });
   const activeTabKeyRef = useRef<ProfileTabRoute["key"]>("posts");
@@ -203,26 +222,29 @@ export default function ProfileScreen() {
 
   const [tabIndex, setTabIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshSignal, setRefreshSignal] = useState(0);
+  // 每个 tab 各存一个刷新信号：下拉只让当前 tab 的 signal 变化，
+  // 其它 tab 的 signal 保持原值，它们的 effect 不会因为父组件重渲染而重跑。
+  const [tabRefreshSignals, setTabRefreshSignals] = useState<
+    Record<ProfileTabRoute["key"], number>
+  >({
+    posts: 0,
+    comments: 0,
+    favorites: 0,
+    topics: 0,
+    collections: 0,
+    history: 0,
+  });
   const [viewportHeight, setViewportHeight] = useState(layout.height);
   const [heroAccentColor, setHeroAccentColor] = useState<string>(
-    theme.secondaryBackground,
+    HERO_FALLBACK_COLOR,
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      StatusBar.setStyle("light");
-      return () => {
-        StatusBar.setStyle(isDark ? "light" : "dark");
-      };
-    }, [isDark]),
-  );
 
   const refreshProfile = useCallback(async () => {
     // 没登录就不要发请求：这个请求只会 401，而 401 会把用户送回登录页，和「我的」页之间来回跳
     if (!useAuthStore.getState().isLoggedIn) return;
     const { data } = await api.userControllerGetProfile();
-    setProfile(data.data);
+    if (data.data) setProfile(data.data);
   }, [setProfile]);
 
   // 退出登录后 Tab 状态可能还停在「我的」上（比如从设置里退出后系统恢复了上次的 tab 栈），这里兜底把用户送回首页。
@@ -237,18 +259,23 @@ export default function ProfileScreen() {
     async (uri: string) => {
       setUploadingBackground(true);
       try {
-        const uploadedUrl = await uploadSingleImage(uri);
+        const uploadedUrl = await uploadAvatarImage(uri);
         if (!displayProfile?.id) return;
 
-        await api.userControllerUpdate(String(displayProfile.id), {
-          background: uploadedUrl,
+        await api.userControllerUpdate({
+          id: String(displayProfile.id),
+          dtoUpdateUserRequest: {
+            background: uploadedUrl,
+          },
         });
 
-        setLocalBackground(uploadedUrl);
+        setLocalBackground({
+          ownerId: String(displayProfile.id),
+          uri: uploadedUrl,
+        });
         await refreshProfile();
-        showToast(t("profilePage.backgroundUpdated"));
       } catch (error) {
-        showToast(t("common.uploadFailed"));
+        showToast(getApiErrorMessage(error, t("uploadFailed")));
       } finally {
         setUploadingBackground(false);
       }
@@ -276,14 +303,20 @@ export default function ProfileScreen() {
     t("profilePage.defaultUser");
   const description =
     displayProfile?.description?.trim() || t("profilePage.defaultBio");
-  const background = localBackground || displayProfile?.background;
+  const profileOwnerId = displayProfile?.id
+    ? String(displayProfile.id)
+    : undefined;
+  const background =
+    (localBackground && localBackground.ownerId === profileOwnerId
+      ? localBackground.uri
+      : undefined) || getImageUrl(displayProfile?.background, "large");
   const cover = background || backgroundPlaceholder;
   const coverRecyclingKey = getImageRecyclingKey(
     cover,
     "background-placeholder",
   );
   const avatarFrameUri =
-    displayProfile?.equippedDecorations?.AVATAR_FRAME?.imageUrl;
+    displayProfile?.equipped_decorations?.AVATAR_FRAME?.image_url;
 
   const heroMinHeight = insets.top + TAB_BAR_HEIGHT + COLLAPSED_HERO_EXTRA;
   const collapseRange = Math.max(HERO_HEIGHT - heroMinHeight, 0);
@@ -299,18 +332,18 @@ export default function ProfileScreen() {
     let cancelled = false;
 
     if (!background) {
-      setHeroAccentColor(theme.secondaryBackground);
+      setHeroAccentColor(HERO_FALLBACK_COLOR);
       return () => {
         cancelled = true;
       };
     }
 
-    setHeroAccentColor(theme.secondaryBackground);
+    setHeroAccentColor(HERO_FALLBACK_COLOR);
 
     ImageColors.getColors(background, {
       cache: true,
       key: background,
-      fallback: theme.secondaryBackground,
+      fallback: HERO_FALLBACK_COLOR,
     })
       .then((result: ImageColorsResult) => {
         if (cancelled) return;
@@ -321,25 +354,25 @@ export default function ProfileScreen() {
               result.primary ??
               result.secondary ??
               result.detail ??
-              theme.secondaryBackground)
+              HERO_FALLBACK_COLOR)
             : (result.dominant ??
               result.vibrant ??
               result.muted ??
               result.darkMuted ??
-              theme.secondaryBackground);
+              HERO_FALLBACK_COLOR);
 
-        setHeroAccentColor(nextColor || theme.secondaryBackground);
+        setHeroAccentColor(nextColor || HERO_FALLBACK_COLOR);
       })
       .catch(() => {
         if (!cancelled) {
-          setHeroAccentColor(theme.secondaryBackground);
+          setHeroAccentColor(HERO_FALLBACK_COLOR);
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [background, theme.secondaryBackground]);
+  }, [background]);
 
   const tabRoutes = useMemo<ProfileTabRoute[]>(
     () => [
@@ -347,6 +380,7 @@ export default function ProfileScreen() {
       { key: "comments", title: t("profilePage.tabs.comments") },
       { key: "favorites", title: t("profilePage.tabs.favorites") },
       { key: "topics", title: t("profilePage.tabs.topics") },
+      { key: "collections", title: t("profilePage.tabs.collections") },
       { key: "history", title: t("profilePage.tabs.history") },
     ],
     [t],
@@ -356,11 +390,11 @@ export default function ProfileScreen() {
     () => [
       {
         label: t("profilePage.stats.posts"),
-        value: formatCount(displayProfile?.articleCount),
+        value: formatCount(displayProfile?.article_count),
       },
       {
         label: t("profilePage.stats.following"),
-        value: formatCount(displayProfile?.followingCount),
+        value: formatCount(displayProfile?.following_count),
         onPress: displayProfile?.id
           ? () =>
               router.push({
@@ -371,7 +405,7 @@ export default function ProfileScreen() {
       },
       {
         label: t("profilePage.stats.followers"),
-        value: formatCount(displayProfile?.followerCount),
+        value: formatCount(displayProfile?.follower_count),
         onPress: displayProfile?.id
           ? () =>
               router.push({
@@ -388,37 +422,46 @@ export default function ProfileScreen() {
     [displayProfile, t],
   );
 
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const heroCollapseStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          headerScrollY.value,
+          [0, heroScrollRange],
+          [0, -heroSpacerHeight],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
 
-  const heroCollapseTranslateY = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, heroScrollRange],
-        outputRange: [0, -heroSpacerHeight],
-        extrapolate: "clamp",
-      }),
-    [heroScrollRange, heroSpacerHeight, scrollY],
-  );
+  const heroContentStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [0, collapseRange * 0.4],
+            [1, 0],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 1
+          : 0,
+  }));
 
-  const heroContentOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.4],
-        outputRange: [1, 0],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
-
-  const heroBlurOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [0, collapseRange * 0.85],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  const heroBlurStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [0, collapseRange * 0.85],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
   const heroMaskColors = useMemo<readonly [string, string, string]>(
     () => ["rgba(0,0,0,0.48)", "rgba(0,0,0,0.24)", "rgba(0,0,0,0)"],
@@ -446,21 +489,26 @@ export default function ProfileScreen() {
     [pullDistance],
   );
 
-  const collapsedHeaderOpacity = useMemo(
-    () =>
-      scrollY.interpolate({
-        inputRange: [collapseRange * 0.35, collapseRange * 0.75],
-        outputRange: [0, 1],
-        extrapolate: "clamp",
-      }),
-    [collapseRange, scrollY],
-  );
+  const collapsedHeaderStyle = useAnimatedStyle(() => ({
+    opacity:
+      collapseRange > 0
+        ? interpolate(
+            headerScrollY.value,
+            [collapseRange * 0.35, collapseRange * 0.75],
+            [0, 1],
+            Extrapolation.CLAMP,
+          )
+        : headerScrollY.value <= 0
+          ? 0
+          : 1,
+  }));
 
   // 头像显隐只在真正切换时下发，避免每帧重复 setNativeProps
   const setAvatarVisible = useCallback(
     (visible: boolean) => {
       if (avatarVisibleRef.current === visible) return;
       avatarVisibleRef.current = visible;
+      setAvatarVisibleState(visible);
       avatarOpacity.setValue(visible ? 1 : 0);
     },
     [avatarOpacity],
@@ -471,7 +519,12 @@ export default function ProfileScreen() {
 
     refreshingRef.current = true;
     setRefreshing(true);
-    setRefreshSignal((value) => value + 1);
+    // 只刷新当前 tab：各 tab 的 signal 分开存，其它 tab 的值不动，挂在上面的 effect 就不会跟着触发
+    const activeKey = tabRoutes[tabIndex]?.key ?? "posts";
+    setTabRefreshSignals((prev) => ({
+      ...prev,
+      [activeKey]: (prev[activeKey] ?? 0) + 1,
+    }));
 
     const startedAt = Date.now();
     try {
@@ -500,7 +553,7 @@ export default function ProfileScreen() {
 
     // 头像透明度归位(scrollY=0 时应为 1)
     setAvatarVisible(true);
-  }, [refreshProfile, pullDistance, setAvatarVisible]);
+  }, [refreshProfile, pullDistance, setAvatarVisible, tabIndex, tabRoutes]);
 
   const handleTabScroll = useCallback(
     (key: ProfileTabRoute["key"], event: ContentScrollEvent) => {
@@ -519,35 +572,42 @@ export default function ProfileScreen() {
         case "posts":
           return (
             <PostsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.posts}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "comments":
           return (
             <CommentsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.comments}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "favorites":
           return (
             <FavoritesTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.favorites}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "topics":
           return (
             <TopicsTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.topics}
+              onContentScroll={(event) => handleTabScroll(route.key, event)}
+            />
+          );
+        case "collections":
+          return (
+            <CollectionsTab
+              refreshSignal={tabRefreshSignals.collections}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
         case "history":
           return (
             <HistoryTab
-              refreshSignal={refreshSignal}
+              refreshSignal={tabRefreshSignals.history}
               onContentScroll={(event) => handleTabScroll(route.key, event)}
             />
           );
@@ -555,7 +615,7 @@ export default function ProfileScreen() {
           return null;
       }
     },
-    [handleTabScroll, refreshSignal],
+    [handleTabScroll, tabRefreshSignals],
   );
 
   const handleTabIndexChange = useCallback((nextIndex: number) => {
@@ -575,24 +635,29 @@ export default function ProfileScreen() {
     }).start();
   }, [tabIndex, tabIndexAnim, tabRoutes]);
 
-  const handleHeaderScroll = useCallback(
-    (event: NestedScrollEvent) => {
-      const nextScrollY = Math.max(event.nativeEvent.contentOffset.y, 0);
-      headerScrollYRef.current = nextScrollY;
-      scrollY.setValue(nextScrollY);
-
-      // 更新折叠状态
-      const collapsed = nextScrollY >= collapseRange * 0.5;
-      if (collapsed !== isCollapsed) {
-        setIsCollapsed(collapsed);
-      }
-
-      // 上滑时直接隐藏头像，回到顶部时直接显示（无过渡）
+  const handleHeaderAtTopChanged = useCallback(
+    (atTop: boolean) => {
       if (!isPullingRef.current) {
-        setAvatarVisible(nextScrollY <= 0);
+        setAvatarVisible(atTop);
       }
     },
-    [scrollY, collapseRange, isCollapsed, setAvatarVisible],
+    [setAvatarVisible],
+  );
+
+  // useEvent 接收展开后的原生 payload；onScroll 由 Reanimated 注册到 header 的原生 ref。
+  const handleHeaderScroll = useEvent<NestedScrollEvent>(
+    (event) => {
+      "worklet";
+      const nextScrollY = Math.max(event.contentOffset.y, 0);
+      headerScrollY.set(nextScrollY);
+      const atTop = nextScrollY <= 0;
+      if (headerAtTop.value !== atTop) {
+        headerAtTop.set(atTop);
+        // 连续视觉留在 UI 线程，仅跨越头像显隐阈值时通知 JS。
+        runOnJS(handleHeaderAtTopChanged)(atTop);
+      }
+    },
+    ["onScroll"],
   );
 
   const handlePullOffsetChanged = useCallback(
@@ -666,7 +731,7 @@ export default function ProfileScreen() {
             style={styles.scrollLayer}
             contentContainerStyle={styles.nestedContent}
           >
-            <NestedScrollViewHeader
+            <AnimatedNestedScrollViewHeader
               onScroll={handleHeaderScroll}
               stickyHeaderBeginIndex={2}
             >
@@ -780,7 +845,7 @@ export default function ProfileScreen() {
                   }}
                 />
               </View>
-            </NestedScrollViewHeader>
+            </AnimatedNestedScrollViewHeader>
 
             {/* TabView - 使用 flex: 1 填满剩余空间 */}
             <View
@@ -790,6 +855,9 @@ export default function ProfileScreen() {
               ]}
             >
               <TabView
+                // 换号后整组 tab 重挂：收藏、历史这些列表的 state 是组件内的，
+                // 不重挂就会一直显示上一个账号的数据
+                key={`profile-tabs-${profileOwnerId ?? "guest"}`}
                 style={styles.flex1}
                 navigationState={{ index: tabIndex, routes: tabRoutes }}
                 renderScene={renderScene}
@@ -814,11 +882,13 @@ export default function ProfileScreen() {
       
       {/* 单一 avatarOpacity 控制，上滑和下拉共用，无竞争无闪烁 */}
       <Animated.View
-        pointerEvents="none"
+        // 可见时拦住背景点击，隐藏后不能留一块透明命中区。
+        pointerEvents={avatarVisible ? "box-only" : "none"}
+        onStartShouldSetResponder={() => true}
         style={[styles.avatarAbsolute, { opacity: avatarOpacity }]}
       >
         <Avatar
-          uri={displayProfile?.avatar}
+          uri={getImageUrl(displayProfile?.avatar, "large")}
           avatarFrameUri={avatarFrameUri}
           size={80}
           border
@@ -828,62 +898,69 @@ export default function ProfileScreen() {
 
       
       {/* 因为不碰 height，整个下拉过程没有布局、也没有图片重绘。 */}
-      <Animated.View
+      <Reanimated.View
         pointerEvents="box-none"
-        style={[
-          styles.hero,
-          {
-            backgroundColor: heroAccentColor,
-            transform: [
-              { translateY: heroCollapseTranslateY },
-              { translateY: heroPullTranslateY },
-              { scale: heroPullScale },
-            ],
-          },
-        ]}
+        style={[styles.hero, heroCollapseStyle]}
       >
-        <Animated.View pointerEvents="box-none" style={styles.heroImageLayer}>
-          {!!cover && (
-            <Pressable
-              style={styles.heroCoverPressable}
-              onPress={handleOpenBackgroundCropper}
-              disabled={uploadingBackground}
-              accessibilityRole="button"
-              accessibilityLabel={t("profilePage.changeBackground")}
-            >
-              <Animated.Image
-                source={typeof cover === "string" ? { uri: cover } : cover}
-                style={StyleSheet.absoluteFill}
-                resizeMode="cover"
-              />
-            </Pressable>
-          )}
-          {!!cover ? (
-            <Animated.View
+        {/* 上滑与下拉分属两层，避免同一原生 view 混用两套动画图。 */}
+        <Animated.View
+          pointerEvents="box-none"
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: heroAccentColor,
+              transform: [
+                { translateY: heroPullTranslateY },
+                { scale: heroPullScale },
+              ],
+            },
+          ]}
+        >
+          <Animated.View pointerEvents="box-none" style={styles.heroImageLayer}>
+            {!!cover && (
+              <Pressable
+                style={styles.heroCoverPressable}
+                onPress={handleOpenBackgroundCropper}
+                disabled={uploadingBackground}
+                accessibilityRole="button"
+                accessibilityLabel={t("profilePage.changeBackground")}
+              >
+                <Animated.Image
+                  source={typeof cover === "string" ? { uri: cover } : cover}
+                  defaultSource={backgroundPlaceholder}
+                  fadeDuration={0}
+                  style={StyleSheet.absoluteFill}
+                  resizeMode="cover"
+                />
+              </Pressable>
+            )}
+            {!!cover ? (
+              <Reanimated.View
+                pointerEvents="none"
+                style={[styles.heroBlurLayer, heroBlurStyle]}
+              >
+                <Image
+                  source={cover}
+                  style={styles.heroBlurCoverImage}
+                  contentFit="cover"
+                  transition={0}
+                  blurRadius={24}
+                  cachePolicy="memory-disk"
+                  recyclingKey={`blur:${coverRecyclingKey}`}
+                />
+              </Reanimated.View>
+            ) : null}
+            <LinearGradient
               pointerEvents="none"
-              style={[styles.heroBlurLayer, { opacity: heroBlurOpacity }]}
-            >
-              <Image
-                source={cover}
-                style={styles.heroBlurCoverImage}
-                contentFit="cover"
-                transition={0}
-                blurRadius={24}
-                cachePolicy="memory-disk"
-                recyclingKey={`blur:${coverRecyclingKey}`}
-              />
-            </Animated.View>
-          ) : null}
-          <LinearGradient
-            pointerEvents="none"
-            colors={heroMaskColors}
-            locations={[0, 0.56, 1]}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            style={[styles.heroMaskLayer, { pointerEvents: "none" }]}
-          />
+              colors={heroMaskColors}
+              locations={[0, 0.56, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={[styles.heroMaskLayer, { pointerEvents: "none" }]}
+            />
+          </Animated.View>
         </Animated.View>
-      </Animated.View>
+      </Reanimated.View>
 
       <View pointerEvents="box-none" style={styles.heroControls}>
         {/* 折叠态顶栏：小头像 + 名字 + 操作按钮，与大头像交叉淡入 */}
@@ -891,16 +968,14 @@ export default function ProfileScreen() {
           pointerEvents="box-none"
           style={[styles.collapsedBar, { paddingTop: insets.top }]}
         >
-          <Animated.View
+          <Reanimated.View
             pointerEvents="box-none"
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 8,
-              opacity: collapsedHeaderOpacity,
-            }}
+            style={[
+              { flexDirection: "row", alignItems: "center", gap: 8 },
+              collapsedHeaderStyle,
+            ]}
           >
-            <Avatar uri={displayProfile?.avatar || ""} size={30} />
+            <Avatar uri={getImageUrl(displayProfile?.avatar, "large") || ""} size={30} />
             <ThemedText
               size={16}
               color="#fff"
@@ -913,9 +988,9 @@ export default function ProfileScreen() {
               certification={displayProfile?.certification}
               size={14}
             />
-          </Animated.View>
+          </Reanimated.View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <Animated.View style={{ opacity: heroContentOpacity }}>
+            <Reanimated.View style={heroContentStyle}>
               <Pressable
                 hitSlop={8}
                 style={{ padding: 8 }}
@@ -925,19 +1000,17 @@ export default function ProfileScreen() {
               >
                 <HugeIcon icon={BubblesIcon} size={20} color="white" />
               </Pressable>
-            </Animated.View>
+            </Reanimated.View>
             <Pressable
               hitSlop={8}
               style={{ padding: 4, borderRadius: 999, overflow: "hidden" }}
               onPress={handleOpenSettings}
             >
-              <Animated.View
+              <Reanimated.View
                 style={[
                   StyleSheet.absoluteFill,
-                  {
-                    backgroundColor: "rgba(0,0,0,0.6)",
-                    opacity: collapsedHeaderOpacity,
-                  },
+                  { backgroundColor: "rgba(0,0,0,0.6)" },
+                  collapsedHeaderStyle,
                 ]}
               />
               <HugeIcon icon={Settings01Icon} size={20} color="white" />
@@ -950,7 +1023,7 @@ export default function ProfileScreen() {
       <ImageCropperSheet
         ref={backgroundCropperRef}
         mode="banner"
-        bannerSize={{ width: 1200, height: 400 }}
+        bannerSize={{ width: 1600, height: 900 }}
         shape="rect"
         onCrop={handleBackgroundCrop}
       />

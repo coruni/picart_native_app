@@ -1,4 +1,4 @@
-import { api } from "@/api";
+import { changePassword } from "@/api/compat";
 import { SettingsSection, SettingsScreen } from "@/components/settings/SettingsPrimitives";
 import Button from "@/components/ui/Button";
 import { FloatInput } from "@/components/ui/FloatInput";
@@ -59,7 +59,10 @@ export default function AccountPasswordScreen() {
     setSubmitting(true);
 
     try {
-      await api.userControllerChangePassword({ oldPassword, newPassword });
+      await changePassword({
+        old_password: oldPassword,
+        new_password: newPassword,
+      });
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -72,10 +75,8 @@ export default function AccountPasswordScreen() {
           router.replace("/auth");
         },
       });
-    } catch (raw) {
-      const message = (raw as { response?: { data?: { message?: string } } })
-        ?.response?.data?.message;
-      setError(message ? String(message) : t("accountSettingPage.changeFailed"));
+    } catch {
+      // 请求失败由拦截器提示。
     } finally {
       submittingRef.current = false;
       setSubmitting(false);

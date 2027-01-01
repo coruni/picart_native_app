@@ -6,6 +6,7 @@ import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { getCachedArticles, setCachedArticles } from "@/store/articleStore";
+import { useAuthStore } from "@/store/authStore";
 import React, {
   useCallback,
   useEffect,
@@ -26,7 +27,9 @@ import {
 import { TabView } from "react-native-tab-view";
 import { CHILD_TAB_HEIGHT, CirclePostSort, useCircleContext } from "./_layout";
 
-type ArticleData = ArticleControllerFindAll200Response["data"]["data"][number];
+type ArticleData = NonNullable<
+  NonNullable<ArticleControllerFindAll200Response["data"]>["list"]
+>[number];
 
 const PAGE_SIZE = 20;
 
@@ -35,7 +38,7 @@ const AnimatedFlatList = Animated.createAnimatedComponent(
 );
 
 interface ArticleListProps {
-  categoryId: number;
+  categoryId: string;
   sortMode: CirclePostSort;
 }
 
@@ -87,14 +90,13 @@ const ArticleList = React.memo(function ArticleList({
       }
       loadingRef.current = true;
       try {
-        const { data: res } = await api.articleControllerFindAll(
-          pageRef.current,
-          PAGE_SIZE,
-          undefined,
-          categoryId,
-          sortMode,
-        );
-        const list = res.data.data ?? [];
+        const { data: res } = await api.articleControllerFindAll({
+          page: pageRef.current,
+          limit: PAGE_SIZE,
+          categoryId: categoryId,
+          sort: sortMode,
+        });
+        const list = res.data?.list ?? [];
         if (list.length > 0) {
           setArticles((prev) => {
             if (isRefresh) return list;
@@ -133,6 +135,20 @@ const ArticleList = React.memo(function ArticleList({
     return () => clearTimeout(task);
   }, [fetchArticles]);
 
+  // 换号后列表里的 is_liked / is_followed 都是上一个人的，整份丢掉重拉
+  const viewerId = useAuthStore((s) => s.user?.id);
+  const viewerIdRef = useRef(viewerId);
+  useEffect(() => {
+    if (viewerIdRef.current === viewerId) return;
+    viewerIdRef.current = viewerId;
+    pageRef.current = 1;
+    hasMoreRef.current = true;
+    initialLoadingRef.current = true;
+    setArticles([]);
+    setInitialLoading(true);
+    fetchArticles(true);
+  }, [fetchArticles, viewerId]);
+
   useEffect(() => {
     registerScrollToTop(categoryId, () => {
       flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
@@ -148,7 +164,7 @@ const ArticleList = React.memo(function ArticleList({
   );
 
   const keyExtractor = useCallback(
-    (item: ArticleData) => item.id.toString(),
+    (item: ArticleData) => String(item.id ?? ""),
     [],
   );
 
@@ -177,7 +193,6 @@ const ArticleList = React.memo(function ArticleList({
       scrollEventThrottle={16}
       nestedScrollEnabled
       bounces={false}
-      
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -225,7 +240,7 @@ export default function CircleIndex() {
     ({ route }: { route: { key: string } }) => (
       <ArticleList
         key={`${route.key}:${postSort}`}
-        categoryId={Number(route.key)}
+        categoryId={route.key}
         sortMode={postSort}
       />
     ),

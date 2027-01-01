@@ -1,11 +1,15 @@
 import { api } from "@/api";
-import type { TagControllerFindAll200ResponseDataDataInner } from "@/api/generated";
+import type { DtoTagDto } from "@/api/generated";
 import TopicListItem, {
     TopicListItemSkeleton,
 } from "@/components/topic/TopicListItem";
+import Button from "@/components/ui/Button";
 import { ListFooterLoadingComponent } from "@/components/ui/Loading";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuthStore } from "@/store/authStore";
+import FireIcon from "@hugeicons/core-free-icons/FireIcon";
+import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,6 +20,8 @@ import {
     StyleSheet,
     View,
 } from "react-native";
+
+const PAGE_SIZE = 20;
 
 type TopicsTabProps = {
   refreshSignal?: number;
@@ -28,111 +34,75 @@ export default function TopicsTab({
 }: TopicsTabProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const pageRef = useRef(1);
+  // 关注的话题是当前账号的数据，换号要重新拉
+  const currentUserId = useAuthStore((s) => s.profile?.id ?? s.user?.id);
   const loadingRef = useRef(false);
-  const hasMoreRef = useRef(true);
-  const limit = 20;
   const [topics, setTopics] = useState<
-    TagControllerFindAll200ResponseDataDataInner[]
+    DtoTagDto[]
   >([]);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
 
-  const updateHasMore = useCallback((next: boolean) => {
-    hasMoreRef.current = next;
-    setHasMore(next);
-  }, []);
-
-  const fetchTopics = useCallback(
-    async (isRefresh = false) => {
-      if (loadingRef.current) return;
+  const fetchPage = useCallback(
+    async (nextPage: number, replace: boolean) => {
+      if (!currentUserId || loadingRef.current) return;
       loadingRef.current = true;
-
-      if (isRefresh) {
-        pageRef.current = 1;
-        updateHasMore(true);
-      } else if (!hasMoreRef.current) {
-        loadingRef.current = false;
-        return;
-      } else {
-        setLoadingMore(true);
-      }
+      if (!replace) setLoadingMore(true);
 
       try {
-        const { data: res } = await api.tagControllerFollowedList(
-          pageRef.current,
-          limit,
-        );
-        const newData = res.data?.data || [];
-        setTopics((prev) => {
-          if (isRefresh) return newData;
-          const existingIds = new Set(prev.map((item) => item.id));
-          return [
-            ...prev,
-            ...newData.filter((item) => !existingIds.has(item.id)),
-          ];
+        // `/tag/followed` 是 page/limit 分页接口，meta.total_pages 决定还有没有下一页
+        const { data: res } = await api.tagControllerGetFollowedTags({
+          page: nextPage,
+          limit: PAGE_SIZE,
+          userId: String(currentUserId),
         });
-        pageRef.current += 1;
-        if (!newData.length) {
-          updateHasMore(false);
-        }
+        const list = res.data?.list ?? [];
+        const totalPages = res.data?.meta?.total_pages;
+
+        setTopics((prev) => (replace ? list : [...prev, ...list]));
+        setPage(nextPage);
+        setHasMore(nextPage < (totalPages ?? nextPage));
       } catch (error) {
-        console.error("TopicsTab fetchTopics:", error);
-        if (isRefresh) setTopics([]);
+        console.error("TopicsTab fetchPage:", error);
+        // 首屏失败清空；加载更多失败保持 hasMore，滑动可重试
+        if (replace) setTopics([]);
       } finally {
         loadingRef.current = false;
-        if (!isRefresh) setLoadingMore(false);
         setInitialLoading(false);
+        setLoadingMore(false);
       }
     },
-    [updateHasMore],
+    [currentUserId],
   );
 
+  // 挂载时拉一次；之后只在父组件下拉刷新（refreshSignal 自增）时再拉。
+  // 合成一个 effect：分开写会在「挂载时 refreshSignal 已非 0」的场景下双发请求。
+  const fetchedSignalRef = useRef<number | null>(null);
   useEffect(() => {
-    const task = setTimeout(() => {
-      fetchTopics(true);
-    }, 0);
+    if (fetchedSignalRef.current === refreshSignal) return;
+    fetchedSignalRef.current = refreshSignal;
 
-    return () => clearTimeout(task);
-  }, [fetchTopics]);
-
-  useEffect(() => {
-    if (refreshSignal <= 0) return;
     const task = setTimeout(() => {
-      fetchTopics(true);
+      setHasMore(true);
+      void fetchPage(1, true);
     }, 0);
     return () => clearTimeout(task);
-  }, [fetchTopics, refreshSignal]);
+  }, [fetchPage, refreshSignal]);
 
-  const handleFollowChange = useCallback(
-    (topic: TagControllerFindAll200ResponseDataDataInner) => {
-      setTopics((prev) =>
-        topic.isFollowed
-          ? prev.map((item) => (item.id === topic.id ? topic : item))
-          : prev.filter((item) => item.id !== topic.id),
-      );
-    },
-    [],
-  );
+  const handleEndReached = useCallback(() => {
+    if (loadingRef.current || !hasMore) return;
+    void fetchPage(page + 1, false);
+  }, [fetchPage, hasMore, page]);
 
-  const renderItem: ListRenderItem<TagControllerFindAll200ResponseDataDataInner> =
+  const renderItem: ListRenderItem<DtoTagDto> =
     useCallback(
       ({ item }) => (
-        <TopicListItem
-          topic={item}
-          showChevron={false}
-          compact
-          withDivider
-          onFollowChange={handleFollowChange}
-        />
+        <TopicListItem topic={item} showChevron compact withDivider />
       ),
-      [handleFollowChange],
+      [],
     );
-
-  const onEndReached = useCallback(() => {
-    if (!loadingRef.current) fetchTopics(false);
-  }, [fetchTopics]);
 
   if (initialLoading) {
     return (
@@ -150,14 +120,30 @@ export default function TopicsTab({
       data={topics}
       keyExtractor={(item) => String(item.id)}
       renderItem={renderItem}
-      onEndReached={onEndReached}
       contentContainerStyle={styles.container}
       ListEmptyComponent={
         !initialLoading ? (
           <View style={styles.emptyWrap}>
-            <ThemedText size={14} color={theme.secondary}>
-              {t("noContent")}
+            <ThemedText
+              size={14}
+              color={theme.secondary}
+              style={styles.emptyText}
+            >
+              {t("topicsPage.emptyFollowed")}
             </ThemedText>
+            <Button
+              size="sm"
+              variant="outline"
+              tone="primary"
+              icon={FireIcon}
+              label={t("topicsPage.exploreHot")}
+              onPress={() =>
+                router.push({
+                  pathname: "/topics",
+                  params: { mode: "hot" },
+                })
+              }
+            />
           </View>
         ) : null
       }
@@ -166,15 +152,15 @@ export default function TopicsTab({
           <ListFooterLoadingComponent
             loading={loadingMore}
             hasMore={hasMore}
-            allLoadedText={t("allLoadedTopics")}
           />
         ) : null
       }
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.4}
       nestedScrollEnabled
       showsVerticalScrollIndicator={false}
       onScroll={onContentScroll}
       scrollEventThrottle={16}
-      onEndReachedThreshold={1}
       // 与 profile 其它 tab 保持一致：不回弹，避免与外层 NestedScrollView 的下拉刷新抢手势
       bounces={false}
       overScrollMode="never"
@@ -185,5 +171,6 @@ export default function TopicsTab({
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
   container: { paddingVertical: 12 },
-  emptyWrap: { paddingTop: 48, alignItems: "center" },
+  emptyWrap: { paddingTop: 48, alignItems: "center", gap: 12 },
+  emptyText: { paddingHorizontal: 32, textAlign: "center" },
 });
