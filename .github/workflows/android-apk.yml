@@ -9,56 +9,21 @@ on:
 permissions:
   contents: write
 
+# Resolve versions only after the previous publisher has finished.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
 jobs:
-  prepare:
-    name: Prepare release
-    runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.release.outputs.tag }}
-    steps:
-      - name: Resolve release tag
-        id: release
-        run: |
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
-            echo "prerelease=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "tag=apk-latest" >> "$GITHUB_OUTPUT"
-            echo "prerelease=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Ensure release exists
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.release.outputs.tag }}
-          PRERELEASE: ${{ steps.release.outputs.prerelease }}
-        run: |
-          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; APK assets will be replaced."
-            if [[ "$PRERELEASE" == "true" ]]; then
-              gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --prerelease=false
-            fi
-            exit 0
-          fi
-          if [[ "$PRERELEASE" == "true" ]]; then
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" \
-              --title "Latest APK build" \
-              --notes "Rolling build of the latest \`master\` push. Updated on every push, one APK per ABI."
-          else
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
-              --title "$TAG" \
-              --generate-notes
-          fi
-
   build:
     name: Release APKs
-    needs: prepare
     runs-on: ubuntu-latest
     env:
       NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -69,6 +34,9 @@ jobs:
           java-version: '17'
 
       - run: npm ci --include=dev --replace-registry-host=always
+      - name: Prepare version and release notes
+        id: release
+        run: node scripts/prepare-android-release.cjs
       - run: npx expo prebuild --platform android --no-install
 
       - name: Configure signing
@@ -82,10 +50,7 @@ jobs:
             echo "::warning::No signing properties in secret or repo; using the Expo debug signing key"
           fi
 
-      - name: Build and upload APKs one ABI at a time
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+      - name: Build APKs one ABI at a time
         run: |
           for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
             echo "::group::Build $ABI"
@@ -96,13 +61,9 @@ jobs:
             echo "Packaged ABIs: $abis"
             test "$abis" = "$ABI"
             echo "::endgroup::"
-            gh release upload "$TAG" "$apk" -R "$GITHUB_REPOSITORY" --clobber
           done
 
-      - name: Build and upload AAB
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+      - name: Build AAB
         run: |
           echo "::group::Build AAB"
           bash android/gradlew -p android :app:bundleRelease --stacktrace
@@ -110,4 +71,16 @@ jobs:
           mv android/app/build/outputs/bundle/release/app-release.aab "$aab"
           test -s "$aab"
           echo "::endgroup::"
-          gh release upload "$TAG" "$aab" -R "$GITHUB_REPOSITORY" --clobber
+
+      - name: Publish versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; keeping published files intact."
+            exit 0
+          fi
+          gh release create "$TAG" picart-*-release.apk picart-release.aab \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$TAG" --notes-file release-notes.md

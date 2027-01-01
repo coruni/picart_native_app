@@ -44,9 +44,12 @@ Run **Actions → Android APK → Run workflow** or push to `master` or a
 `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`, sequentially in a single
 job (sharing the Gradle cache), plus one universal `picart-release.aab`
 for Play Store upload, and uploads the raw files (not zipped) directly
-to GitHub Releases. A `v*` tag
-publishes a release named after the tag; pushes to `master` and manual
-dispatches update the rolling `apk-latest` release instead.
+to GitHub Releases after all five builds succeed. Push a tag such as
+`v1.2.3` to choose a version explicitly. Branch and manual builds increment
+the patch of the highest stable tag or app.json version, whichever is higher.
+The workflow writes the version and Android build number to the runner only.
+Release notes use commit subjects since the previous version. To provide
+curated notes, add `.github/release-notes/v1.2.3.md` for the target version.
 
 For release signing, set the repository secret `ANDROID_SIGNING_PROPERTIES`
 to the full contents of `keystore/signing.properties`. Its `storeFile`
