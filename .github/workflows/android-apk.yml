@@ -7,11 +7,55 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  prepare:
+    name: Prepare release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - name: Resolve release tag
+        id: release
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=apk-latest" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          PRERELEASE: ${{ steps.release.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; APK assets will be replaced."
+            exit 0
+          fi
+          if [[ "$PRERELEASE" == "true" ]]; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Latest APK build" \
+              --prerelease \
+              --notes "Rolling build of the latest \`master\` push. Updated on every push, one APK per ABI."
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+              --title "$TAG" \
+              --generate-notes
+          fi
+
   build:
     name: Release APK (${{ matrix.abi }})
+    needs: prepare
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -54,8 +98,8 @@ jobs:
           echo "Packaged ABIs: $abis"
           test "$abis" = "$ABI"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: picart-${{ matrix.abi }}-release
-          path: picart-${{ matrix.abi }}-release.apk
-          if-no-files-found: error
+      - name: Upload APK to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release upload "$TAG" "picart-$ABI-release.apk" -R "$GITHUB_REPOSITORY" --clobber

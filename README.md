@@ -41,8 +41,10 @@ This command will move the starter code to the **app-example** directory and cre
 
 Run **Actions → Android APK → Run workflow** or push to `master` or a
 `v*` tag. Each run builds four separate release APKs, one each for
-`armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`. Download them from the
-run's **Artifacts** section.
+`armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`, and uploads the raw
+`.apk` files (not zipped) directly to GitHub Releases. A `v*` tag
+publishes a release named after the tag; pushes to `master` and manual
+dispatches update the rolling `apk-latest` prerelease instead.
 
 For release signing, set the repository secret `ANDROID_SIGNING_PROPERTIES`
 to the full contents of `keystore/signing.properties`. Its `storeFile`
