@@ -44,7 +44,7 @@ Run **Actions → Android APK → Run workflow** or push to `master` or a
 `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`, and uploads the raw
 `.apk` files (not zipped) directly to GitHub Releases. A `v*` tag
 publishes a release named after the tag; pushes to `master` and manual
-dispatches update the rolling `apk-latest` prerelease instead.
+dispatches update the rolling `apk-latest` release instead.
 
 For release signing, set the repository secret `ANDROID_SIGNING_PROPERTIES`
 to the full contents of `keystore/signing.properties`. Its `storeFile`

@@ -9,10 +9,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: android-apk-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   prepare:
     name: Prepare release
@@ -39,13 +35,15 @@ jobs:
         run: |
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; APK assets will be replaced."
+            if [[ "$PRERELEASE" == "true" ]]; then
+              gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --prerelease=false
+            fi
             exit 0
           fi
           if [[ "$PRERELEASE" == "true" ]]; then
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --title "Latest APK build" \
-              --prerelease \
               --notes "Rolling build of the latest \`master\` push. Updated on every push, one APK per ABI."
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
