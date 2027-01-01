@@ -98,3 +98,16 @@ jobs:
             echo "::endgroup::"
             gh release upload "$TAG" "$apk" -R "$GITHUB_REPOSITORY" --clobber
           done
+
+      - name: Build and upload AAB
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          echo "::group::Build AAB"
+          bash android/gradlew -p android :app:bundleRelease --stacktrace
+          aab="picart-release.aab"
+          mv android/app/build/outputs/bundle/release/app-release.aab "$aab"
+          test -s "$aab"
+          echo "::endgroup::"
+          gh release upload "$TAG" "$aab" -R "$GITHUB_REPOSITORY" --clobber
