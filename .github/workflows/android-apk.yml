@@ -78,8 +78,8 @@ jobs:
           if [[ -n "$SIGNING_PROPERTIES" ]]; then
             umask 077
             printf '%s\n' "$SIGNING_PROPERTIES" > keystore/signing.properties
-          else
-            echo "::warning::Using the Expo debug signing key for this release APK"
+          elif [[ ! -f keystore/signing.properties ]]; then
+            echo "::warning::No signing properties in secret or repo; using the Expo debug signing key"
           fi
 
       - name: Build and upload APKs one ABI at a time
@@ -89,7 +89,7 @@ jobs:
         run: |
           for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
             echo "::group::Build $ABI"
-            bash android/gradlew -p android :app:assembleRelease -PreactNativeArchitectures="$ABI"
+            bash android/gradlew -p android :app:assembleRelease -PreactNativeArchitectures="$ABI" --stacktrace
             apk="picart-$ABI-release.apk"
             mv android/app/build/outputs/apk/release/app-release.apk "$apk"
             abis=$(unzip -Z1 "$apk" | awk -F/ '/^lib\/.*\.so$/ {print $2}' | sort -u)

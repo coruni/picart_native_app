@@ -88,6 +88,7 @@
       "expo-sqlite",
       "expo-video",
       "./plugins/withMedia3Pin",
+      "./plugins/withGradleMemory",
       "./plugins/withReleaseSigning",
       [
         "expo-notifications",
