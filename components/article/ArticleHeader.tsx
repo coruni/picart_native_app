@@ -1,3 +1,4 @@
+import { preloadEditArticle } from "@/lib/editArticle";
 import { ArticleData } from "@/types/article";
 import ShareModal from "@/components/article/ShareModal";
 import CertificationBadge from "@/components/user/CertificationBadge";
@@ -49,6 +50,7 @@ function ArticleHeader({
 
   const handleEdit = useCallback(() => {
     if (!data?.id) return;
+    preloadEditArticle(String(data.id));
     router.push({ pathname: "/publish", params: { id: String(data.id) } });
   }, [data, router]);
   const { theme } = useTheme();

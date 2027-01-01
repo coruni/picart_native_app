@@ -6,7 +6,7 @@ import { Image } from "react-native";
 
 /** 量不到真实尺寸时的占位比例，至少让图片占一块可见的版面 */
 const IMAGE_FALLBACK_RATIO = 0.5625;
-const IMAGE_MEASURE_TIMEOUT_MS = 900;
+const IMAGE_MEASURE_TIMEOUT_MS = 250;
 type ImageDimensions = { width: number; height: number };
 const measuredSizes = new Map<string, ImageDimensions>();
 // 图片最大宽度要比编辑区窄一截。
@@ -33,7 +33,7 @@ const IMAGE_TAG_RE = /<img\b[^>]*?\/?>/gi;
 const SINGLE_IMAGE_TAG_RE = /<img\b[^>]*?\/?>/i;
 
 const TOKEN_PREFIX = "@@EDITOR_IMAGE_";
-const TOKEN_SUFFIX = "@@";
+
 
 // 结构性标签检测：区分「HTML 正文」和「用户敲的纯文本」。
 const STRUCTURAL_TAG_RE =
@@ -165,7 +165,6 @@ function buildImageTag(
 }
 
 interface PendingImage {
-  token: string;
   src: string;
   alt: string;
   declaredWidth: number;
@@ -220,13 +219,14 @@ export async function prepareArticleHtml(
   output = output.replace(CAPTION_RE, "");
 
   const pending: PendingImage[] = [];
+  let prefix = TOKEN_PREFIX;
+  while (output.includes(prefix)) prefix += "_";
   const registerImage = (tag: string) => {
     const src = normalizeImageUrl(readAttr(tag, "src"));
     if (!src) return null;
 
-    const token = `${TOKEN_PREFIX}${pending.length}${TOKEN_SUFFIX}`;
+    const token = `${prefix}${pending.length}@@`;
     pending.push({
-      token,
       src,
       alt: readAttr(tag, "alt"),
       declaredWidth: Number(readAttr(tag, "width")) || 0,
@@ -290,11 +290,12 @@ export async function prepareArticleHtml(
     }),
   );
 
-  for (const item of resolved) {
-    output = output.replace(item.token, () =>
-      buildImageTag(item.src, item.alt, item.size.width, item.size.height),
-    );
-  }
+  if (!resolved.length) return output;
+  // 一次扫描还原所有图片，避免每张图都复制整篇正文。
+  output = output.replace(new RegExp(`${prefix}([0-9]+)@@`, "g"), (_, index) => {
+    const item = resolved[Number(index)];
+    return buildImageTag(item.src, item.alt, item.size.width, item.size.height);
+  });
 
   return centerImageParagraphs(output);
 }

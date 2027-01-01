@@ -78,7 +78,7 @@ function ConsentedApp() {
   const navTheme = isDark ? DarkTheme : LightTheme;
   const router = useRouter();
   const pathname = usePathname();
-  // 头图页在路由切换时就确定颜色，不等页面请求、取色或焦点 effect。
+  // 根 StatusBar 统一管理图标颜色，避免原生栈在返回动画结束时覆盖当前 Tab 的颜色。
   const hasDarkHeader =
     pathname === "/profile" ||
     pathname === "/circle" ||
@@ -172,9 +172,6 @@ function ConsentedApp() {
                 <StatusBar style={statusBarStyle} animated={false} />
                 <Stack
                   screenOptions={{
-                    // Android 统一交给原生导航，避免与 JS 状态栏栈争抢颜色。
-                    statusBarStyle: isDark ? "light" : "dark",
-                    statusBarAnimation: "none",
                     contentStyle: { backgroundColor: theme.background },
                     headerTitleAlign: "center",
                     headerStyle: { backgroundColor: theme.card },
@@ -202,7 +199,7 @@ function ConsentedApp() {
                 >
                   <Stack.Screen
                     name="(tabs)"
-                    options={{ headerShown: false, statusBarStyle }}
+                    options={{ headerShown: false }}
                     dangerouslySingular
                   />
                   <Stack.Screen
@@ -213,7 +210,7 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="user/[id]"
                     dangerouslySingular
-                    options={{ headerShown: false, statusBarStyle: "light" }}
+                    options={{ headerShown: false }}
                   />
                   <Stack.Screen
                     name="collection/[id]"
@@ -229,7 +226,7 @@ function ConsentedApp() {
                   <Stack.Screen
                     name="topic"
                     dangerouslySingular
-                    options={{ headerShown: false, statusBarStyle: "light" }}
+                    options={{ headerShown: false }}
                   />
                   <Stack.Screen
                     name="search/index"

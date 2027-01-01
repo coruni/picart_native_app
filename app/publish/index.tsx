@@ -1,3 +1,4 @@
+import { loadEditArticle } from "@/lib/editArticle";
 import { api, isAuthRedirectedError } from "@/api";
 import { ArticleCache } from "@/hooks/useArticleCache";
 import { isHandledApiError } from "@/lib/apiMessage";
@@ -547,7 +548,7 @@ export default function PublishScreen() {
 
     (async () => {
       try {
-        const { data: res } = await api.articleControllerFindOne({ id: editId });
+        const { data: res } = await loadEditArticle(editId);
         if (cancelled) return;
         const article = res.data;
         if (!article) {
