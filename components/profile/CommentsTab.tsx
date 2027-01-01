@@ -61,21 +61,18 @@ export default function CommentsTab({
       if (!userId || loadingRef.current) return;
       loadingRef.current = true;
 
-      if (isRefresh) {
-        pageRef.current = 1;
-        updateHasMore(true);
-      } else if (!hasMoreRef.current) {
+      const page = isRefresh ? 1 : pageRef.current;
+      if (!isRefresh && !hasMoreRef.current) {
         loadingRef.current = false;
         return;
-      } else {
-        setLoadingMore(true);
       }
+      if (!isRefresh) setLoadingMore(true);
 
       try {
         const { data: res } = await api.commentControllerGetUserComments({
           userId: String(userId),
-          page: pageRef.current,
-          limit: limit,
+          page,
+          limit,
         });
         const newData = res.data?.list ?? [];
         if (newData.length > 0) {
@@ -87,7 +84,13 @@ export default function CommentsTab({
               ...newData.filter((item) => !existingIds.has(item.id)),
             ];
           });
-          pageRef.current += 1;
+          // 最后一页也可能刚好满页，优先使用服务端分页信息。
+          const meta = res.data?.meta;
+          const pageSize = meta?.limit || limit;
+          const totalPages = meta?.total_pages ??
+            (meta?.total != null ? Math.ceil(meta.total / pageSize) : null);
+          updateHasMore(totalPages != null ? page < totalPages : newData.length >= pageSize);
+          pageRef.current = page + 1;
         } else {
           if (isRefresh) setData([]);
           updateHasMore(false);
@@ -195,6 +198,7 @@ export default function CommentsTab({
       <FlatList
         style={[styles.flex1, { backgroundColor: theme.card }]}
         data={data}
+        contentContainerStyle={styles.listContent}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         onEndReached={onEndReached}
@@ -202,7 +206,8 @@ export default function CommentsTab({
         onScroll={onContentScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
+        scrollEnabled={data.length > 0}
+        nestedScrollEnabled={data.length > 0}
         bounces={false}
         overScrollMode="never"
         alwaysBounceVertical={false}
@@ -240,5 +245,6 @@ export default function CommentsTab({
 
 const styles = StyleSheet.create({
   flex1: { flex: 1 },
+  listContent: { paddingBottom: 24 },
   emptyWrap: { paddingTop: 48, alignItems: "center" },
 });

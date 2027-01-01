@@ -145,6 +145,7 @@
   },
   "imageViewer": {
     "viewOriginal": "查看原图",
+    "originalFailed": "原图加载失败，已切回预览图，可重试",
     "viewOriginalWithSize": "查看原图 {{size}}",
     "viewArticle": "查看文章",
     "saveImage": "保存图片",
@@ -500,6 +501,17 @@
     "device": "设备",
     "account": "账号",
     "note": "我们会尽快处理你的反馈。涉及账号安全的问题请优先通过客服邮箱联系。"
+  },
+  "appUpdate": {
+    "title": "发现新版本",
+    "now": "立即更新",
+    "later": "稍后再说",
+    "preview": "预览更新弹窗",
+    "previewOnly": "预览模式，未启动下载",
+    "summary": "优化了使用体验，修复了部分已知问题。",
+    "images": "图片发布支持一次选择最多 100 张图片",
+    "original": "查看过的原图，再次打开时直接显示",
+    "video": "视频进度条更流畅，拖动定位更准确"
   },
   "aboutSettingPage": {
     "title": "关于",

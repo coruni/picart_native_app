@@ -81,6 +81,13 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
   const [showShare, setShowShare] = useState(false);
   // 合集面板放在卡片层而不是分享面板内部，避免分享面板被卸载时把合集面板一起带走
   const [collectionMode, setCollectionMode] = useState<CollectionActionMode | null>(null);
+  const [reactionEdit, setReactionEdit] = useState<{
+    source: ArticleData;
+    patch: Partial<ArticleData>;
+  } | null>(null);
+  const viewerArticle = reactionEdit?.source === data
+    ? { ...data, ...reactionEdit.patch }
+    : data;
   const [commentCount, setCommentCount] = useState(data?.comment_count ?? 0);
   const [authorFollowed, setAuthorFollowed] = useState(
     data?.author?.is_followed ?? false,
@@ -203,7 +210,10 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
 
     return (
       <GestureImageViewer
-        article={data}
+        article={viewerArticle}
+        onArticleInteractionChange={(patch) => {
+          if ("reaction_stats" in patch) setReactionEdit({ source: data, patch });
+        }}
         author={data.author}
         images={viewerImages}
         onCommentSubmitted={() => {
@@ -332,7 +342,7 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
     );
   };
 
-  const reactionStats = data?.reaction_stats ?? {};
+  const reactionStats = viewerArticle?.reaction_stats ?? {};
   const totalReactions = Object.values(reactionStats).reduce(
     (acc, value) => acc + (value || 0),
     0,
@@ -342,12 +352,12 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
     return reactionTypes
       .map((type) => ({
         type,
-        count: data.reaction_stats?.[type] || 0,
+        count: viewerArticle.reaction_stats?.[type] || 0,
       }))
       .filter((item) => item.count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, 2);
-  }, [data.reaction_stats]);
+  }, [viewerArticle.reaction_stats]);
 
   return (
     <>
@@ -475,7 +485,7 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
                   </View>
                 )}
                 <ThemedIcon icon={ThumbsUpIcon} variant="default" size={20} />
-                <ThemedText size={12}>{data?.likes}</ThemedText>
+                <ThemedText size={12}>{viewerArticle.likes}</ThemedText>
               </View>
             </View>
           </View>

@@ -7,18 +7,24 @@ import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import HugeIcon from "@/components/ui/HugeIcon";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Animated,
+  Dimensions,
   Easing,
   FlatList,
+  type GestureResponderEvent,
   LayoutChangeEvent,
   ListRenderItem,
+  Modal,
+  ScrollView,
+  useWindowDimensions,
   Pressable,
   StyleSheet,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CommentItem from "./CommentItem";
 import {
   CommentListEmptyState,
@@ -53,7 +59,28 @@ interface Props {
   onCommentDeleted?: (id: string) => void;
 }
 
+type SortAnchor = {
+  x: number;
+  top: number;
+  bottom: number;
+  viewportTop: number;
+  viewportBottom: number;
+};
+
+function sortMenuPosition(anchor: SortAnchor, menuHeight: number) {
+  const below = Math.max(0, anchor.viewportBottom - anchor.bottom - 8);
+  const above = Math.max(0, anchor.top - anchor.viewportTop - 8);
+  const openUp = below < menuHeight && above > below;
+  const maxHeight = openUp ? above : below;
+  return {
+    top: openUp ? anchor.top - 4 : anchor.bottom + 4,
+    transform: openUp ? [{ translateY: "-100%" as const }] : undefined,
+    maxHeight,
+  };
+}
+
 type ArticleCommentListLabelProps = {
+  viewportRef?: RefObject<ScrollView | null>;
   sortKey: CommentSortKey;
   onSortKeyChange: (key: CommentSortKey) => void;
   onLayout?: (event: LayoutChangeEvent) => void;
@@ -63,10 +90,48 @@ export function ArticleCommentListLabel({
   sortKey,
   onSortKeyChange,
   onLayout,
+  viewportRef,
 }: ArticleCommentListLabelProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const [showSortPicker, setShowSortPicker] = useState(false);
+  const buttonHeight = useRef(0);
+  const [anchor, setAnchor] = useState<SortAnchor | null>(null);
+  const { width, height, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const rowHeight = Math.max(38, Math.ceil(18 * fontScale) + 20);
+  const menuHeight = rowHeight * SORT_OPTIONS.length + 9;
+  const showSortPicker = anchor !== null;
+  const closePicker = () => setAnchor(null);
+
+  useEffect(() => {
+    if (!showSortPicker) return;
+    const subscription = Dimensions.addEventListener("change", () => setAnchor(null));
+    return () => subscription.remove();
+  }, [showSortPicker]);
+
+  const openPicker = ({ nativeEvent }: GestureResponderEvent) => {
+    // 用同一次触摸的页面坐标和按钮内坐标定位，避开窗口偏移和吸顶变换。
+    const { pageX, pageY, locationX, locationY } = nativeEvent;
+    const top = pageY - locationY;
+    const show = (viewportTop: number, viewportBottom: number) => {
+      setAnchor({
+        x: pageX - locationX,
+        top,
+        bottom: top + buttonHeight.current,
+        viewportTop,
+        viewportBottom,
+      });
+    };
+    const viewport = viewportRef?.current?.getNativeScrollRef();
+    if (viewport) {
+      viewport.measure((_, __, _width, h, _pageX, y) => {
+        show(Math.max(insets.top, y), Math.min(height - insets.bottom, y + h));
+      });
+    } else {
+      show(insets.top, height - insets.bottom);
+    }
+  };
+
   const [sortIndicatorAnim] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -79,7 +144,7 @@ export function ArticleCommentListLabel({
   }, [showSortPicker, sortIndicatorAnim]);
 
   const handleSortSelect = (key: CommentSortKey) => {
-    setShowSortPicker(false);
+    closePicker();
     if (key === sortKey) return;
     onSortKeyChange(key);
   };
@@ -114,44 +179,65 @@ export function ArticleCommentListLabel({
     >
       <Pressable
         style={styles.sortBtn}
-        onPress={() => setShowSortPicker(!showSortPicker)}
+        onLayout={(event) => { buttonHeight.current = event.nativeEvent.layout.height; }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: showSortPicker }}
+        onPress={openPicker}
       >
-        <ThemedText size={14} fontWeight={500} color={theme.foreground}>
+        <ThemedText pointerEvents="none" size={14} fontWeight={500} color={theme.foreground}>
           {currentSortLabel}
         </ThemedText>
-        <Animated.View style={sortIndicatorStyle}>
+        <Animated.View pointerEvents="none" style={sortIndicatorStyle}>
           <HugeIcon icon={ArrowDown01Icon} size={16} color={theme.secondary} />
         </Animated.View>
       </Pressable>
 
       {showSortPicker && (
-        <View
-          style={[
-            styles.sortPicker,
-            { backgroundColor: theme.card, borderColor: theme.border },
-          ]}
+        <Modal
+          transparent
+          statusBarTranslucent
+          navigationBarTranslucent
+          onRequestClose={closePicker}
         >
-          {SORT_OPTIONS.map((opt) => (
-            <Pressable
-              key={opt.key}
-              style={[
-                styles.sortOption,
-                sortKey === opt.key && {
-                  backgroundColor: theme.primary + "15",
-                },
-              ]}
-              onPress={() => handleSortSelect(opt.key)}
-            >
-              <ThemedText
-                size={12}
-                color={sortKey === opt.key ? theme.primary : theme.text}
-                fontWeight={sortKey === opt.key ? "600" : "400"}
-              >
-                {t(opt.labelKey)}
-              </ThemedText>
-            </Pressable>
-          ))}
-        </View>
+          <Pressable style={StyleSheet.absoluteFill} onPress={closePicker} />
+          <View
+            style={[
+              styles.sortPicker,
+              sortMenuPosition(anchor, menuHeight),
+              {
+                left: Math.max(insets.left + 4, anchor.x - 4),
+                maxWidth: width - anchor.x - insets.right - 8,
+                backgroundColor: theme.card,
+                borderColor: theme.border,
+              },
+            ]}
+          >
+            <ScrollView bounces={false}>
+              {SORT_OPTIONS.map((opt) => (
+                <Pressable
+                  key={opt.key}
+                  style={[
+                    styles.sortOption,
+                    { height: rowHeight },
+                    sortKey === opt.key && {
+                      backgroundColor: theme.primary + "15",
+                    },
+                  ]}
+                  onPress={() => handleSortSelect(opt.key)}
+                >
+                  <ThemedText
+                    numberOfLines={1}
+                    size={12}
+                    color={sortKey === opt.key ? theme.primary : theme.text}
+                    fontWeight={sortKey === opt.key ? "600" : "400"}
+                  >
+                    {t(opt.labelKey)}
+                  </ThemedText>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </Modal>
       )}
     </View>
   );
@@ -374,8 +460,7 @@ const styles = StyleSheet.create({
   },
   sortPicker: {
     position: "absolute",
-    top: 34,
-    left: 12,
+    minWidth: 112,
     borderRadius: 12,
     borderWidth: 0.5,
     paddingHorizontal: 4,
@@ -389,7 +474,7 @@ const styles = StyleSheet.create({
   },
   sortOption: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    justifyContent: "center",
     borderRadius: 8,
   },
   emptyContainer: {

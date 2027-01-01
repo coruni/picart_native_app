@@ -3,15 +3,19 @@ import RenderHtml from "@/components/rich-text/RenderHtml";
 import AsyncImage from "@/components/ui/AsyncImage";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
+import { toast } from "@/hooks/useToast";
+import { getCurrentTargetLang, hasTranslatableContent, translateHtml } from "@/lib/translate";
 import { getCoverUrl } from "@/lib/image";
 import { htmlToPreviewText, hasRenderableHtml } from "@/lib/richText";
 import { useRouter } from "expo-router";
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
+import LanguagesIcon from "@hugeicons/core-free-icons/LanguagesIcon";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
 import HugeIcon, { ICON_STROKE_WIDTH } from "@/components/ui/HugeIcon";
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ActivityIndicator,
   GestureResponderEvent,
   Pressable,
   StyleSheet,
@@ -54,12 +58,37 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
   const month = date.toLocaleString("en", { month: "short" });
 
   // 过滤掉非 emoji 图片
-  const commentHtml = useMemo(() => {
-    const filtered = (data.content ?? "").replace(RE_NON_EMOJI_IMG, "");
-    // 纯表情评论剥完标签同样是空字符串，但表情本身要留着渲染，只有「文字和表情都没有」才退成占位符
-    if (hasRenderableHtml(filtered)) return filtered;
-    return `<p style="color:inherit">${t("imageContent")}</p>`;
-  }, [data.content, t]);
+  const source = useMemo(() => (data.content ?? "").replace(RE_NON_EMOJI_IMG, ""), [data.content]);
+  const canTranslate = useMemo(() => hasTranslatableContent(source), [source]);
+  const target = getCurrentTargetLang();
+  const [translating, setTranslating] = useState(false);
+  const [translation, setTranslation] = useState<{
+    source: string;
+    target: string;
+    html: string;
+  } | null>(null);
+  const translated = translation?.source === source && translation.target === target;
+  const commentHtml = translated
+    ? translation.html
+    : hasRenderableHtml(source) ? source : `<p style="color:inherit">${t("imageContent")}</p>`;
+
+  const handleTranslate = async (event: GestureResponderEvent) => {
+    event.stopPropagation();
+    if (translating) return;
+    if (translated) {
+      setTranslation(null);
+      return;
+    }
+    setTranslating(true);
+    try {
+      const { html } = await translateHtml(source, target);
+      setTranslation({ source, target, html });
+    } catch {
+      toast.show(t("article.actionFailed"));
+    } finally {
+      setTranslating(false);
+    }
+  };
 
   const contentWidth = width - 32; // paddingHorizontal 16*2
 
@@ -144,14 +173,13 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
   return (
     <Pressable
       onPress={handleCardPress}
-      style={({ pressed }) => [
+      style={[
         styles.card,
         { borderBottomColor: theme.border },
         isLast && { borderBottomWidth: 0 },
-        pressed && { backgroundColor: theme.secondaryBackground },
       ]}
     >
-      {/* 顶部：日期 + 更多按钮 */}
+      {/* 顶部：日期、翻译和更多 */}
       <View style={styles.header}>
         <View style={styles.dateWrap}>
           <ThemedText style={styles.dateDay}>{day}</ThemedText>
@@ -163,9 +191,26 @@ function CommentCard({ data, isLast, onMore, onLike }: Props) {
             {month}
           </ThemedText>
         </View>
-        <Pressable hitSlop={8} onPress={handleMorePress}>
-          <HugeIcon icon={MoreHorizontalIcon} size={20} color={theme.secondary} />
-        </Pressable>
+        <View style={styles.headerActions}>
+          {canTranslate && (
+            <Pressable
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t(translated ? "article.viewOriginal" : "article.viewTranslation")}
+              accessibilityState={{ busy: translating }}
+              onPress={handleTranslate}
+            >
+              {translating ? (
+                <ActivityIndicator size={20} color={theme.primary} />
+              ) : (
+                <HugeIcon icon={LanguagesIcon} size={20} color={translated ? theme.primary : theme.secondary} />
+              )}
+            </Pressable>
+          )}
+          <Pressable hitSlop={8} onPress={handleMorePress}>
+            <HugeIcon icon={MoreHorizontalIcon} size={20} color={theme.secondary} />
+          </Pressable>
+        </View>
       </View>
 
       {/* 评论内容 */}
@@ -257,6 +302,11 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "space-between",
     marginBottom: 6,
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
   },
   dateWrap: {
     flexDirection: "row",

@@ -1,3 +1,5 @@
+import AppUpdateDialog from "@/components/ui/AppUpdateDialog";
+import { toast } from "@/hooks/useToast";
 import {
   SettingsSection,
   SettingsRow,
@@ -7,10 +9,11 @@ import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { isVersionNewer } from "@/lib/version";
 import { useConfigStore } from "@/store/configStore";
-import Clipboard from "@react-native-clipboard/clipboard";import Constants from "expo-constants";
+import Clipboard from "@react-native-clipboard/clipboard";
+import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import { useNavigation } from "expo-router";
-import { useCallback, useLayoutEffect, useMemo } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -24,6 +27,7 @@ export default function AboutSettingsScreen() {
   const insets = useSafeAreaInsets();
   const config = useConfigStore((s) => s.config);
 
+  const [dialog, setDialog] = useState<"preview" | "update" | null>(null);
   const appName = t("settingsPage.appFallbackName");
 
   useLayoutEffect(() => {
@@ -56,8 +60,8 @@ export default function AboutSettingsScreen() {
 
   const handleDownload = useCallback(() => {
     if (!downloadUrl) return;
-    void Linking.openURL(downloadUrl);
-  }, [downloadUrl]);
+    void Linking.openURL(downloadUrl).catch(() => toast.show(t("article.actionFailed")));
+  }, [downloadUrl, t]);
 
   const aboutRows: {
     key: string;
@@ -76,9 +80,17 @@ export default function AboutSettingsScreen() {
       value: hasUpdate
         ? t("aboutSettingPage.updateAvailableShort", { version: latestVersion })
         : t("aboutSettingPage.upToDate"),
-      onPress: hasUpdate && downloadUrl ? handleDownload : undefined,
+      onPress: hasUpdate && downloadUrl ? () => setDialog("update") : undefined,
     },
   ];
+
+  if (__DEV__) {
+    aboutRows.push({
+      key: "preview",
+      label: t("appUpdate.preview"),
+      onPress: () => setDialog("preview"),
+    });
+  }
 
   return (
     <ScrollView
@@ -129,6 +141,20 @@ export default function AboutSettingsScreen() {
           {config.site_description}
         </ThemedText>
       ) : null}
+      {dialog && (
+        <AppUpdateDialog
+          version={dialog === "preview" ? "1.1.0" : latestVersion || CURRENT_VERSION}
+          notes={dialog === "preview"
+            ? [t("appUpdate.images"), t("appUpdate.original"), t("appUpdate.video")]
+            : [t("appUpdate.summary")]}
+          onClose={() => setDialog(null)}
+          onUpdate={() => {
+            setDialog(null);
+            if (dialog === "preview") toast.show(t("appUpdate.previewOnly"));
+            else handleDownload();
+          }}
+        />
+      )}
     </ScrollView>
   );
 }

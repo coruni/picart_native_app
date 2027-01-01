@@ -3,13 +3,18 @@ import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { getImageUrl } from "@/lib/image";
 import type { ImageSource } from "@/lib/image";
+import Reanimated, {
+  type FrameInfo,
+  type SharedValue,
+  useFrameCallback,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
 import Slider from "@react-native-community/slider";
 import { useIsFocused } from "expo-router";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { StatusBar } from "expo-status-bar";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
-import Maximize01Icon from "@hugeicons/core-free-icons/Maximize01Icon";
-import Minimize01Icon from "@hugeicons/core-free-icons/Minimize01Icon";
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
 import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon";
@@ -27,6 +32,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Video, {
   type OnLoadData,
   type OnProgressData,
+  type OnSeekData,
   type VideoRef,
 } from "react-native-video";
 
@@ -44,20 +50,66 @@ function formatTime(value: number): string {
     .padStart(2, "0")}`;
 }
 
-// 进度条分 1000 档：原生 SeekBar 默认只切 128 档，长视频上一档好几秒，播放时看到的就是「一卡一卡」，档位加密后每帧都有位移，和底部细进度条一致
+const cornerStroke = {
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+const enterFullscreenIcon = [
+  ["path", { ...cornerStroke, d: "M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15" }],
+] as const;
+const exitFullscreenIcon = [
+  ["path", { ...cornerStroke, d: "M3 9H9V3 M15 3V9H21 M21 15H15V21 M9 21V15H3" }],
+] as const;
+
 const SEEK_STEPS = 1000;
+const PROGRESS_INTERVAL_MS = 100;
+
+// 正常播放始终向前走，回调抖动只微调速度，不重置位置。
+function advancePlayback(time: number, reference: number, dt: number) {
+  "worklet";
+  const drift = reference - time;
+  const rate = 1 + Math.max(-0.15, Math.min(0.15, drift * 0.6));
+  return time + dt * rate;
+}
+
+// 全屏和内嵌进度条各自测量宽度，共用播放时钟。
+function SeekTrack({ progress, color }: { progress: SharedValue<number>; color: string }) {
+  const seekWidth = useSharedValue(0);
+  const fillStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: progress.get() }],
+  }));
+  const thumbStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: progress.get() * seekWidth.get() }],
+  }));
+  return (
+    <View
+      pointerEvents="none"
+      style={styles.seekTrack}
+      onLayout={(event) => seekWidth.set(event.nativeEvent.layout.width)}
+    >
+      <Reanimated.View
+        style={[styles.progressFill, { backgroundColor: color }, fillStyle]}
+      />
+      <Reanimated.View style={[StyleSheet.absoluteFill, thumbStyle]}>
+        <View style={styles.seekThumb} />
+      </Reanimated.View>
+    </View>
+  );
+}
 
 function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const videoRef = useRef<VideoRef>(null);
-  /** 最新进度的镜像，供事件回调读取，避免闭包拿到旧值 */
-  const displayTimeRef = useRef(0);
+  const progress = useSharedValue(0);
+  const sample = useSharedValue(-1);
+  const lastSample = useSharedValue(-1);
+  const sampleFrame = useSharedValue(0);
   const isSeekingRef = useRef(false);
-  const progressAnimationFrameRef = useRef<number | null>(null);
-  const lastProgressTimeRef = useRef(0);
-  const lastProgressTimestampRef = useRef(0);
+  const pendingSeek = useRef<{ target: number; until: number } | null>(null);
+  const displayedSecond = useRef(0);
   const initialOrientationLockRef =
     useRef<ScreenOrientation.OrientationLock | null>(null);
   const [duration, setDuration] = useState(0);
@@ -84,7 +136,9 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
   const shouldBePaused = paused || !isFocused;
 
   const coverUrl = useMemo(() => getImageUrl(cover, "large"), [cover]);
-  const progress = duration > 0 ? Math.min(displayTime / duration, 1) : 0;
+  const fillStyle = useAnimatedStyle(() => ({
+    transform: [{ scaleX: progress.get() }],
+  }));
   const isFullscreenLandscape = fullscreenOrientation === "landscape";
   // 横屏时状态栏仍然占着顶部（沉浸是否生效跟 Modal / 机型有关），不能把 top 抹成 0，否则返回按钮直接顶进状态栏。
   const fullscreenTopInset = Math.max(
@@ -100,10 +154,35 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
   const fullscreenTopHeight = fullscreenTopInset + 52;
   const fullscreenBottomHeight = fullscreenBottomInset + 56;
 
-  // 事件回调里要读到最新进度（进出全屏要做进度交接），走 ref 免得闭包拿旧值
+  const updateClock = useCallback((time: number, force = false) => {
+    const second = Math.floor(time);
+    if (force || displayedSecond.current !== second) {
+      displayedSecond.current = second;
+      setDisplayTime(time);
+    }
+  }, []);
+
+  const running = isVideoLoaded && !shouldBePaused && !isBuffering && !isEnded;
+  const tick = useCallback(({ timestamp, timeSincePreviousFrame }: FrameInfo) => {
+    "worklet";
+    const nativeTime = sample.get();
+    if (nativeTime < 0 || duration <= 0) return;
+    if (lastSample.get() !== nativeTime) {
+      lastSample.set(nativeTime);
+      sampleFrame.set(timestamp);
+    }
+    const age = timestamp - sampleFrame.get();
+    // 回调长时间中断时停止外推，避免卡住或进入后台后仍然走时。
+    if (age > 1000 || !timeSincePreviousFrame) return;
+    const dt = Math.min(timeSincePreviousFrame, 50) / 1000;
+    const next = advancePlayback(progress.get() * duration, nativeTime + age / 1000, dt);
+    progress.set(Math.min(next / duration, 1));
+  }, [duration, lastSample, progress, sample, sampleFrame]);
+  const frames = useFrameCallback(tick, false);
   useEffect(() => {
-    displayTimeRef.current = displayTime;
-  }, [displayTime]);
+    frames.setActive(running);
+    if (!running) sample.set(-1);
+  }, [frames, running, sample]);
 
   // 全屏控件整组淡入淡出：顶栏（返回）、中心播放键、底栏共用一个透明度，隐藏时再关掉 pointerEvents，避免透明按钮仍然吃点击。
   useEffect(() => {
@@ -113,13 +192,6 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
       useNativeDriver: false,
     }).start();
   }, [chromeOpacity, fullscreenControlsVisible]);
-
-  const clearProgressAnimation = useCallback(() => {
-    if (progressAnimationFrameRef.current !== null) {
-      cancelAnimationFrame(progressAnimationFrameRef.current);
-      progressAnimationFrameRef.current = null;
-    }
-  }, []);
 
   const handleLoad = useCallback((event: OnLoadData) => {
     setDuration(event.duration || 0);
@@ -133,22 +205,29 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
   }, []);
 
   const handleLoadStart = useCallback(() => {
+    pendingSeek.current = null;
+    isSeekingRef.current = false;
+    progress.set(0);
+    updateClock(0, true);
+    setDuration(0);
     setIsVideoLoaded(false);
     setIsBuffering(true);
     setIsEnded(false);
     setInlineControlsVisible(true);
-  }, []);
+  }, [progress, updateClock]);
 
-  const handleProgress = useCallback((event: OnProgressData) => {
-    if (!isSeekingRef.current && event.currentTime !== undefined) {
-      const nextTime = event.currentTime || 0;
-      lastProgressTimeRef.current = nextTime;
-      lastProgressTimestampRef.current = Date.now();
-      setDisplayTime(nextTime);
-      // 如果有有效的进度数据，认为视频正在播放
-      setIsBuffering(false);
+  const handleProgress = useCallback(({ currentTime }: OnProgressData) => {
+    if (isSeekingRef.current || isEnded || duration <= 0 || !Number.isFinite(currentTime)) return;
+    const time = Math.max(0, Math.min(currentTime, duration));
+    const pending = pendingSeek.current;
+    if (pending) {
+      // seek 发出后原生层可能还有上一位置的回调排队。
+      if (Date.now() < pending.until && Math.abs(time - pending.target) > 0.5) return;
+      pendingSeek.current = null;
     }
-  }, []);
+    updateClock(time);
+    if (running) sample.set(time);
+  }, [duration, isEnded, running, sample, updateClock]);
 
   const handleBuffer = useCallback((event: { isBuffering: boolean }) => {
     setIsBuffering(event.isBuffering);
@@ -213,129 +292,78 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
   }, [restoreOrientationLock]);
 
   const handleTogglePlayback = useCallback(() => {
-    setPaused((value) => {
-      if (value) {
-        lastProgressTimeRef.current = displayTime;
-        lastProgressTimestampRef.current = Date.now();
-      }
-      return !value;
-    });
-  }, [displayTime]);
+    setPaused((value) => !value);
+  }, []);
 
   const handleEnd = useCallback(() => {
-    clearProgressAnimation();
-    isSeekingRef.current = false;
-    lastProgressTimeRef.current = duration;
-    lastProgressTimestampRef.current = Date.now();
-    setDisplayTime(duration);
+    const pending = pendingSeek.current;
+    if (isSeekingRef.current) return;
+    if (pending && Date.now() < pending.until && pending.target < duration - 0.5) return;
+    pendingSeek.current = null;
+    progress.set(1);
+    updateClock(duration, true);
     setPaused(true);
     setIsEnded(true);
-  }, [clearProgressAnimation, duration]);
-
-  const handleReplay = useCallback(() => {
-    setIsEnded(false);
-    isSeekingRef.current = false;
-    lastProgressTimeRef.current = 0;
-    lastProgressTimestampRef.current = Date.now();
-    setDisplayTime(0);
-    // 全屏用的是同一个实例，直接 seek 即可
-    videoRef.current?.seek(0);
-    setPaused(false);
-  }, []);
+  }, [duration, progress, updateClock]);
 
   const handleSeekStart = useCallback(() => {
-    clearProgressAnimation();
     isSeekingRef.current = true;
-  }, [clearProgressAnimation]);
+    pendingSeek.current = null;
+    sample.set(-1);
+    lastSample.set(-1);
+  }, [lastSample, sample]);
 
   const handleSeekChange = useCallback((value: number) => {
-    setDisplayTime(value);
-  }, []);
+    if (!isSeekingRef.current || duration <= 0) return;
+    progress.set(Math.max(0, Math.min(value / duration, 1)));
+    updateClock(value);
+  }, [duration, progress, updateClock]);
 
   const handleSeekComplete = useCallback((value: number) => {
+    const target = Math.max(0, Math.min(value, duration));
     isSeekingRef.current = false;
-    lastProgressTimeRef.current = value;
-    lastProgressTimestampRef.current = Date.now();
-    setDisplayTime(value);
+    pendingSeek.current = { target, until: Date.now() + 1500 };
+    sample.set(-1);
+    progress.set(duration > 0 ? target / duration : 0);
+    updateClock(target, true);
     setIsEnded(false);
-    videoRef.current?.seek(value);
-  }, []);
+    videoRef.current?.seek(target);
+  }, [duration, progress, sample, updateClock]);
 
-  useEffect(() => {
-    clearProgressAnimation();
+  const handleSeek = useCallback(({ currentTime, seekTime }: OnSeekData) => {
+    const pending = pendingSeek.current;
+    if (!pending || !Number.isFinite(currentTime) || Math.abs(seekTime - pending.target) > 0.5) return;
+    pendingSeek.current = null;
+    const time = Math.max(0, Math.min(currentTime, duration));
+    progress.set(duration > 0 ? time / duration : 0);
+    updateClock(time, true);
+  }, [duration, progress, updateClock]);
 
-    // 只有视频加载完成、没有暂停、没有拖动进度、没有缓冲时才运行进度动画
-    if (
-      !isVideoLoaded ||
-      shouldBePaused ||
-      isSeekingRef.current ||
-      duration <= 0 ||
-      isBuffering
-    ) {
-      return;
-    }
-
-    // 从当前显示进度重新起算：暂停 / 离开页面期间 onProgress 不再回调，不重置基准的话回来第一帧会把这段空档一次性算进进度，画面直接跳一段
-    lastProgressTimeRef.current = displayTimeRef.current;
-    lastProgressTimestampRef.current = Date.now();
-
-    const tick = () => {
-      // 在每一帧检查状态
-      if (
-        !isVideoLoaded ||
-        shouldBePaused ||
-        isSeekingRef.current ||
-        isBuffering
-      ) {
-        progressAnimationFrameRef.current = null;
-        return;
-      }
-
-      const elapsedSeconds = Math.max(
-        0,
-        (Date.now() - lastProgressTimestampRef.current) / 1000,
-      );
-      const nextDisplayTime = Math.min(
-        duration,
-        lastProgressTimeRef.current + elapsedSeconds,
-      );
-
-      // 确保进度不会超过当前缓冲位置（如果已知）
-      setDisplayTime((current) =>
-        Math.abs(current - nextDisplayTime) < 0.016 ? current : nextDisplayTime,
-      );
-
-      progressAnimationFrameRef.current = requestAnimationFrame(tick);
-    };
-
-    progressAnimationFrameRef.current = requestAnimationFrame(tick);
-
-    return clearProgressAnimation;
-  }, [
-    clearProgressAnimation,
-    duration,
-    shouldBePaused,
-    isVideoLoaded,
-    isBuffering,
-  ]);
+  const handleReplay = useCallback(() => {
+    handleSeekComplete(0);
+    setPaused(false);
+  }, [handleSeekComplete]);
 
   const renderSeekbar = () => {
-    const seekbarMax = Math.max(duration, 1);
+    const seekbarMax = duration || 1;
     return (
-      <Slider
-        style={styles.seekSlider}
-        minimumValue={0}
-        maximumValue={seekbarMax}
-        step={seekbarMax / SEEK_STEPS}
-        value={Math.min(displayTime, duration || 0)}
-        disabled={!duration || !isVideoLoaded}
-        minimumTrackTintColor={colors.primary}
-        maximumTrackTintColor="rgba(255,255,255,0.72)"
-        thumbTintColor="white"
-        onSlidingStart={handleSeekStart}
-        onValueChange={handleSeekChange}
-        onSlidingComplete={handleSeekComplete}
-      />
+      <View style={styles.seekSlider}>
+        <SeekTrack progress={progress} color={colors.primary} />
+        <Slider
+          style={styles.nativeSlider}
+          minimumValue={0}
+          maximumValue={seekbarMax}
+          step={seekbarMax / SEEK_STEPS}
+          value={Math.min(displayTime, duration)}
+          disabled={!duration || !isVideoLoaded}
+          minimumTrackTintColor="transparent"
+          maximumTrackTintColor="transparent"
+          thumbTintColor="transparent"
+          onSlidingStart={handleSeekStart}
+          onValueChange={handleSeekChange}
+          onSlidingComplete={handleSeekComplete}
+        />
+      </View>
     );
   };
 
@@ -375,11 +403,12 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
         }
         hitSlop={10}
       >
-        {isFullscreenView ? (
-          <HugeIcon icon={Minimize01Icon} color="white" size={20} />
-        ) : (
-          <HugeIcon icon={Maximize01Icon} color="white" size={20} />
-        )}
+        <HugeIcon
+          icon={isFullscreenView ? exitFullscreenIcon : enterFullscreenIcon}
+          color="white"
+          size={22}
+          strokeWidth={2.5}
+        />
       </Pressable>
     </View>
   );
@@ -417,7 +446,8 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
             // 全屏是同一个实例被原生 Dialog 接管，进度、播放状态都不用交接
             paused={shouldBePaused}
             controls={false}
-            progressUpdateInterval={80}
+            progressUpdateInterval={PROGRESS_INTERVAL_MS}
+            onSeek={handleSeek}
             onLoadStart={handleLoadStart}
             onLoad={handleLoad}
             onProgress={handleProgress}
@@ -460,15 +490,7 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
               onPress={() => videoUrl && setInlineControlsVisible(true)}
             />
             <View style={styles.progressTrack} pointerEvents="none">
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${progress * 100}%`,
-                    backgroundColor: colors.primary,
-                  },
-                ]}
-              />
+              <Reanimated.View style={[styles.progressFill, { backgroundColor: colors.primary }, fillStyle]} />
             </View>
           </>
         )}
@@ -529,7 +551,7 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
               {/* 控件淡出后露出的细进度条，和控件反向淡入淡出，否则会和底栏 slider 同时出现 */}
               <Animated.View
                 style={[
-                  styles.fullscreenAmbientTrack,
+                  styles.progressTrack,
                   {
                     opacity: chromeOpacity.interpolate({
                       inputRange: [0, 1],
@@ -539,15 +561,7 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
                 ]}
                 pointerEvents="none"
               >
-                <View
-                  style={[
-                    styles.progressFill,
-                    {
-                      width: `${progress * 100}%`,
-                      backgroundColor: colors.primary,
-                    },
-                  ]}
-                />
+                <Reanimated.View style={[styles.progressFill, { backgroundColor: colors.primary }, fillStyle]} />
               </Animated.View>
 
               <Animated.View
@@ -638,6 +652,28 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 32,
   },
+  nativeSlider: {
+    width: "100%",
+    height: 32,
+  },
+  seekTrack: {
+    position: "absolute",
+    top: 14.5,
+    left: 16,
+    right: 16,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: "rgba(255,255,255,0.72)",
+  },
+  seekThumb: {
+    position: "absolute",
+    top: -5.5,
+    marginLeft: -7,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: "white",
+  },
   fullscreenButton: {
     width: 24,
     height: 24,
@@ -650,9 +686,12 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: 2,
+    borderRadius: 1,
     backgroundColor: "rgba(255,255,255,0.28)",
   },
   progressFill: {
+    borderRadius: 2,
+    transformOrigin: "left center",
     height: "100%",
   },
   fullscreenOverlay: {
@@ -680,14 +719,6 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: "center",
     justifyContent: "center",
-  },
-  fullscreenAmbientTrack: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 2,
-    backgroundColor: "rgba(255,255,255,0.28)",
   },
 });
 

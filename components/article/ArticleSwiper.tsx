@@ -175,24 +175,21 @@ export default function ArticleSwiper({
             })}
           </PagerView>
           {total > 1 && (
-            <View
+            <ThemedText
+              pointerEvents="none"
+              color="white"
+              size={11}
               style={{
                 position: "absolute",
                 top: 8,
-                right: 8,
-                borderRadius: 24,
-                alignItems: "center",
-                justifyContent: "center",
-                padding: 1,
-                paddingHorizontal: 6,
-                backgroundColor: "rgba(0,0,0,0.7)",
+                right: 12,
+                textShadowColor: "rgba(0,0,0,0.7)",
+                textShadowOffset: { width: 0, height: 1 },
+                textShadowRadius: 3,
               }}
             >
-              <ThemedText
-                color="white"
-                size={12}
-              >{`${currentPage + 1}/${images.length}`}</ThemedText>
-            </View>
+              {`${currentPage + 1}/${images.length}`}
+            </ThemedText>
           )}
           {total > 1 && (
             <View style={styles.indicatorWrapper}>

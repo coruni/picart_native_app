@@ -1,7 +1,7 @@
 import { ArticleData } from "@/types/article";
 import { BODY_EMOJI_SIZE } from "@/constants/editorTextStyles";
 import { useTheme } from "@/hooks/useTheme";
-import { findImageByUrl, getImageUrl, normalizeImageUrl, resolveHtmlImages } from "@/lib/image";
+import { getHtmlViewerImage, getImageUrl, normalizeImageUrl, resolveHtmlImages } from "@/lib/image";
 import { looksLikeHtml } from "@/lib/editorHtml";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -512,12 +512,7 @@ const RenderHtmlComponent = ({
   );
   const viewerImages = useMemo(
     () =>
-      previewImageUrls.map((url) => ({
-        imageData: findImageByUrl(url, article?.images),
-        previewUrl: url,
-        viewerUrl: url,
-        originalUrl: getImageUrl(findImageByUrl(url, article?.images) || url, "original") || url,
-      })),
+      previewImageUrls.map((url) => getHtmlViewerImage(url, article?.images)),
     [previewImageUrls, article?.images],
   );
   const renderSignature = useMemo(

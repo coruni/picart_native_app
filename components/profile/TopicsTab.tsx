@@ -157,7 +157,8 @@ export default function TopicsTab({
       }
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.4}
-      nestedScrollEnabled
+      scrollEnabled={topics.length > 0}
+      nestedScrollEnabled={topics.length > 0}
       showsVerticalScrollIndicator={false}
       onScroll={onContentScroll}
       scrollEventThrottle={16}

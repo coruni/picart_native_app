@@ -161,7 +161,7 @@ function ReactionButton({
       >
         <Image
           source={reactionImageMap[emoji]}
-          style={[styles.reactionIcon, isReacted && styles.reactionIconActive]}
+          style={styles.reactionIcon}
         />
         <ThemedText size={13} color={textColor} fontWeight="400">
           {count}
@@ -317,7 +317,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: 4,
+    minHeight: 30,
   },
   shimmer: {
     position: "absolute",
@@ -326,11 +327,7 @@ const styles = StyleSheet.create({
     left: 0,
   },
   reactionIcon: {
-    width: 26,
-    height: 26,
-  },
-  reactionIconActive: {
-    width: 26,
-    height: 26,
+    width: 22,
+    height: 22,
   },
 });

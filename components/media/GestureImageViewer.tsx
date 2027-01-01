@@ -1,3 +1,5 @@
+import ReactionPicker, { type ReactionAnchor } from "@/components/feedback/ReactionPicker";
+import { applyReaction, type ReactionCounts } from "@/lib/articleReaction";
 import {
   api,
   DtoArticleReactionRequestReactionTypeEnum,
@@ -25,6 +27,13 @@ import {
   BottomSheetModalProvider,
 } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
+import {
+  isReactionType,
+  type ReactionType,
+  REACTION_IMAGES,
+  REACTION_LABEL_KEYS,
+  REACTION_TYPES,
+} from "@/constants/reactions";
 import { StatusBar } from "expo-status-bar";
 import { useOpenDetail } from "@/hooks/useOpenDetail";
 import { useRoute } from "expo-router";
@@ -35,7 +44,7 @@ import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon";
 import StarIcon from "@hugeicons/core-free-icons/StarIcon";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
-import HugeIcon, { ICON_STROKE_WIDTH, TOPIC_STROKE_WIDTH } from "@/components/ui/HugeIcon";
+import HugeIcon, { TOPIC_STROKE_WIDTH } from "@/components/ui/HugeIcon";
 import {
   memo,
   useCallback,
@@ -52,6 +61,8 @@ import {
   Keyboard,
   Modal,
   Pressable,
+  FlatList,
+  Platform,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -66,6 +77,16 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "../ui/Avatar";
 import ThemedText from "../ui/ThemedText";
+
+// 实心气泡内的三个点镂空，透出图片底色。
+const solidMessageIcon = [
+  ["path", {
+    fillRule: "evenodd",
+    d: Message02Icon[0][1].d + [8, 12, 16].map(
+      (x) => `M${x - 1.15} 11.5a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0Z`,
+    ).join(""),
+  }],
+] as const;
 
 export type GestureImageViewerItem = {
   imageData?: ImageSource;
@@ -101,7 +122,7 @@ type GestureImageViewerCommentAction = {
 type ArticleInteractionPatch = Partial<
   Pick<
     ArticleData,
-    "is_liked" | "likes" | "is_favorited" | "favorite_count" | "comment_count"
+    "is_liked" | "likes" | "reaction_stats" | "user_reaction" | "is_favorited" | "favorite_count" | "comment_count"
   >
 >;
 
@@ -125,7 +146,7 @@ type ViewerModalProps = Omit<GestureImageViewerProps, "children"> & {
 type ViewerChromeProps = {
   id: string;
   images: GestureImageViewerItem[];
-  originalLoadedMap: Record<number, boolean>;
+  originalUrls: ReadonlySet<string>;
   article?: ArticleData | undefined;
   author?: GestureImageViewerAuthor | undefined;
   variant: GestureImageViewerVariant;
@@ -145,33 +166,24 @@ type ViewerChromeProps = {
   onClose: () => void;
   onOpenShare: () => void;
   onOpenCommentComposer: () => void;
-  onOpenOriginal: (image?: GestureImageViewerItem, index?: number) => void;
+  onOpenOriginal: (url: string, cached?: boolean) => void;
   onOpenArticle: () => void;
   onToggleArticleAuthorFollow: () => void;
-  onArticleLike: () => void;
+  onReaction: (type: ReactionType) => void;
   onArticleFavorite: () => void;
   /** 浮层内任意控件被按下时回调，用于让 viewer 的单击手势别再抢这次点击 */
   onChromeTouchStart: () => void;
 };
 
 function formatFileSize(bytes?: number) {
-  if (!bytes || bytes <= 0) {
-    return null;
-  }
-
-  if (bytes < 1024 * 1024) {
-    return `${Math.max(1, Math.round(bytes / 1024))}KB`;
-  }
-
-  const megabytes = bytes / (1024 * 1024);
-  const value = megabytes >= 10 ? megabytes.toFixed(0) : megabytes.toFixed(1);
-  return `${value.replace(/\.0$/, "")}MB`;
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return null;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 function ViewerChrome({
   id,
   images,
-  originalLoadedMap,
+  originalUrls,
   article,
   author,
   variant,
@@ -194,12 +206,17 @@ function ViewerChrome({
   onOpenOriginal,
   onOpenArticle,
   onToggleArticleAuthorFollow,
-  onArticleLike,
+  onReaction,
   onArticleFavorite,
   onChromeTouchStart,
 }: ViewerChromeProps) {
   const { t } = useTranslation();
   const { currentIndex, totalCount } = useGestureViewerState(id);
+  const likeRef = useRef<View>(null);
+  const [anchor, setAnchor] = useState<ReactionAnchor | null>(null);
+  const selected = isReactionType(article?.user_reaction)
+    ? article.user_reaction
+    : articleLiked ? "like" : null;
   const insets = useSafeAreaInsets();
   const [chromeOpacity] = useState(() => new Animated.Value(1));
   const [topTranslateY] = useState(() => new Animated.Value(0));
@@ -220,17 +237,35 @@ function ViewerChrome({
     useTranslate(article?.title ?? "", { auto: true });
 
   const activeImage = images[currentIndex] ?? images[0];
-  const isOriginalLoaded = Boolean(originalLoadedMap[currentIndex]);
   const originalSize = formatFileSize(activeImage?.sizeBytes);
-  const originalUrl = getImageUrl(activeImage?.imageData, "original") || activeImage?.originalUrl;
-  const largeUrl = getImageUrl(activeImage?.imageData, "large") || activeImage?.viewerUrl;
-  const shouldShowOriginalButton = Boolean(
-    originalUrl && originalUrl !== largeUrl,
-  ) && !isOriginalLoaded;
+  const originalUrl = originalSource(activeImage);
+  const canUpgrade = originalUrl && originalUrl !== largeSource(activeImage);
+  const shouldShowOriginalButton = canUpgrade && !originalUrls.has(originalUrl);
+
+  // 重启后只检查当前图片的磁盘缓存，不扫描整个相册。
+  useEffect(() => {
+    if (!canUpgrade || !totalCount || !originalUrl || originalUrls.has(originalUrl)) return;
+    let cancelled = false;
+    Image.getCachePathAsync(originalUrl)
+      .then((path) => {
+        if (path && !cancelled) onOpenOriginal(originalUrl, true);
+      })
+      .catch(() => {}); // 无磁盘缓存时保留手动入口
+    return () => { cancelled = true; };
+  }, [canUpgrade, originalUrl, originalUrls, totalCount, onOpenOriginal]);
   const originalLabel = originalSize
     ? t("imageViewer.viewOriginalWithSize", { size: originalSize })
     : t("imageViewer.viewOriginal");
   const isArticleVariant = variant === "article" && Boolean(article);
+  const { width } = useWindowDimensions();
+  // 左侧留白 16，右侧预留头像、操作按钮及其点击热区。
+  const maxWidth = Math.max(0, width - 16 - 80 - insets.right);
+  const reactions = isArticleVariant
+    ? REACTION_TYPES.map((type) => ({
+        type,
+        count: Number(article?.reaction_stats?.[type] ?? 0),
+      })).filter(({ count }) => Number.isFinite(count) && count > 0)
+    : [];
   const showCommentBar = canOpenCommentComposer || !isArticleVariant;
 
   const animateChrome = useCallback(
@@ -307,11 +342,9 @@ function ViewerChrome({
         </Pressable>
 
         {totalCount > 0 ? (
-          <View style={styles.counterWrap}>
-            <ThemedText color="#FFFFFF" fontWeight="700" size={16}>
-              {`${currentIndex + 1}/${totalCount}`}
-            </ThemedText>
-          </View>
+          <ThemedText color="#FFFFFF" fontWeight="500" size={13}>
+            {`${currentIndex + 1}/${totalCount}`}
+          </ThemedText>
         ) : (
           <View />
         )}
@@ -328,6 +361,19 @@ function ViewerChrome({
           <View style={styles.iconButton} />
         )}
       </Animated.View>
+
+      {anchor ? (
+        <ReactionPicker
+          visible
+          anchor={anchor}
+          selected={selected}
+          onSelect={(type) => {
+            setAnchor(null);
+            onReaction(type);
+          }}
+          onClose={() => setAnchor(null)}
+        />
+      ) : null}
 
       {isArticleVariant ? (
         <Animated.View
@@ -356,13 +402,7 @@ function ViewerChrome({
                 author?.equipped_decorations?.AVATAR_FRAME?.image_url ?? undefined
               }
             />
-            <View
-              style={[
-                styles.avatarPlus,
-                { backgroundColor: theme.primary },
-                !canToggleArticleAuthorFollow && styles.avatarPlusDisabled,
-              ]}
-            >
+            <View style={[styles.avatarPlus, { backgroundColor: theme.primary }]}>
               {articleAuthorFollowed ? (
                 <HugeIcon icon={Tick02Icon} color="white" size={16} strokeWidth={3} />
               ) : (
@@ -374,14 +414,23 @@ function ViewerChrome({
           <Pressable
             hitSlop={10}
             disabled={articleLikeLoading}
-            onPress={onArticleLike}
+            ref={likeRef}
+            onPressIn={onChromeTouchStart}
+            onPress={() => onReaction("like")}
+            delayLongPress={320}
+            onLongPress={() => {
+              onChromeTouchStart();
+              likeRef.current?.measureInWindow((x, y, width, height) =>
+                setAnchor({ x, y, width, height }),
+              );
+            }}
             style={styles.railAction}
           >
             <HugeIcon
               icon={ThumbsUpIcon}
               color={articleLiked ? theme.primary : "white"}
-              strokeWidth={articleLiked ? 0 : ICON_STROKE_WIDTH}
-              fill={articleLiked ? theme.primary : undefined}
+              strokeWidth={0}
+              fill={articleLiked ? theme.primary : "white"}
               size={28}
             />
             <ThemedText
@@ -398,7 +447,7 @@ function ViewerChrome({
             onPress={onOpenCommentComposer}
             style={styles.railAction}
           >
-            <HugeIcon icon={Message02Icon} color="white" size={28} />
+            <HugeIcon icon={solidMessageIcon} strokeWidth={0} fill="white" size={28} />
             <ThemedText color="white" size={12}>
               {articleCommentCount}
             </ThemedText>
@@ -413,8 +462,8 @@ function ViewerChrome({
             <HugeIcon
               icon={StarIcon}
               color={articleFavorited ? theme.primary : "white"}
-              strokeWidth={articleFavorited ? 0 : ICON_STROKE_WIDTH}
-              fill={articleFavorited ? theme.primary : undefined}
+              strokeWidth={0}
+              fill={articleFavorited ? theme.primary : "white"}
               size={28}
             />
             <ThemedText
@@ -441,21 +490,22 @@ function ViewerChrome({
         {shouldShowOriginalButton ? (
           <Pressable
             hitSlop={10}
-            onPress={() => onOpenOriginal(activeImage, currentIndex)}
+            onPress={() => onOpenOriginal(originalUrl)}
             style={[
               styles.originalButton,
-              !isArticleVariant && styles.originalButtonCentered,
+              isArticleVariant ? { maxWidth } : styles.originalButtonCentered,
             ]}
           >
-            <ThemedText color="#FFFFFF" size={12}>
+            <ThemedText color="#FFFFFF" size={12} lineHeight={16}>
               {originalLabel}
             </ThemedText>
           </Pressable>
         ) : null}
 
         {isArticleVariant ? (
-          <View style={styles.articleTitleRow}>
+          <View pointerEvents="box-none" style={[styles.articleTitleRow, { maxWidth }]}>
             <Animated.Text
+              pointerEvents="none"
               numberOfLines={2}
               style={[
                 styles.articleTitle,
@@ -472,6 +522,36 @@ function ViewerChrome({
               </Pressable>
             ) : null}
           </View>
+        ) : null}
+
+        {reactions.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={[styles.reactionScroll, { maxWidth }]}
+            contentContainerStyle={styles.reactionList}
+          >
+            {reactions.map(({ type, count }) => (
+              <Pressable
+                key={type}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selected === type }}
+                disabled={articleLikeLoading}
+                onPress={() => onReaction(type)}
+                accessibilityLabel={`${t(REACTION_LABEL_KEYS[type])} ${count}`}
+                style={({ pressed }) => [
+                  styles.reactionChip,
+                  selected === type && { borderColor: theme.primary },
+                  pressed && { opacity: 0.65 },
+                ]}
+              >
+                <Image source={REACTION_IMAGES[type]} style={styles.reactionIcon} />
+                <ThemedText color="white" size={12} lineHeight={16}>
+                  {count}
+                </ThemedText>
+              </Pressable>
+            ))}
+          </ScrollView>
         ) : null}
 
         {showCommentBar ? (
@@ -498,8 +578,8 @@ function ViewerChrome({
                 <HugeIcon
                   icon={ThumbsUpIcon}
                   color={commentAction?.is_liked ? theme.primary : "white"}
-                  strokeWidth={commentAction?.is_liked ? 0 : ICON_STROKE_WIDTH}
-                  fill={commentAction?.is_liked ? theme.primary : undefined}
+                  strokeWidth={0}
+                  fill={commentAction?.is_liked ? theme.primary : "white"}
                   size={22}
                 />
                 <ThemedText color="white" size={12}>
@@ -513,6 +593,72 @@ function ViewerChrome({
     </View>
   );
 }
+
+function originalSource(item?: GestureImageViewerItem) {
+  return getImageUrl(item?.imageData, "original") || item?.originalUrl || "";
+}
+
+function largeSource(item?: GestureImageViewerItem) {
+  return getImageUrl(item?.imageData, "large") || item?.viewerUrl || "";
+}
+
+// 只记住成功显示的地址，不持有解码后的位图，也不依赖相册下标。
+const viewedOriginals = new Set<string>();
+
+function rememberOriginal(url: string) {
+  if (url.length > 4096 || url.startsWith("data:")) return;
+  viewedOriginals.delete(url);
+  viewedOriginals.add(url);
+  if (viewedOriginals.size > 256) {
+    const oldest = viewedOriginals.values().next().value;
+    if (oldest) viewedOriginals.delete(oldest);
+  }
+}
+
+const ViewerImage = memo(function ViewerImage({
+  item, index, original, onImageTouchStart, onLongPress, onOriginalError, viewerId,
+}: {
+  item: GestureImageViewerItem;
+  index: number;
+  original: boolean;
+  viewerId: string;
+  onImageTouchStart: (index: number) => void;
+  onLongPress: (index: number) => void;
+  onOriginalError: (url: string) => void;
+}) {
+  const gesture = useMemo(() =>
+    Gesture.LongPress().minDuration(450).maxDistance(12).runOnJS(true)
+      .onStart(() => onLongPress(index)), [index, onLongPress]);
+  const url = originalSource(item);
+  const large = largeSource(item);
+  const { currentIndex, totalCount } = useGestureViewerState(viewerId);
+  const active = totalCount > 0 && currentIndex === index;
+  const upgraded = active && original && url !== large;
+  const uri = upgraded ? url : large;
+  // 超大图保留系统降采样，避免一次分配过大的 Android 位图。
+  const oversized = (item.width ?? 0) * (item.height ?? 0) > 20_000_000;
+  return (
+    <GestureDetector gesture={gesture}>
+      <View
+        style={styles.viewerImage}
+        collapsable={false}
+        onTouchStart={(event) => {
+          if (event.nativeEvent.touches.length === 1) onImageTouchStart(index);
+        }}
+      >
+        <Image
+          source={{ uri }}
+          cachePolicy={uri === url ? "disk" : "memory-disk"}
+          allowDownscaling={!active || uri !== url || oversized}
+          onLoad={upgraded ? () => rememberOriginal(url) : undefined}
+          onError={upgraded ? () => onOriginalError(url) : undefined}
+          contentFit="contain"
+          style={styles.viewerImage}
+        />
+      </View>
+    </GestureDetector>
+  );
+});
 
 function ViewerModal({
   images,
@@ -546,9 +692,10 @@ function ViewerModal({
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
 
   const [chromeVisible, setChromeVisible] = useState(true);
-  const [originalLoadedMap, setOriginalLoadedMap] = useState<
-    Record<number, boolean>
-  >({});
+  const [originalUrls, setOriginalUrls] = useState(
+    () => new Set(images.map(originalSource).filter((url) => viewedOriginals.has(url))),
+  );
+  const failedOriginals = useRef(new Set<string>());
   const [showShare, setShowShare] = useState(false);
   const [showCommentComposer, setShowCommentComposer] = useState(false);
   const [saveSheetOpen, setSaveSheetOpen] = useState(false);
@@ -563,9 +710,12 @@ function ViewerModal({
     author_id: article?.author?.id,
     is_followed: article?.author?.is_followed ?? false,
   }));
+  const reactionPending = useRef(false);
   const [articleInteraction, setArticleInteraction] = useState(() => ({
     is_liked: article?.is_liked ?? false,
     likes: article?.likes ?? 0,
+    reaction_stats: article?.reaction_stats,
+    user_reaction: article?.user_reaction,
     is_favorited: article?.is_favorited ?? false,
     favorite_count: article?.favorite_count ?? 0,
     comment_count: article?.comment_count ?? 0,
@@ -611,7 +761,16 @@ function ViewerModal({
     null,
   );
 
+  // 原生长按识别器也可能收到浮层下面的触摸。只接受实际命中图片的那次按下，
+  // 不依赖单击防穿透的超时，下一次按图可以立即长按保存。
+  const imageTouchIndex = useRef<number | null>(null);
+  const markImageTouch = useCallback((index: number) => {
+    imageTouchIndex.current = index;
+    chromeTouchGuardRef.current = false;
+  }, []);
+
   const markChromeTouch = useCallback(() => {
+    imageTouchIndex.current = null;
     chromeTouchGuardRef.current = true;
     if (chromeTouchGuardTimerRef.current) {
       clearTimeout(chromeTouchGuardTimerRef.current);
@@ -710,7 +869,7 @@ function ViewerModal({
     };
   }, []);
 
-  // 这个组件只在打开时挂载，卸载即丢弃全部内部状态，因此关闭时不需要手动重置 chromeVisible / originalLoadedMap / showShare。
+  // 这个组件只在打开时挂载，卸载即丢弃全部内部状态，因此关闭时不需要手动重置 chromeVisible / originalUrls / showShare。
   const close = useCallback(() => {
     if (reportSheetOpen) {
       reportDismissRef.current?.();
@@ -851,68 +1010,48 @@ function ViewerModal({
     articleAuthorFollowLoading,
     articleAuthorFollowed,
     currentUserId,
-    showHint,
-    t,
   ]);
 
-  const handleArticleLike = useCallback(async () => {
-    if (!article?.id || articleLikeLoading) {
-      return;
-    }
-    // 未登录直接引导登录，不先翻本地状态
-    if (!ensureLoggedInForAction()) {
-      return;
-    }
-
-    const previousState = {
-      is_liked: articleInteraction.is_liked,
-      likes: articleInteraction.likes,
-    };
-    const nextLiked = !previousState.is_liked;
-    const nextLikes = Math.max(0, previousState.likes + (nextLiked ? 1 : -1));
-
-    setArticleLikeLoading(true);
-    setArticleInteraction((current) => ({
-      ...current,
-      is_liked: nextLiked,
-      likes: nextLikes,
-    }));
-    onArticleInteractionChange?.({
-      is_liked: nextLiked,
-      likes: nextLikes,
+  const handleReaction = useCallback(async (next: ReactionType) => {
+    if (!article?.id || reactionPending.current || !ensureLoggedInForAction()) return;
+    const { is_liked, likes, reaction_stats, user_reaction } = articleInteraction;
+    const before = { is_liked, likes, reaction_stats, user_reaction };
+    const result = applyReaction({
+      reactionStats: reaction_stats as ReactionCounts | undefined,
+      userReaction: isReactionType(user_reaction) ? user_reaction : is_liked ? "like" : null,
+      likes,
+      next,
     });
+    const update = (patch: typeof before) => {
+      setArticleInteraction((current) => ({ ...current, ...patch }));
+      onArticleInteractionChange?.(patch);
+    };
 
+    reactionPending.current = true;
+    setArticleLikeLoading(true);
     try {
-      if (nextLiked) {
+      update({
+        is_liked: result.isLiked,
+        likes: result.likes,
+        reaction_stats: result.reactionStats as ArticleData["reaction_stats"],
+        user_reaction: result.userReaction ?? "",
+      });
+      if (result.userReaction) {
         await reactArticle(
           String(article.id),
-          DtoArticleReactionRequestReactionTypeEnum.Like,
+          result.userReaction as DtoArticleReactionRequestReactionTypeEnum,
         );
       } else {
         await api.articleControllerDislikeArticle({ id: String(article.id) });
       }
     } catch (error) {
-      setArticleInteraction((current) => ({
-        ...current,
-        is_liked: previousState.is_liked,
-        likes: previousState.likes,
-      }));
-      onArticleInteractionChange?.(previousState);
-      if (isAuthRedirectedError(error)) {
-        return;
-      }
+      update(before);
+      if (!isAuthRedirectedError(error)) showHint(t("article.actionFailed"));
     } finally {
+      reactionPending.current = false;
       setArticleLikeLoading(false);
     }
-  }, [
-    article,
-    articleInteraction.is_liked,
-    articleInteraction.likes,
-    articleLikeLoading,
-    onArticleInteractionChange,
-    showHint,
-    t,
-  ]);
+  }, [article, articleInteraction, onArticleInteractionChange, showHint, t]);
 
   const handleArticleFavorite = useCallback(async () => {
     if (!article?.id || articleFavoriteLoading) {
@@ -969,8 +1108,6 @@ function ViewerModal({
     articleInteraction.favorite_count,
     articleInteraction.is_favorited,
     onArticleInteractionChange,
-    showHint,
-    t,
   ]);
 
   const handleViewerCommentSubmitted = useCallback(() => {
@@ -992,35 +1129,25 @@ function ViewerModal({
     variant,
   ]);
 
-  const handleOpenOriginal = useCallback(
-    (image?: GestureImageViewerItem, index?: number) => {
-      if (typeof index !== "number") {
-        return;
-      }
+  const handleOpenOriginal = useCallback((url: string, cached = false) => {
+    if (cached && failedOriginals.current.has(url)) return;
+    setOriginalUrls((prev) => prev.has(url) ? prev : new Set(prev).add(url));
+  }, []);
 
-      const targetUrl = image?.imageData
-        ? getImageUrl(image.imageData, "original") || image.originalUrl
-        : image?.originalUrl;
-
-      if (!targetUrl) {
-        return;
-      }
-
-      setOriginalLoadedMap((current) => {
-        if (current[index]) {
-          return current;
-        }
-
-        return {
-          ...current,
-          [index]: true,
-        };
-      });
-    },
-    [],
-  );
+  const handleOriginalError = useCallback((url: string) => {
+    viewedOriginals.delete(url);
+    failedOriginals.current.add(url);
+    setOriginalUrls((prev) => {
+      const next = new Set(prev);
+      next.delete(url);
+      return next;
+    });
+    showHint(t("imageViewer.originalFailed"));
+  }, [showHint, t]);
 
   const handleLongPressImage = useCallback((index: number) => {
+    if (imageTouchIndex.current !== index) return;
+    imageTouchIndex.current = null;
     setSaveTargetIndex(index);
     setSaveState("idle");
     setSaveSheetOpen(true);
@@ -1046,11 +1173,7 @@ function ViewerModal({
     }
 
     const target = images[saveTargetIndex];
-    const url = target?.imageData
-      ? getImageUrl(target.imageData, "original") ||
-        target.originalUrl ||
-        target.viewerUrl
-      : target?.originalUrl || target?.viewerUrl;
+    const url = originalSource(target) || largeSource(target);
 
     if (!url) {
       showHint(t("imageViewer.saveFailed"));
@@ -1078,45 +1201,19 @@ function ViewerModal({
     );
   }, [images, saveState, saveTargetIndex, showHint, t]);
 
-  // 这个库的手势组合里只有双击 / 单击 / 捏合 / 拖动，没有长按，只能给每张图单独再挂一层。
-  const longPressGestures = useMemo(
-    () =>
-      images.map((_, index) =>
-        Gesture.LongPress()
-          .minDuration(450)
-          // 稍微晃一下不算长按，超过这个距离就交给外层的翻页 / 拖动
-          .maxDistance(12)
-          .runOnJS(true)
-          .onStart(() => handleLongPressImage(index)),
-      ),
-    [handleLongPressImage, images],
-  );
-
   const renderItem = useCallback(
-    (item: GestureImageViewerItem, index: number) => {
-      const isOriginalLoaded = Boolean(originalLoadedMap[index]);
-      const sourceUrl = isOriginalLoaded
-        ? item.imageData
-          ? getImageUrl(item.imageData, "original") ||
-            item.originalUrl ||
-            item.viewerUrl
-          : item.originalUrl || item.viewerUrl
-        : getImageUrl(item.imageData, "large") || item.viewerUrl;
-
-      return (
-        <GestureDetector gesture={longPressGestures[index]}>
-          {/* collapsable={false}：Android 会把没有背景的子 View 拍平，拍平后手势就挂不上了 */}
-          <View style={styles.viewerImage} collapsable={false}>
-            <Image
-              source={{ uri: sourceUrl }}
-              contentFit="contain"
-              style={styles.viewerImage}
-            />
-          </View>
-        </GestureDetector>
-      );
-    },
-    [longPressGestures, originalLoadedMap],
+    (item: GestureImageViewerItem, index: number) => (
+      <ViewerImage
+        item={item}
+        viewerId={viewerId}
+        index={index}
+        original={originalUrls.has(originalSource(item))}
+        onImageTouchStart={markImageTouch}
+        onLongPress={handleLongPressImage}
+        onOriginalError={handleOriginalError}
+      />
+    ),
+    [handleLongPressImage, handleOriginalError, markImageTouch, originalUrls, viewerId],
   );
 
   return (
@@ -1144,7 +1241,8 @@ function ViewerModal({
               height={viewerHeight}
               onSingleTap={handleViewerSingleTap}
               renderItem={renderItem}
-              ListComponent={ScrollView}
+              ListComponent={FlatList}
+              listProps={{ initialNumToRender: 1, removeClippedSubviews: false }}
               backdropStyle={styles.backdrop}
               containerStyle={[
                 styles.viewerContainer,
@@ -1161,12 +1259,12 @@ function ViewerModal({
 
             <ViewerChrome
               id={viewerId}
-              article={resolvedArticle}
+              article={resolvedArticle && { ...resolvedArticle, ...articleInteraction }}
               author={author}
               variant={variant}
               commentAction={commentAction}
               images={images}
-              originalLoadedMap={originalLoadedMap}
+              originalUrls={originalUrls}
               visible={chromeVisible}
               articleLiked={articleInteraction.is_liked}
               articleLikeCount={articleInteraction.likes}
@@ -1185,7 +1283,7 @@ function ViewerModal({
               onOpenOriginal={handleOpenOriginal}
               onOpenArticle={handleOpenArticle}
               onToggleArticleAuthorFollow={handleToggleArticleAuthorFollow}
-              onArticleLike={handleArticleLike}
+              onReaction={handleReaction}
               onArticleFavorite={handleArticleFavorite}
               onChromeTouchStart={markChromeTouch}
             />
@@ -1292,6 +1390,8 @@ function GestureImageViewer({
       if (!images.length) {
         return;
       }
+      // Android Dialog 在 show 时复制 Activity 的图标颜色，必须在创建弹窗之前设置。
+      if (Platform.OS === "android") StatusBar.setStyle("light", false);
       setOpenedIndex(index);
     },
     [images.length],
@@ -1313,6 +1413,8 @@ function GestureImageViewer({
     </>
   );
 }
+
+const controlBackground = "rgba(70, 70, 70, 0.6)";
 
 const styles = StyleSheet.create({
   modalRoot: {
@@ -1362,12 +1464,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  counterWrap: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: "rgba(0,0,0,0.18)",
-  },
   rightRail: {
     position: "absolute",
     right: 16,
@@ -1391,10 +1487,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     transform: [{ translateX: -10 }],
   },
-  // 不可关注时只衰减加号，头像本身保持完全不透明
-  avatarPlusDisabled: {
-    opacity: 0.45,
-  },
   railAction: {
     alignItems: "center",
     gap: 4,
@@ -1412,9 +1504,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.22)",
-    backgroundColor: "rgba(15,15,15,0.72)",
+    backgroundColor: controlBackground,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 4,
   },
   originalButtonCentered: {
     alignSelf: "center",
@@ -1427,6 +1519,28 @@ const styles = StyleSheet.create({
   articleTitle: {
     flex: 1,
     fontSize: 14,
+  },
+  reactionScroll: {
+    alignSelf: "flex-start",
+    flexGrow: 0,
+  },
+  reactionList: {
+    gap: 6,
+  },
+  reactionChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 7,
+    borderWidth: 1,
+    borderColor: "transparent",
+    backgroundColor: controlBackground,
+  },
+  reactionIcon: {
+    width: 16,
+    height: 16,
   },
   commentActionRow: {
     flexDirection: "row",
@@ -1441,7 +1555,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "rgba(70, 70, 70, 0.6)",
+    backgroundColor: controlBackground,
   },
   commentInputStubDisabled: {
     opacity: 0.6,
@@ -1454,7 +1568,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    backgroundColor: "rgba(70, 70, 70, 0.6)",
+    backgroundColor: controlBackground,
   },
   bottomFadeWrap: {
     position: "absolute",

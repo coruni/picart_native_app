@@ -100,7 +100,8 @@ import {
 
 type PublishType = "image" | "mixed" | "video";
 
-const MAX_IMAGES = 9;
+const MAX_IMAGES = 100;
+const IMAGE_UPLOAD_BATCH_SIZE = 4;
 const BODY_MIN_HEIGHT = 120;
 const ARTICLE_BODY_MIN_HEIGHT = 220;
 const IMAGE_GAP = 8;
@@ -467,7 +468,7 @@ export default function PublishScreen() {
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
-      allowsMultipleSelection: true,
+      allowsMultipleSelection: remaining > 1,
       selectionLimit: remaining,
       // quality 必须给 1：Android 原生解析器在 quality < 1 时会把图解码成位图重压，GIF 只取首帧、动画直接丢
       quality: 1,
@@ -678,7 +679,7 @@ export default function PublishScreen() {
       if (type === "image") {
         // 编辑时回填的是远端地址，不用再传一遍
         const prepared: { uri: string; remote: boolean }[] = [];
-        // 逐张压缩：并发解码 9 张原图很容易把 Android 内存打爆，所以压缩串行、上传并行。
+        // 逐张压缩，避免同时解码多张原图占用过多内存。
         for (const asset of images) {
           if (/^https?:\/\//i.test(asset.uri)) {
             prepared.push({ uri: asset.uri, remote: true });
@@ -692,11 +693,17 @@ export default function PublishScreen() {
           );
           prepared.push({ uri: preparedUri, remote: false });
         }
-        imageUrls = await Promise.all(
-          prepared.map((item) =>
-            item.remote ? item.uri : uploadSingleImage(item.uri),
-          ),
-        );
+        // 分批上传，限制并发，并保留本地图片和已发布图片的混排顺序。
+        imageUrls = [];
+        for (let i = 0; i < prepared.length; i += IMAGE_UPLOAD_BATCH_SIZE) {
+          const batch = prepared.slice(i, i + IMAGE_UPLOAD_BATCH_SIZE);
+          const urls = await Promise.all(
+            batch.map((item) =>
+              item.remote ? item.uri : uploadSingleImage(item.uri),
+            ),
+          );
+          imageUrls.push(...urls);
+        }
       } else if (type === "video" && video) {
         videoUrl = /^https?:\/\//i.test(video.uri)
           ? video.uri

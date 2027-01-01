@@ -1,3 +1,4 @@
+import { useDialogMotion } from "@/hooks/useDialogMotion";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import React, {
@@ -8,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, Easing, Modal, Pressable, StyleSheet, View } from "react-native";
+import { Animated, Modal, Pressable, StyleSheet, View } from "react-native";
 
 type ConfirmOptions = {
   title: string;
@@ -32,34 +33,16 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
-  const [motion] = useState(() => new Animated.Value(0));
+  const { motion, cardMotion, animateIn, animateOut } = useDialogMotion();
   const optionsRef = useRef<ConfirmOptions | null>(null);
 
   const closeDialog = useCallback(() => {
-    motion.stopAnimation();
-    Animated.timing(motion, {
-      toValue: 0,
-      duration: 140,
-      easing: Easing.in(Easing.quad),
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished) {
-        setVisible(false);
-        setOptions(null);
-      }
+    animateOut(() => {
+      setVisible(false);
+      setOptions(null);
     });
-  }, [motion]);
+  }, [animateOut]);
 
-  const animateIn = useCallback(() => {
-    motion.stopAnimation();
-    motion.setValue(0);
-    Animated.timing(motion, {
-      toValue: 1,
-      duration: 220,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [motion]);
   const cancelCloseGuardUntilRef = useRef(0);
 
   const confirm = useCallback((options: ConfirmOptions) => {
@@ -121,12 +104,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             style={[
               styles.card,
               { backgroundColor: theme.card },
-              {
-                transform: [
-                  { scale: motion.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
-                  { translateY: motion.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
-                ],
-              },
+              cardMotion,
             ]}
           >
             <View style={styles.header}>

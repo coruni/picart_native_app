@@ -287,7 +287,8 @@ function CollectionsList({ userId, refreshSignal = 0, onContentScroll }: Props &
       }}
       onScroll={onContentScroll}
       scrollEventThrottle={16}
-      nestedScrollEnabled
+      scrollEnabled={list.initialLoading || visibleItems.length > 0}
+      nestedScrollEnabled={list.initialLoading || visibleItems.length > 0}
       bounces={false}
       overScrollMode="never"
       showsVerticalScrollIndicator={false}

@@ -141,7 +141,8 @@ export default function FavoritesTab({
       onScroll={onContentScroll}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
-      nestedScrollEnabled
+      scrollEnabled={data.length > 0}
+      nestedScrollEnabled={data.length > 0}
       bounces={false}
       overScrollMode="never"
       alwaysBounceVertical={false}

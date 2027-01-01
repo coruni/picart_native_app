@@ -352,7 +352,8 @@ export default function HistoryTab({
       onScroll={onContentScroll}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
-      nestedScrollEnabled
+      scrollEnabled={initialLoading || listData.length > 0}
+      nestedScrollEnabled={initialLoading || listData.length > 0}
       bounces={false}
       overScrollMode="never"
       alwaysBounceVertical={false}

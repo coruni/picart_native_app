@@ -145,6 +145,7 @@
   },
   "imageViewer": {
     "viewOriginal": "View original",
+    "originalFailed": "Could not load the original. Showing the preview. Try again.",
     "viewOriginalWithSize": "View original {{size}}",
     "viewArticle": "View article",
     "saveImage": "Save image",
@@ -500,6 +501,17 @@
     "device": "Device",
     "account": "Account",
     "note": "We will review your feedback as soon as possible. For account security issues, please use the support email."
+  },
+  "appUpdate": {
+    "title": "Update available",
+    "now": "Update now",
+    "later": "Later",
+    "preview": "Preview update dialog",
+    "previewOnly": "Preview only. No download started.",
+    "summary": "Includes improvements and bug fixes.",
+    "images": "Select up to 100 images for a post.",
+    "original": "Reopen photos in their original quality.",
+    "video": "Enjoy smoother video playback controls."
   },
   "aboutSettingPage": {
     "title": "About",

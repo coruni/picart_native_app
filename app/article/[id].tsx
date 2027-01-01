@@ -11,15 +11,7 @@ import ArticleActions from "@/components/article/ReactionsStats";
 import { ArticleCache } from "@/hooks/useArticleCache";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/useToast";
-import { useTranslate } from "@/hooks/useTranslate";
-import {
-  getCachedTranslation,
-  getCurrentTargetLang,
-  getDetectedLang,
-  hasTranslatableContent,
-  translateHtml,
-} from "@/lib/translate";
-import { useSettingsStore } from "@/store/settingsStore";
+import { useArticleTranslation } from "@/hooks/useArticleTranslation";
 import { router, useLocalSearchParams } from "expo-router";
 
 import MicroSoftPng from "@/assets/images/microsoft-color.png";
@@ -217,135 +209,14 @@ export default function ArticleScreen() {
   const currentArticle =
     article && String(article.id) === String(articleId) ? article : undefined;
 
-  // 进入详情页自动翻译标题
   const {
-    displayText: translatedTitle,
-    translated: titleTranslation,
-    toggle: toggleTitle,
-    reset: resetTitle,
-  } = useTranslate(currentArticle?.title ?? "", { auto: true });
-
-  // 自动翻译 HTML 正文
-  const autoTranslate = useSettingsStore((s) => s.autoTranslate);
-  const [translatedContent, setTranslatedContent] = useState<string | null>(
-    null,
-  );
-  const [detectedLang, setDetectedLang] = useState<string | null>(null);
-  const [translateStatus, setTranslateStatus] = useState<
-    "idle" | "loading" | "done" | "error"
-  >("idle");
-  // 用户手动切换到原文视图（不清缓存，可随时切回译文）
-  const [showingOriginal, setShowingOriginal] = useState(false);
-
-  // 只要标题或正文真的被换掉了，就得给用户一个切回原文的入口。
-  // 不看语言是否相同（以前用 detectedLang 和 appLang 比对来隐藏，混排文章被判成同语言时按钮会整个消失）；
-  // 也不靠「译文 !== 原文」比较 —— 换文章 / 内容刷新时两边可能不同步，漏掉标识比多显示烦人得多。
-  const titleWasTranslated =
-    titleTranslation !== null &&
-    titleTranslation.trim() !== (currentArticle?.title ?? "").trim();
-  // "done" 由 translateHtml 的 translated 结论决定（有段落真的换了），不是靠字符串比对
-  const contentWasTranslated = translateStatus === "done" && translatedContent !== null;
-  const showTranslateBanner = titleWasTranslated || contentWasTranslated;
-  const [contentFadeAnim] = useState(() => new Animated.Value(1));
-  // 正在翻译中的内容（同一份内容不重复发请求）
-  const translatingContentRef = useRef<string | null>(null);
-  // 已经翻译完成的内容（含确认无需翻译），效果里据它跳过重复翻译
-  const translatedSourceRef = useRef<string | null>(null);
-  // 失败重试次数（按内容计），同一份内容失败后最多再试一次，避免断网时无限重试
-  const translateRetryRef = useRef<{ source: string; count: number }>({
-    source: "",
-    count: 0,
-  });
-
-  useEffect(() => {
-    const html = currentArticle?.content;
-
-    // 开关关闭、文章未加载，或正文里没有可翻的文字（纯数字 / 只有图片）：一律还原成原文，不要空跑一次翻译再挂个什么也没变的标语
-    if (!html || !autoTranslate || !hasTranslatableContent(html)) {
-      // 已处于该状态时直接返回，避免 effect 跑一次就触发一轮无意义的重渲染
-      if (
-        translateStatus === "idle" &&
-        translatingContentRef.current === null &&
-        translatedContent === null &&
-        detectedLang === null
-      ) {
-        return;
-      }
-      setTranslatedContent(null);
-      setDetectedLang(null);
-      setTranslateStatus("idle");
-      setShowingOriginal(false);
-      translatingContentRef.current = null;
-      translatedSourceRef.current = null;
-      translateRetryRef.current = { source: "", count: 0 };
-      contentFadeAnim.setValue(1);
-      return;
-    }
-
-    // 同一份内容正在翻译中就跳过。翻译结束后守卫会放开，失败才能重试。
-    if (translatingContentRef.current === html) return;
-    // 这份内容已经翻完（成功或确认无需翻译），effect 因状态变化重跑时不必再来一遍
-    if (translatedSourceRef.current === html) return;
-    // 同一份内容失败过一次后允许自动重试一次；再失败就不再自动重试，避免断网时反复请求
-    if (
-      translateRetryRef.current.source === html &&
-      translateRetryRef.current.count >= 2
-    ) {
-      return;
-    }
-    translatingContentRef.current = html;
-    setShowingOriginal(false);
-
-    // 命中缓存（刷新同一篇、手动切回译文）时同步出结果，不计入 loading，避免正文已经看得见时又盖一层加载动画。
-    const cachedTranslation = getCachedTranslation(html, getCurrentTargetLang());
-    if (cachedTranslation !== null) {
-      setTranslatedContent(cachedTranslation);
-      setDetectedLang(getDetectedLang(html));
-      // 缓存里存的就是原文，说明这篇本来没有可翻内容
-      setTranslateStatus(cachedTranslation === html ? "idle" : "done");
-      translatedSourceRef.current = html;
-      translatingContentRef.current = null;
-      return;
-    }
-
-    setTranslateStatus("loading");
-
-    void translateHtml(html)
-      .then(({ html: translated, detectedLang: detected, translated: didTranslate }) => {
-        if (translatingContentRef.current !== html) return;
-        setTranslatedContent(translated);
-        setDetectedLang(detected);
-        // 以翻译函数自己的结论为准：它知道有没有段落真的被换掉
-        setTranslateStatus(didTranslate ? "done" : "idle");
-        translatedSourceRef.current = html;
-      })
-      .catch(() => {
-        if (translatingContentRef.current !== html) return;
-        // 失败回到原文；translatedSourceRef 保持为空，让 effect 有机会重试一次
-        setTranslateStatus("error");
-        translateRetryRef.current = {
-          source: html,
-          count:
-            translateRetryRef.current.source === html
-              ? translateRetryRef.current.count + 1
-              : 1,
-        };
-      })
-      .finally(() => {
-        // 放开守卫：以前这里不清，一次失败之后 effect 再跑都会被拦住，
-        // 正文就永远停在原文（标题走 useTranslate 早就翻好了，看起来像「只翻了标题」）。
-        if (translatingContentRef.current === html) {
-          translatingContentRef.current = null;
-        }
-      });
-  }, [
-    currentArticle?.content,
-    autoTranslate,
-    contentFadeAnim,
-    detectedLang,
-    translateStatus,
-    translatedContent,
-  ]);
+    pending: translationPending,
+    displayTitle,
+    displayHtml,
+    showTranslateBanner,
+    showingOriginal,
+    setShowingOriginal,
+  } = useArticleTranslation(currentArticle?.title ?? "", currentArticle?.content ?? "");
 
   useEffect(() => {
     articleStateRef.current = article;
@@ -638,25 +509,8 @@ export default function ArticleScreen() {
   };
 
   // 整屏加载遮罩只在「还没有任何正文渲染过」时出现，翻译进度不参与：翻译是原地替换正文，不该把整屏重新盖住。
-  const showLoading = !contentRendered;
-
-  // 正文只在这一处切成译文/原文，WebView 内部据此走原地替换，不重新加载文档，已经加载好的图片也就不会因为重新渲染而闪一下。
-  const contentSource = useMemo(
-    () => ({
-      html:
-        (translateStatus === "done" && !showingOriginal
-          ? translatedContent
-          : null) ??
-        currentArticle?.content ??
-        "",
-    }),
-    [
-      currentArticle?.content,
-      showingOriginal,
-      translateStatus,
-      translatedContent,
-    ],
-  );
+  const showLoading = !contentRendered || translationPending;
+  const contentSource = useMemo(() => ({ html: displayHtml }), [displayHtml]);
 
   // 视频文章：视频作为固定头部置于 ScrollView 上方（始终吸顶），此时 ScrollView 内少了媒体子节点，评论标签索引比普通文章少 1。
   // 合集导航只在有合集时才挂进 children（没合集直接不渲染），节点数会变，索引得跟着算。
@@ -683,7 +537,7 @@ export default function ArticleScreen() {
       />
 
       <View style={{ flex: 1, position: "relative" }}>
-        {currentArticle && <Animated.View
+        {currentArticle && !translationPending && <Animated.View
           style={{
             flex: 1,
             opacity: fadeAnim,
@@ -737,7 +591,6 @@ export default function ArticleScreen() {
                     <Pressable
                       hitSlop={8}
                       onPress={() => {
-                        toggleTitle();
                         setShowingOriginal(false);
                       }}
                     >
@@ -753,7 +606,6 @@ export default function ArticleScreen() {
                     <Pressable
                       hitSlop={8}
                       onPress={() => {
-                        resetTitle();
                         setShowingOriginal(true);
                       }}
                     >
@@ -771,7 +623,7 @@ export default function ArticleScreen() {
 
               <View style={{ marginBottom: 8 }}>
                 <ThemedText size={18} fontWeight={500}>
-                  {translatedTitle || currentArticle?.title}
+                  {displayTitle}
                 </ThemedText>
               </View>
 
@@ -883,6 +735,7 @@ export default function ArticleScreen() {
             <View style={{ height: 8, backgroundColor: theme.border }} />
 
             <ArticleCommentListLabel
+              viewportRef={scrollViewRef}
               sortKey={commentSortKey}
               onSortKeyChange={setCommentSortKey}
               onLayout={handleCommentLabelLayout}

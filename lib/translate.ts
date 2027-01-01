@@ -139,6 +139,10 @@ export function getCachedTranslation(text: string, to: TranslateLang): string | 
   return cache.get(cacheKey(to, text)) ?? null;
 }
 
+export function getCachedHtmlTranslation(html: string, to: TranslateLang): string | null {
+  return cache.get(`html::${cacheKey(to, html)}`) ?? null;
+}
+
 // 进行中的请求：同一 key 的并发翻译复用同一个 Promise，避免重复请求
 type Deferred = {
   promise: Promise<string>;
@@ -468,10 +472,19 @@ const HTML_VOID_TAGS = new Set([
 
 type HtmlToken = { text: string; translatable: boolean };
 
+const INLINE_AUTHOR_CLASS = "inline-article-author-name";
+
+function isInlineAuthor(tag: string): boolean {
+  if (!tag.includes(INLINE_AUTHOR_CLASS)) return false;
+  const attr = /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
+  const classes = attr?.[1] ?? attr?.[2] ?? attr?.[3] ?? "";
+  return classes.split(/\s+/).includes(INLINE_AUTHOR_CLASS);
+}
+
 // 把 HTML 切成一串「标签」与「文本节点」。
 function tokenizeHtml(html: string): HtmlToken[] {
   const tokens: HtmlToken[] = [];
-  const stack: string[] = [];
+  const stack: { name: string; author: boolean }[] = [];
 
   // 注释要整体吃掉：里面的 <pre> 之类会被当成真标签压栈，后面的正文就全被判成跳过区
   const parts = html.split(/(<!--[\s\S]*?-->|<[^>]*>)/);
@@ -495,22 +508,26 @@ function tokenizeHtml(html: string): HtmlToken[] {
         /\/\s*>$/.test(part) || HTML_VOID_TAGS.has(name) || part.startsWith("<!");
 
       if (isClosing) {
-        const index = stack.lastIndexOf(name);
-        if (index !== -1) stack.splice(index, 1);
+        for (let i = stack.length - 1; i >= 0; i--) {
+          if (stack[i]!.name === name) {
+            stack.splice(i, 1);
+            break;
+          }
+        }
       } else if (!isSelfClosing) {
         // 跳过区不外溢到相邻块：编辑器导出的正文里 <pre> / <code> 常常没闭合，
         // 一旦把它留在栈里，后面所有段落都会被判成「代码」漏翻。
-        if (HTML_BLOCK_TAGS.has(name) && stack.some((tag) => HTML_SKIP_TAGS.has(tag))) {
+        if (HTML_BLOCK_TAGS.has(name)) {
           for (let i = stack.length - 1; i >= 0; i -= 1) {
-            if (HTML_SKIP_TAGS.has(stack[i]!)) stack.splice(i, 1);
+            if (HTML_SKIP_TAGS.has(stack[i]!.name)) stack.splice(i, 1);
           }
         }
-        stack.push(name);
+        stack.push({ name, author: isInlineAuthor(part) });
       }
       continue;
     }
 
-    const skipped = stack.some((tag) => HTML_SKIP_TAGS.has(tag));
+    const skipped = stack.some((tag) => tag.author || HTML_SKIP_TAGS.has(tag.name));
     tokens.push({ text: part, translatable: !skipped });
   }
 
@@ -569,6 +586,9 @@ function encodeEntitiesForHtml(text: string): string {
 // 这段内容里有没有真正值得翻译的东西。
 export function hasTranslatableContent(text: string): boolean {
   if (!text) return false;
+  if (text.includes(INLINE_AUTHOR_CLASS)) {
+    return tokenizeHtml(text).some((token) => token.translatable && needsTranslation(token.text));
+  }
   const plain = text
     // pre/code 里的内容本来就不送翻译，判断时也排除
     .replace(/<(script|style|pre|code|kbd|samp)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")

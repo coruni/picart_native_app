@@ -119,6 +119,21 @@ export function findImageByUrl(
   });
 }
 
+export function getHtmlViewerImage(src: string, images?: readonly ImageSource[]) {
+  const url = src.replace(/&amp;/g, "&");
+  const imageData = findImageByUrl(url, images);
+  const metadata: Partial<ImageData> | null | undefined = typeof imageData === "object" ? imageData : undefined;
+  return {
+    imageData,
+    previewUrl: url,
+    viewerUrl: url,
+    originalUrl: getImageUrl(imageData || url, "original"),
+    width: metadata?.width,
+    height: metadata?.height,
+    sizeBytes: metadata?.size,
+  };
+}
+
 export function resolveHtmlImages(html: string, images: readonly ImageSource[] = []): string {
   return html.replace(/(<img\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi, (match, prefix, quote, url) => {
     const image = findImageByUrl(url.replace(/&amp;/g, "&"), images);

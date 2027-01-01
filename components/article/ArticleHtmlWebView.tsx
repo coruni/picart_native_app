@@ -10,7 +10,7 @@ import {
 } from "@/components/rich-text/RenderHtml";
 import { BODY_EMOJI_SCALE } from "@/constants/editorTextStyles";
 import { useTheme } from "@/hooks/useTheme";
-import { findImageByUrl, getImageUrl, resolveHtmlImages } from "@/lib/image";
+import { getHtmlViewerImage, getImageUrl, resolveHtmlImages } from "@/lib/image";
 import {
   memo,
   useCallback,
@@ -633,12 +633,7 @@ function ArticleHtmlWebViewBase({
   );
   const viewerImages = useMemo(
     () =>
-      previewImageUrls.map((url) => ({
-        imageData: findImageByUrl(url, article?.images),
-        previewUrl: url,
-        viewerUrl: url,
-        originalUrl: getImageUrl(findImageByUrl(url, article?.images) || url, "original") || url,
-      })),
+      previewImageUrls.map((url) => getHtmlViewerImage(url, article?.images)),
     [previewImageUrls, article?.images],
   );
   const annotatedHtml = useMemo(
