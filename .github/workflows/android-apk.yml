@@ -52,15 +52,10 @@ jobs:
           fi
 
   build:
-    name: Release APK (${{ matrix.abi }})
+    name: Release APKs
     needs: prepare
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        abi: [armeabi-v7a, arm64-v8a, x86, x86_64]
     env:
-      ABI: ${{ matrix.abi }}
       NODE_ENV: production
     steps:
       - uses: actions/checkout@v4
@@ -87,17 +82,19 @@ jobs:
             echo "::warning::Using the Expo debug signing key for this release APK"
           fi
 
-      - name: Build single-ABI APK
-        run: |
-          bash android/gradlew -p android :app:assembleRelease -PreactNativeArchitectures="$ABI"
-          apk="picart-$ABI-release.apk"
-          mv android/app/build/outputs/apk/release/app-release.apk "$apk"
-          abis=$(unzip -Z1 "$apk" | awk -F/ '/^lib\/.*\.so$/ {print $2}' | sort -u)
-          echo "Packaged ABIs: $abis"
-          test "$abis" = "$ABI"
-
-      - name: Upload APK to release
+      - name: Build and upload APKs one ABI at a time
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
-        run: gh release upload "$TAG" "picart-$ABI-release.apk" -R "$GITHUB_REPOSITORY" --clobber
+        run: |
+          for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
+            echo "::group::Build $ABI"
+            bash android/gradlew -p android :app:assembleRelease -PreactNativeArchitectures="$ABI"
+            apk="picart-$ABI-release.apk"
+            mv android/app/build/outputs/apk/release/app-release.apk "$apk"
+            abis=$(unzip -Z1 "$apk" | awk -F/ '/^lib\/.*\.so$/ {print $2}' | sort -u)
+            echo "Packaged ABIs: $abis"
+            test "$abis" = "$ABI"
+            echo "::endgroup::"
+            gh release upload "$TAG" "$apk" -R "$GITHUB_REPOSITORY" --clobber
+          done
