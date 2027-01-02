@@ -60,14 +60,14 @@ async function prefetch(
   const p = fetcher()
     .then((data) => {
       // 期间登出/换号了，这份数据属于上一个人，丢掉
-      if (generation !== cacheGeneration) return;
+      if (generation !== cacheGeneration || inflight.get(key) !== p) return;
       setCachedArticles(key, data);
     })
     .catch((e) => {
       console.error("[articleStore] prefetch failed:", key, e);
     })
     .finally(() => {
-      if (generation === cacheGeneration) inflight.delete(key);
+      if (inflight.get(key) === p) inflight.delete(key);
     });
   inflight.set(key, p);
   return p;

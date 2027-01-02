@@ -9,7 +9,7 @@ import { StyleSheet, View } from "react-native";
 interface AvatarProps {
   uri?: ImageSource;
   size?: number;
-  border?: boolean;
+  border?: boolean | number;
   avatarFrameUri?: ImageSource;
   rounded?: boolean;
 }
@@ -19,9 +19,10 @@ export function Avatar({
   size = 24,
   avatarFrameUri,
   rounded = true,
-  border = false,
+  border = true,
 }: AvatarProps) {
-  const { colors } = useTheme();
+  const { theme } = useTheme();
+  const borderWidth = typeof border === "number" ? border : border ? StyleSheet.hairlineWidth : 0;
   const borderRadius = rounded ? size / 2 : 8;
   // 稳定 source，避免重渲染时重复加载；头像始终取 large。
   const imageSource = useMemo(() => {
@@ -40,8 +41,6 @@ export function Avatar({
         {
           width: size,
           height: size,
-          borderWidth: border ? 1 : 0,
-          borderColor: colors.border,
           borderRadius,
         },
       ]}
@@ -56,6 +55,16 @@ export function Avatar({
         cachePolicy="memory-disk"
         transition={0}
       />
+
+      {borderWidth > 0 && (
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { borderRadius, borderWidth, borderColor: borderWidth > 1 ? theme.card : theme.border },
+          ]}
+        />
+      )}
 
       {frameSource && (
         <Image
@@ -77,9 +86,6 @@ export function Avatar({
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 2,
-    borderRadius: 12,
-    padding: 1,
     justifyContent: "center",
     alignItems: "center",
   },

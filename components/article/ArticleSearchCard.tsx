@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
-import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
+import { VideoPlayBadge } from "./VideoPlayBadge";
 import HugeIcon from "@/components/ui/HugeIcon";
 import { memo, useCallback } from "react";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
@@ -84,11 +84,7 @@ function ArticleSearchCard({ data, keyword }: ArticleSearchCardProps) {
           style={[styles.cover, { borderColor: theme.border }]}
           source={{ uri: imageUrl }}
         />
-        {data?.type === "video" && (
-          <View style={styles.mediaCenter}>
-            <HugeIcon icon={PlayCircleIcon} color="white" size={24} />
-          </View>
-        )}
+        {data?.type === "video" && <VideoPlayBadge uri={imageUrl} compact />}
         {data?.type === "mixed" && hasImage(data?.cover) && (
           <View style={styles.mediaBadge}>
             <HugeIcon icon={FileImageIcon} size={12} color="white" />
@@ -175,15 +171,6 @@ const styles = StyleSheet.create({
     height: 68,
     borderRadius: 8,
     borderWidth: 1,
-  },
-  mediaCenter: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    justifyContent: "center",
-    alignItems: "center",
   },
   mediaBadge: {
     position: "absolute",

@@ -10,7 +10,8 @@ import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { getCachedArticles, setCachedArticles } from "@/store/articleStore";
 import { useAuthStore } from "@/store/authStore";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
@@ -29,19 +30,25 @@ export default function HomeScreen() {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const viewerId = useAuthStore((s) => s.user?.id);
-  const pageRef = useRef(1);
+  const pageRef = useRef(getCachedArticles(CACHE_KEY) ? 2 : 1);
+  const requestId = useRef(0);
   const loadingRef = useRef(false);
   const limit = 20;
   const [data, setData] = useState<ArticleData[]>(
     () => getCachedArticles(CACHE_KEY) ?? [],
   );
-  const hasMoreRef = useRef(true);
+  // 同时过滤缓存和分页结果，不将作者的待审内容放进公开首页。
+  const published = useMemo(
+    () => data.filter((item) => item.status === "PUBLISHED"),
+    [data],
+  );
+  const [hasMore, setHasMore] = useState(true);
   const listRef = useRef<FlatList<ArticleData>>(null);
   const [refreshing, setRefreshing] = useState(false);
   // 下拉刷新时让 banner 和推荐用户 重新抽签决定是否展示
   const [refreshSignal, setRefreshSignal] = useState(0);
   const [recommendations, setRecommendations] = useRecommendedUsers(
-    viewerId, refreshSignal, data.length >= 3,
+    viewerId, refreshSignal, published.length >= 3,
   );
   const [loadingMore, setLoadingMore] = useState(false);
   const [initialLoading, setInitialLoading] = useState(
@@ -49,15 +56,13 @@ export default function HomeScreen() {
   );
 
   const fetchArticleData = useCallback(async (isRefresh = false) => {
-    if (loadingRef.current) return;
+    if (!isRefresh && loadingRef.current) return;
+    const id = ++requestId.current;
     loadingRef.current = true;
 
     if (isRefresh) {
       setRefreshing(true);
       pageRef.current = 1;
-    } else if (!hasMoreRef.current) {
-      loadingRef.current = false;
-      return;
     } else {
       setLoadingMore(true);
     }
@@ -67,6 +72,7 @@ export default function HomeScreen() {
         page: pageRef.current,
         limit: limit,
       });
+      if (id !== requestId.current) return;
       const newData = responseData.data?.list ?? [];
       if (newData.length > 0) {
         setData((prev) => {
@@ -79,31 +85,41 @@ export default function HomeScreen() {
         });
         if (isRefresh) {
           setCachedArticles(CACHE_KEY, newData);
-          hasMoreRef.current = true;
+          setHasMore(true);
         }
         pageRef.current += 1;
-      } else if (isRefresh) {
-        setData([]);
-        hasMoreRef.current = false;
       } else {
-        hasMoreRef.current = false;
+        if (isRefresh) {
+          setData([]);
+          setCachedArticles(CACHE_KEY, []);
+        }
+        setHasMore(false);
       }
     } catch (e) {
       console.error("Failed to fetch articles:", e);
     } finally {
-      loadingRef.current = false;
-      if (isRefresh) setRefreshing(false);
-      else setLoadingMore(false);
-      setInitialLoading(false);
+      if (id === requestId.current) {
+        loadingRef.current = false;
+        setRefreshing(false);
+        setLoadingMore(false);
+        setInitialLoading(false);
+      }
     }
   }, []);
 
-  useEffect(() => {
-    // 有缓存则跳过自动加载（用户下拉可刷新）；无缓存时正常加载
-    if (getCachedArticles(CACHE_KEY)) return;
-    fetchArticleData(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // 发布或编辑后首页通常仍挂载，重新获得焦点时拉取失效的第一页。
+  useFocusEffect(
+    useCallback(() => {
+      const cached = getCachedArticles(CACHE_KEY);
+      if (!cached && !loadingRef.current) {
+        void fetchArticleData(true);
+      } else if (cached && initialLoading && !loadingRef.current) {
+        setData(cached);
+        pageRef.current = 2;
+        setInitialLoading(false);
+      }
+    }, [fetchArticleData, initialLoading]),
+  );
 
   // 换号后把上一个人的列表丢掉重拉：卡片里的 is_liked / is_followed 都是当前账号的视角
   const viewerIdRef = useRef(viewerId);
@@ -112,7 +128,7 @@ export default function HomeScreen() {
     viewerIdRef.current = viewerId;
     setRecommendations([]);
     pageRef.current = 1;
-    hasMoreRef.current = true;
+    setHasMore(true);
     setData([]);
     setInitialLoading(true);
     fetchArticleData(true);
@@ -126,13 +142,13 @@ export default function HomeScreen() {
 
   const endReachedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onEndReached = useCallback(() => {
-    if (refreshing || loadingRef.current) return;
+    if (!hasMore || refreshing || loadingRef.current) return;
     if (endReachedTimerRef.current) return;
     endReachedTimerRef.current = setTimeout(() => {
       endReachedTimerRef.current = null;
       fetchArticleData(false);
     }, 200);
-  }, [fetchArticleData, refreshing]);
+  }, [fetchArticleData, hasMore, refreshing]);
 
   const updateFollow = useCallback((id: string, followed: boolean) => {
     setRecommendations((users) => users.map((user) =>
@@ -148,7 +164,7 @@ export default function HomeScreen() {
   const renderItem: ListRenderItem<ArticleData> = useCallback(
     ({ item, index }) => (
       <>
-        <ArticleCard data={toArticleCardData(item)} isLast={index === data.length - 1} />
+        <ArticleCard data={toArticleCardData(item)} isLast={index === published.length - 1} />
         {index === 2 && recommendations.length > 0 && (
           <RecommendedUsers
             key={refreshSignal}
@@ -158,7 +174,7 @@ export default function HomeScreen() {
         )}
       </>
     ),
-    [refreshSignal, data.length, recommendations, updateFollow],
+    [refreshSignal, published.length, recommendations, updateFollow],
   );
 
   const keyExtractor = useCallback(
@@ -175,7 +191,7 @@ export default function HomeScreen() {
   return (
     <FlatList
       ref={listRef}
-      data={data}
+      data={published}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       contentContainerStyle={styles.container}
@@ -209,10 +225,10 @@ export default function HomeScreen() {
         ) : null
       }
       ListFooterComponent={
-        data.length > 0 ? (
+        published.length > 0 ? (
           <ListFooterLoadingComponent
             loading={loadingMore}
-            hasMore={hasMoreRef.current}
+            hasMore={hasMore}
           />
         ) : null
       }

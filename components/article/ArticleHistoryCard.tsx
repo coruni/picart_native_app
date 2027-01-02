@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon";
 import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
-import PlayCircleIcon from "@hugeicons/core-free-icons/PlayCircleIcon";
+import { VideoPlayBadge } from "./VideoPlayBadge";
 import HugeIcon from "@/components/ui/HugeIcon";
 import { memo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
@@ -64,21 +64,7 @@ function ArticleHistoryCard({ data }: ArticleHistoryCardProps) {
           style={[styles.cover, { borderColor: theme.border }]}
           source={{ uri: imageUrl }}
         />
-        {data?.article?.type === "video" && (
-          <View
-            style={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              bottom: 0,
-              left: 0,
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            <HugeIcon icon={PlayCircleIcon} color="white" size={24} />
-          </View>
-        )}
+        {data?.article?.type === "video" && <VideoPlayBadge uri={imageUrl} compact />}
         {data?.article?.type === "mixed" && hasImage(data?.article.cover) && (
           <View
             style={{

@@ -24,7 +24,7 @@ import FileImageIcon from "@hugeicons/core-free-icons/FileImageIcon";
 import Image01Icon from "@hugeicons/core-free-icons/Image01Icon";
 import MessageCircleMoreIcon from "@hugeicons/core-free-icons/MessageCircleMoreIcon";
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
-import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
+import { VideoCover } from "./VideoCover";
 import ThumbsUpIcon from "@hugeicons/core-free-icons/ThumbsUpIcon";
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon";
 import { useOpenDetail } from "@/hooks/useOpenDetail";
@@ -149,14 +149,17 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
     setCollectionMode(mode);
   }, []);
 
-  // 没封面的文章后端仍下发 { origin:"", large:"", ... }，对象恒为真值，必须看解析出的地址。
-  // 封面只认 cover 自身，不能拿 images 顶替 —— 图集要按 1 图 / 2 图 / 3 图的样子铺开，不能被压成一张 16:9 封面。
-  const coverUrl = getImageUrl(data?.cover, "small");
-  const hasCover = !!coverUrl;
+  // 视频缺少封面时优先用附图，图集仍按原有多图布局展示。
+  const isVideo = data.type === "video" || !!data.video_url?.trim();
+  const cover = isVideo && !getImageUrl(data.cover, "medium")
+    ? data.images?.find((image) => getImageUrl(image, "medium"))
+    : data.cover;
+  const coverUrl = getImageUrl(cover, isVideo ? "medium" : "small");
 
-  const renderCover = useCallback(() => {
-    if (!coverUrl) return null;
-
+  const renderCover = () => {
+    if (isVideo) {
+      return <VideoCover key={coverUrl ?? data.id} uri={coverUrl} cover={cover} />;
+    }
     return (
       <View style={styles.coverContainer}>
         <AsyncImage
@@ -165,20 +168,12 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
           style={styles.coverImage}
         />
 
-        {data?.type === "video" && (
-          <View style={styles.videoBadge}>
-            <HugeIcon icon={PlayIcon} color="white" size={24} />
-          </View>
-        )}
-
-        {hasCover && data?.type !== "video" && (
-          <View style={styles.coverBadge}>
-            <HugeIcon icon={FileImageIcon} color="white" size={12} />
-          </View>
-        )}
+        <View style={styles.coverBadge}>
+          <HugeIcon icon={FileImageIcon} color="white" size={12} />
+        </View>
       </View>
     );
-  }, [coverUrl, data.type, hasCover]);
+  };
 
   const viewerImages = useMemo(
     () =>
@@ -383,6 +378,11 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
                 <ThemedText variant="bodySmall" fontWeight="500">
                   {data?.author?.nickname || data?.author?.username}
                 </ThemedText>
+                {data.status === "PENDING" && (
+                  <ThemedText size={12} color={theme.primary}>
+                    {t("article.pendingReview")}
+                  </ThemedText>
+                )}
                 <CertificationBadge
                   certification={data?.author?.certification}
                   size={14}
@@ -428,10 +428,10 @@ function ArticleCard({ data, isLast, collectionId, onCollectionChanged }: Articl
             {titleText}
           </Animated.Text>
 
-          {data?.type === "image" ? (
+          {!isVideo && data?.type === "image" ? (
             // 图集永远按 images 铺 1 / 2 / 3 图，封面在图片类型里不参与
             (data?.images?.length ?? 0) > 0 ? renderMedia() : null
-          ) : hasCover ? (
+          ) : isVideo || coverUrl ? (
             renderCover()
           ) : (
             renderMedia()
@@ -567,15 +567,6 @@ const styles = StyleSheet.create({
   coverImage: {
     width: "100%",
     aspectRatio: 16 / 9,
-  },
-  videoBadge: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: [{ translateX: -24 }, { translateY: -24 }],
-    backgroundColor: "rgba(0,0,0,0.7)",
-    borderRadius: 999,
-    padding: 12,
   },
   coverBadge: {
     flexDirection: "row",

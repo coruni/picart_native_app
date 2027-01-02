@@ -16,7 +16,7 @@ import * as ScreenOrientation from "expo-screen-orientation";
 import { StatusBar } from "expo-status-bar";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon";
-import PlayIcon from "@hugeicons/core-free-icons/PlayIcon";
+import { VideoPlayIcon, videoControlStyle } from "./VideoPlayBadge";
 import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon";
 import HugeIcon from "@/components/ui/HugeIcon";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -415,14 +415,14 @@ function ArticleVideoPlayer({ videoUrl, cover }: ArticleVideoPlayerProps) {
 
   const renderCenterPlayback = () => (
     <Pressable
-      style={styles.centerButton}
+      style={videoControlStyle}
       onPress={isEnded ? handleReplay : handleTogglePlayback}
       hitSlop={12}
     >
       {isEnded ? (
         <HugeIcon icon={RotateCcwIcon} color="white" size={24} />
       ) : paused ? (
-        <HugeIcon icon={PlayIcon} color="white" fill="white" size={26} />
+        <VideoPlayIcon />
       ) : (
         <HugeIcon icon={PauseIcon} color="white" fill="white" size={26} />
       )}
@@ -611,15 +611,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     backgroundColor: "rgba(0,0,0,0.3)",
-    justifyContent: "center",
-  },
-  centerButton: {
-    alignSelf: "center",
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "rgba(0,0,0,0.42)",
-    alignItems: "center",
     justifyContent: "center",
   },
   controlBar: {

@@ -157,6 +157,7 @@
   "cancel": "取消",
   "confirm": "确定",
   "article": {
+    "pendingReview": "审核中",
     "dislike": "我不喜欢这类内容",
     "dislikeConfirm": "确认后将减少此类内容推荐。",
     "report": "举报",

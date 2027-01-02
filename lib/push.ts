@@ -158,11 +158,16 @@ export async function refreshPushStatus(): Promise<PushStatus> {
 }
 
 /** 主动申请通知权限（Android 13+ 会弹系统授权框，iOS 弹标准授权框） */
-export async function requestPushPermission(): Promise<PushPermissionState> {
+export async function requestPushPermission(): Promise<PushPermissionState | "blocked"> {
   setStatus({ syncing: true, error: null });
 
   try {
     const current = await Notifications.getPermissionsAsync();
+    // 仅在本次操作之前就无法再次申请时引导至系统设置。
+    if (!current.granted && current.canAskAgain === false) {
+      setStatus({ permission: normalizePermission(current) });
+      return "blocked";
+    }
     const settings = current.granted
       ? current
       : await Notifications.requestPermissionsAsync({
@@ -222,22 +227,14 @@ async function fetchExpoPushToken(): Promise<string | null> {
   return result.data;
 }
 
-// - `requestPermission` 为 true 时先弹授权（设置页手动触发用）- 启动时调用不要弹窗，只在已授权的情况下静默刷新 token
-export async function registerPushToken(options?: {
-  requestPermission?: boolean;
-}): Promise<PushStatus> {
-  const requestPermission = options?.requestPermission ?? false;
-
+/** 静默刷新推送注册，系统授权只由设置页主动发起。 */
+export async function registerPushToken(): Promise<PushStatus> {
   setStatus({ syncing: true, error: null });
 
   try {
-    let permission = await Notifications.getPermissionsAsync()
+    const permission = await Notifications.getPermissionsAsync()
       .then(normalizePermission)
       .catch<PushPermissionState>(() => "undetermined");
-
-    if (permission !== "granted" && requestPermission) {
-      permission = await requestPushPermission();
-    }
 
     setStatus({ permission });
 

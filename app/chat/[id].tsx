@@ -16,6 +16,7 @@ import {
   hasRichContent,
   serializeRichContentToHtml,
 } from "@/components/comment/CommentComposerModal/richContent";
+import { Avatar } from "@/components/ui/Avatar";
 import AsyncImage from "@/components/ui/AsyncImage";
 import Clipboard from "@react-native-clipboard/clipboard";
 
@@ -578,20 +579,7 @@ function MessageBubble({
     >
       {isOwn ? null : (
         <View style={[styles.avatarContainer, styles.avatarContainerLeft]}>
-          {avatarUrl ? (
-            <AsyncImage
-              source={{ uri: avatarUrl }}
-              style={styles.avatar}
-              showLoading={false}
-            />
-          ) : (
-            <View
-              style={[
-                styles.avatar,
-                { backgroundColor: theme.secondaryBackground },
-              ]}
-            />
-          )}
+          <Avatar uri={avatarUrl} size={36} />
         </View>
       )}
       <View
@@ -1571,11 +1559,6 @@ const styles = StyleSheet.create({
   },
   avatarContainerRight: {
     marginLeft: 8,
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
   },
   bubbleContentWrapper: {
     alignItems: "flex-end",

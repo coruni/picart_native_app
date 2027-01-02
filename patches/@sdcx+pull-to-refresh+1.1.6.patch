@@ -34,3 +34,80 @@ diff --git a/node_modules/@sdcx/pull-to-refresh/android/src/main/java/com/reactn
  		super.onNestedScroll(target, dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed);
  		scheduleNestedScrollSettleIfNeeded();
  	}
+diff --git a/node_modules/@sdcx/pull-to-refresh/ios/RNPullToRefreshHeader.mm b/node_modules/@sdcx/pull-to-refresh/ios/RNPullToRefreshHeader.mm
+--- a/node_modules/@sdcx/pull-to-refresh/ios/RNPullToRefreshHeader.mm
++++ b/node_modules/@sdcx/pull-to-refresh/ios/RNPullToRefreshHeader.mm
+@@ -42,6 +42,7 @@ using namespace facebook::react;
+ @implementation RNPullToRefreshHeader {
+     BOOL _isInitialRender;
+     BOOL _hasObserver;
++    UIRefreshControl *_systemRefresh;
+ 	__weak UIView *_reactRootView;
+ }
+ 
+@@ -102,6 +103,12 @@ using namespace facebook::react;
+ 	const auto &oldViewProps = static_cast<const PullToRefreshHeaderProps &>(*_props);
+ 	const auto &newViewProps = static_cast<const PullToRefreshHeaderProps &>(*props);
+ 
++	if (!_systemRefresh && newViewProps.nativeId == "profile-system-refresh") {
++		_systemRefresh = [UIRefreshControl new];
++		[_systemRefresh addTarget:self action:@selector(systemRefreshChanged:)
++			forControlEvents:UIControlEventValueChanged];
++	}
++
+ 	// `refreshing`
+ 	if (newViewProps.refreshing != oldViewProps.refreshing) {
+ 		self.refreshing = newViewProps.refreshing;
+@@ -135,7 +142,23 @@ using namespace facebook::react;
+ 	});
+ }
+ 
++- (void)systemRefreshChanged:(UIRefreshControl *)sender {
++	if (_eventEmitter && sender.isRefreshing) {
++		[self eventEmitter].onRefresh({});
++	}
++}
++
+ - (void)setScrollView:(UIScrollView *)scrollView {
++	if (_systemRefresh) {
++		if (_scrollView != scrollView && _scrollView.refreshControl == _systemRefresh) {
++			_scrollView.refreshControl = nil;
++		}
++		_scrollView = scrollView;
++		scrollView.bounces = YES;
++		scrollView.alwaysBounceVertical = YES;
++		scrollView.refreshControl = _systemRefresh;
++		return;
++	}
+ 	[self removeObserver];
+ 	_scrollView = scrollView;
+ 	_scrollView.bounces = YES;
+@@ -201,7 +224,7 @@ using namespace facebook::react;
+ }
+ 
+ - (void)addObserver {
+-	if (!_hasObserver && self.scrollView) {
++	if (!_systemRefresh && !_hasObserver && self.scrollView) {
+ 		NSKeyValueObservingOptions options = NSKeyValueObservingOptionInitial | NSKeyValueObservingOptionNew | NSKeyValueObservingOptionOld;
+ 		[self.scrollView addObserver:self forKeyPath:@"contentOffset" options:options context:nil];
+ 		[self.scrollView addObserver:self forKeyPath:@"contentSize" options:options context:nil];
+@@ -325,10 +348,19 @@ using namespace facebook::react;
+ @dynamic refreshing;
+ 
+ - (BOOL)isRefreshing {
++	if (_systemRefresh) return _systemRefresh.isRefreshing;
+ 	return self.state == RNRefreshStateRefreshing;
+ }
+ 
+ - (void)setRefreshing:(BOOL)refreshing {
++	if (_systemRefresh) {
++		if (refreshing) {
++			[_systemRefresh beginRefreshing];
++		} else {
++			[_systemRefresh endRefreshing];
++		}
++		return;
++	}
+ 	if (refreshing) {
+ 		[self beginRefreshing];
+ 	} else {

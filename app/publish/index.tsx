@@ -46,6 +46,7 @@ import {
   upgradeInlinePosts,
 } from "@/lib/inlineArticle";
 import { getImageUrl } from "@/lib/image";
+import { invalidateArticleCache } from "@/store/articleStore";
 import { formatVideoSize, formatVideoTime } from "@/lib/video";
 import {
   FileTooLargeError,
@@ -765,11 +766,13 @@ export default function PublishScreen() {
 
       if (editId) {
         await api.articleControllerUpdate({ id: editId, dtoUpdateArticleRequest: payload });
+        invalidateArticleCache("home");
         publishedRef.current = true;
         router.back();
       } else {
         const { data: response } = await api.articleControllerCreate({ dtoCreateArticleRequest: payload });
         const created = response.data;
+        invalidateArticleCache("home");
         publishedRef.current = true;
         if (created?.id) {
           ArticleCache.set(String(created.id), { ...created, images: created.images ?? [] });

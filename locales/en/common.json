@@ -157,6 +157,7 @@
   "cancel": "Cancel",
   "confirm": "Confirm",
   "article": {
+    "pendingReview": "In review",
     "dislike": "I don't like this type of content",
     "dislikeConfirm": "We will reduce recommendations like this.",
     "report": "Report",

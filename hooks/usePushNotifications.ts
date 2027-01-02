@@ -31,14 +31,14 @@ export function usePushNotifications(appReady: boolean) {
     }
 
     // 启动时不弹权限框，只在已授权时静默换 token
-    void registerPushToken({ requestPermission: false });
+    void registerPushToken();
   }, [appReady, hasHydrated, isLoggedIn, authToken]);
 
   // FCM / APNs token 轮换后重新上报
   useEffect(() => {
     const subscription = Notifications.addPushTokenListener(() => {
       if (useAuthStore.getState().isLoggedIn) {
-        void registerPushToken({ requestPermission: false });
+        void registerPushToken();
       }
     });
 
