@@ -27,6 +27,7 @@ import FloatingActionMenu, {
   type FloatingMenuAction,
   type FloatingMenuAnchor,
 } from "@/components/feedback/FloatingActionMenu";
+import { MenuView, type MenuAction } from "@react-native-menu/menu";
 import ThemedText from "@/components/ui/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { toast } from "@/hooks/useToast";
@@ -58,6 +59,7 @@ import {
   FlatList,
   Image,
   Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -477,6 +479,7 @@ function MessageBubble({
   avatarUrl,
   theme,
   colors,
+  isDark,
   animateEnter,
   onImagePress,
   onRecall,
@@ -486,6 +489,7 @@ function MessageBubble({
   avatarUrl?: string;
   theme: ReturnType<typeof useTheme>["theme"];
   colors: ReturnType<typeof useTheme>["colors"];
+  isDark: boolean;
   animateEnter?: boolean;
   onImagePress?: (urls: string[], index: number) => void;
   onRecall?: (messageId: string) => void;
@@ -574,6 +578,37 @@ function MessageBubble({
   }, [canRecall, copyableText, message.id, onRecall, t]);
 
   const canShowMenu = menuActions.length > 0;
+  // iOS 走系统 UIMenu（长按由 MenuView 的 UIContextMenuInteraction 接管）；
+  // Android 的 MenuView 会拦截全部触摸（挡住列表滚动和图片点击），保留自绘 Material 弹层
+  const usesNativeMenu = Platform.OS === "ios";
+
+  const nativeMenuActions: MenuAction[] = React.useMemo(() => {
+    const actions: MenuAction[] = [];
+    if (copyableText) {
+      actions.push({ id: "copy", title: t("chat.copy") });
+    }
+    if (canRecall) {
+      actions.push({
+        id: "recall",
+        title: t("chat.recall"),
+        attributes: { destructive: true },
+      });
+    }
+    return actions;
+  }, [canRecall, copyableText, t]);
+
+  const handleNativeMenuAction = React.useCallback(
+    ({ nativeEvent }: { nativeEvent: { event: string } }) => {
+      if (nativeEvent.event === "copy") {
+        if (copyableText) Clipboard.setString(copyableText);
+        return;
+      }
+      if (nativeEvent.event === "recall" && message.id != null) {
+        onRecall?.(message.id);
+      }
+    },
+    [copyableText, message.id, onRecall],
+  );
 
   // 用窗口坐标量气泡位置，浮层贴着它上沿，放不下就翻到下面
   const measureAndShowMenu = React.useCallback(
@@ -613,6 +648,97 @@ function MessageBubble({
   // 气泡朝向头像的那一角收成 4（自己右下 / 对方左下），形成「说话方向」的指向。
   const bubbleTail = isOwn ? styles.bubbleTailOwn : styles.bubbleTailOther;
 
+  // 长按触发：iOS 由外层 MenuView（系统 UIMenu）接管，Android 才挂 JS 长按
+  const handleLongPress = (target: View | null) => {
+    if (usesNativeMenu) return;
+    measureAndShowMenu(target);
+  };
+
+  const messageContent = (
+    <>
+      {imageUrls.length > 0 && (
+        <View
+          style={[
+            styles.imageGrid,
+            imageUrls.length === 1
+              ? styles.imageGridSingle
+              : styles.imageGridMultiple,
+          ]}
+        >
+          {imageUrls.map((url, index) => (
+            <MessageImageItem
+              key={`${message.id}-${url}-${index}`}
+              url={url}
+              index={index}
+              isSingle={imageUrls.length === 1}
+              messageId={message.id!}
+              onImagePress={onImagePress}
+              onLongPress={
+                canShowMenu ? (target) => handleLongPress(target) : undefined
+              }
+            />
+          ))}
+        </View>
+      )}
+      {hasContent && (
+        <Pressable
+          ref={bubbleRef}
+          onLongPress={
+            canShowMenu
+              ? () => handleLongPress(bubbleRef.current)
+              : undefined
+          }
+          delayLongPress={350}
+          style={[styles.bubble, bubbleTail, bubbleBackground]}
+        >
+          {isEmojiOnly ? (
+            <View style={styles.bubbleEmojiRow}>
+              {bubbleSegments.map((seg, idx) =>
+                seg.type === "emoji" ? (
+                  <Image
+                    key={`e-${idx}`}
+                    source={{ uri: seg.src }}
+                    style={styles.bubbleEmojiImage}
+                    resizeMode="contain"
+                  />
+                ) : null,
+              )}
+            </View>
+          ) : (
+            <ThemedText
+              size={15}
+              lineHeight={22}
+              variant={isOwn ? "onPrimary" : "default"}
+              style={styles.bubbleText}
+            >
+              {isHtmlContent
+                ? bubbleSegments.map((seg, idx) =>
+                    seg.type === "text" ? (
+                      <ThemedText
+                        key={`t-${idx}`}
+                        size={15}
+                        lineHeight={22}
+                        variant={isOwn ? "onPrimary" : "default"}
+                      >
+                        {seg.text}
+                      </ThemedText>
+                    ) : (
+                      <Image
+                        key={`e-${idx}`}
+                        source={{ uri: seg.src }}
+                        style={styles.bubbleEmojiImage}
+                        resizeMode="contain"
+                      />
+                    ),
+                  )
+                : rawContent}
+            </ThemedText>
+          )}
+        </Pressable>
+      )}
+    </>
+  );
+
   return (
     <View
       style={[
@@ -639,90 +765,24 @@ function MessageBubble({
           bubbleEnterStyle,
         ]}
       >
-        {imageUrls.length > 0 && (
-          <View
+        {usesNativeMenu && canShowMenu ? (
+          <MenuView
+            actions={nativeMenuActions}
+            onPressAction={handleNativeMenuAction}
+            shouldOpenOnLongPress
+            themeVariant={isDark ? "dark" : "light"}
             style={[
-              styles.imageGrid,
-              imageUrls.length === 1
-                ? styles.imageGridSingle
-                : styles.imageGridMultiple,
+              styles.bubbleMenuHost,
+              isOwn ? styles.bubbleColumnOwn : styles.bubbleColumnOther,
             ]}
           >
-            {imageUrls.map((url, index) => (
-              <MessageImageItem
-                key={`${message.id}-${url}-${index}`}
-                url={url}
-                index={index}
-                isSingle={imageUrls.length === 1}
-                messageId={message.id!}
-                onImagePress={onImagePress}
-                onLongPress={
-                  canShowMenu
-                    ? (target) => measureAndShowMenu(target)
-                    : undefined
-                }
-              />
-            ))}
-          </View>
-        )}
-        {hasContent && (
-          <Pressable
-            ref={bubbleRef}
-            onLongPress={
-              canShowMenu
-                ? () => measureAndShowMenu(bubbleRef.current)
-                : undefined
-            }
-            delayLongPress={350}
-            style={[styles.bubble, bubbleTail, bubbleBackground]}
-          >
-            {isEmojiOnly ? (
-              <View style={styles.bubbleEmojiRow}>
-                {bubbleSegments.map((seg, idx) =>
-                  seg.type === "emoji" ? (
-                    <Image
-                      key={`e-${idx}`}
-                      source={{ uri: seg.src }}
-                      style={styles.bubbleEmojiImage}
-                      resizeMode="contain"
-                    />
-                  ) : null,
-                )}
-              </View>
-            ) : (
-              <ThemedText
-                size={15}
-                lineHeight={22}
-                variant={isOwn ? "onPrimary" : "default"}
-                style={styles.bubbleText}
-              >
-                {isHtmlContent
-                  ? bubbleSegments.map((seg, idx) =>
-                      seg.type === "text" ? (
-                        <ThemedText
-                          key={`t-${idx}`}
-                          size={15}
-                          lineHeight={22}
-                          variant={isOwn ? "onPrimary" : "default"}
-                        >
-                          {seg.text}
-                        </ThemedText>
-                      ) : (
-                        <Image
-                          key={`e-${idx}`}
-                          source={{ uri: seg.src }}
-                          style={styles.bubbleEmojiImage}
-                          resizeMode="contain"
-                        />
-                      ),
-                    )
-                  : rawContent}
-              </ThemedText>
-            )}
-          </Pressable>
+            {messageContent}
+          </MenuView>
+        ) : (
+          messageContent
         )}
       </Animated.View>
-      {canShowMenu && (
+      {canShowMenu && !usesNativeMenu && (
         <FloatingActionMenu
           visible={menuVisible}
           anchor={menuAnchor}
@@ -747,7 +807,7 @@ export default function ChatScreen() {
     avatar?: string;
   }>();
   const navigation = useNavigation();
-  const { theme, colors } = useTheme();
+  const { theme, colors, isDark } = useTheme();
   const user = useAuthStore((state) => state.profile ?? state.user);
   const { t } = useTranslation();
 
@@ -1367,13 +1427,14 @@ export default function ChatScreen() {
           avatarUrl={avatarUrl}
           theme={theme}
           colors={colors}
+          isDark={isDark}
           animateEnter={animateEnter}
           onImagePress={handleImagePress}
           onRecall={handleRecallMessage}
         />
       );
     },
-    [user, counterpart, theme, colors, handleImagePress, handleRecallMessage],
+    [user, counterpart, theme, colors, isDark, handleImagePress, handleRecallMessage],
   );
 
   // key 必须稳定：用 Math.random() 兜底会让 id 缺失的消息在每次渲染时重挂，而列表是倒序追加的，用下标兜底的稳定性远好于随机值。
@@ -1646,6 +1707,12 @@ const styles = StyleSheet.create({
   },
   bubbleOriginOther: {
     transformOrigin: "0% 100%",
+  },
+  /** iOS 系统菜单宿主：保持气泡列原本的纵向排布，宽度不超过列宽 */
+  bubbleMenuHost: {
+    maxWidth: "100%",
+    flexDirection: "column",
+    gap: 4,
   },
   bubble: {
     paddingHorizontal: 14,

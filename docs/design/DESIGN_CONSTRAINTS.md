@@ -128,7 +128,7 @@
 | ✅ 错误 / 表单校验 | `#ef4444` → `theme.danger` | 已落地（2026-10-17） | `danger` |
 | 点赞 / 喜爱 | `#FF6B6B` | `CommentItem.tsx:390`、`CommentDetailMainComment.tsx:226` | `like` |
 | 官方 / 楼主标识 | `#12ADB3` | 4 个 comment 组件 | `official` |
-| 破坏性操作 | `#FF3B30` | `FloatingActionMenu.tsx:120` | `dangerFill` |
+| ~~破坏性操作~~ | ~~`#FF3B30`~~ | 已收敛（2027-01-02 长按菜单改原生样式）：iOS 用系统红 `#FF3B30` / `#FF453A`，Android 走 `theme.danger` | ✅ |
 | 次级灰字 | `#999999` | `settings/index.tsx:49`、`settings/push.tsx:80` | 用 `mutedForeground` |
 | 箭头 / 装饰灰 | `#C7C7CC` | `settings/index.tsx:53` | `iconMuted` |
 | 未选中 Tab | ~~`#666`~~ | 已改为 `mutedForeground`（2026-10-17） | ✅ 已修复 |
@@ -338,6 +338,8 @@ iOS 分组列表：section 间距 8，行 min 48 / 水平 16 / 垂直 14，右�
 
 **新消息进入动画（MUST）**：新到的消息用「尾角弹出」（`docs/design/chat-message-motion.html` 方案 B）—— 以贴头像那一侧的底角为原点（自己右下 / 对方左下，同气泡尾巴），气泡从 `scale 0.5` 弹到 `1` 并带一次约 5% 的回弹（`withSpring`，stiffness 320 / damping 18 / mass 0.7），同时 `opacity 0→1` 140ms；头像同步淡入、不参与缩放。参数统一放 `constants/motion.ts` 的 `CHAT_ENTER`；系统开启「减弱动态效果」时只保留 opacity 淡入。只给「本次新到」的行播（`freshMessageIdsRef` 标记，900ms 后自动摘除）：首屏缓存、刷新、翻历史、以及自己的乐观气泡落库换 id 时都不播，避免重挂时再弹一次。
 
+**长按菜单（MUST）**：长按气泡 / 图片弹出消息操作菜单。iOS 走系统 UIMenu（`@react-native-menu/menu` 的 `MenuView`，`shouldOpenOnLongPress` + `themeVariant` 跟随 `isDark`，动作挂在气泡列外层，点击/滚动仍由子视图正常接收）；Android 的 `MenuView` 会拦截全部触摸（挡住列表滚动和图片点击），所以保留 `FloatingActionMenu` 自绘 Material popup（见 §4.2）。两端动作一致：复制（有文本时）、撤回（自己未撤回的消息，`destructive`）。
+
 > 画布是 `background #f8f9fd`、对方气泡是 `card #ffffff`，两者对比度仅 1.05:1 —— 气泡边界主要靠「尾巴」和内容留白来读。若要进一步加强，只能加深聊天画布（如 `#eef1f7`），但这会偏离全局 `background`，需单独决策。
 
 ---
@@ -385,6 +387,7 @@ iOS 分组列表：section 间距 8，行 min 48 / 水平 16 / 垂直 14，右�
 | `Loading` | 首屏用骨架屏；分页用 `ListFooterLoadingComponent` | 全屏转圈超过 1 次/页 |
 | Toast | 居中、2s、单行短句 | 用 Toast 承载需要用户决策的信息 |
 | Confirm | 破坏性操作必须二次确认 | 用系统 `Alert`（主题不跟随） |
+| `FloatingActionMenu` | Android 专用（iOS 用系统 UIMenu）：Material popup——圆角 6 / 48 行 / ripple / elevation / `theme.card` 底，吸附锚点所在半屏一侧，上方放不下翻下方并钳进安全区 | 在 Android 上包 `@react-native-menu/menu` 的 `MenuView`（会吞掉子视图触摸）、给 Android 用 iOS 红 |
 
 ### 4.3 变体矩阵
 
