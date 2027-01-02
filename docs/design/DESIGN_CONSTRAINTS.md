@@ -336,6 +336,8 @@ iOS 分组列表：section 间距 8，行 min 48 / 水平 16 / 垂直 14，右�
 
 **气泡「尾巴」（MUST）**：朝向头像的那一角收成 `4` —— 自己收右下 `borderBottomRightRadius`，对方收左下 `borderBottomLeftRadius`。其余三角保持 18。这是气泡区别于普通圆角卡片的唯一形状特征；四角等圆时左右两侧读起来是两块一样的矩形，谁在说话只能靠位置判断。
 
+**新消息进入动画（MUST）**：新到的消息用「尾角弹出」（`docs/design/chat-message-motion.html` 方案 B）—— 以贴头像那一侧的底角为原点（自己右下 / 对方左下，同气泡尾巴），气泡从 `scale 0.5` 弹到 `1` 并带一次约 5% 的回弹（`withSpring`，stiffness 320 / damping 18 / mass 0.7），同时 `opacity 0→1` 140ms；头像同步淡入、不参与缩放。参数统一放 `constants/motion.ts` 的 `CHAT_ENTER`；系统开启「减弱动态效果」时只保留 opacity 淡入。只给「本次新到」的行播（`freshMessageIdsRef` 标记，900ms 后自动摘除）：首屏缓存、刷新、翻历史、以及自己的乐观气泡落库换 id 时都不播，避免重挂时再弹一次。
+
 > 画布是 `background #f8f9fd`、对方气泡是 `card #ffffff`，两者对比度仅 1.05:1 —— 气泡边界主要靠「尾巴」和内容留白来读。若要进一步加强，只能加深聊天画布（如 `#eef1f7`），但这会偏离全局 `background`，需单独决策。
 
 ---

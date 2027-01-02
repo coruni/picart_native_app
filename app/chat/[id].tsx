@@ -74,7 +74,14 @@ import {
   useReanimatedKeyboardAnimation,
   type KeyboardChatScrollViewProps,
 } from "react-native-keyboard-controller";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import { CHAT_ENTER } from "@/constants/motion";
 import {
   RichTextInput,
   type RichTextContentItem,
@@ -470,6 +477,7 @@ function MessageBubble({
   avatarUrl,
   theme,
   colors,
+  animateEnter,
   onImagePress,
   onRecall,
 }: {
@@ -478,10 +486,45 @@ function MessageBubble({
   avatarUrl?: string;
   theme: ReturnType<typeof useTheme>["theme"];
   colors: ReturnType<typeof useTheme>["colors"];
+  animateEnter?: boolean;
   onImagePress?: (urls: string[], index: number) => void;
   onRecall?: (messageId: string) => void;
 }) {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
+  const enter = useSharedValue(animateEnter ? 0 : 1);
+  const enterOpacity = useSharedValue(animateEnter ? 0 : 1);
+
+  // 新消息入场（尾角弹出）：只有本次新到的行会传 animateEnter，首屏 / 刷新 / 翻历史都不播
+  useEffect(() => {
+    if (!animateEnter) return;
+    if (reduceMotion) {
+      enter.value = 1;
+      enterOpacity.value = withTiming(1, CHAT_ENTER.reducedOpacity);
+      return;
+    }
+    enter.value = withSpring(1, CHAT_ENTER.spring);
+    enterOpacity.value = withTiming(1, CHAT_ENTER.opacity);
+  }, [animateEnter, reduceMotion, enter, enterOpacity]);
+
+  const bubbleEnterStyle = useAnimatedStyle(() => {
+    if (reduceMotion) return { opacity: enterOpacity.value };
+    return {
+      opacity: enterOpacity.value,
+      transform: [
+        {
+          scale:
+            CHAT_ENTER.scaleFrom +
+            enter.value * (1 - CHAT_ENTER.scaleFrom),
+        },
+      ],
+    };
+  });
+
+  const avatarEnterStyle = useAnimatedStyle(() => ({
+    opacity: enterOpacity.value,
+  }));
+
   const isRecalled = message.is_recalled;
   const payload = message.payload as PrivateMessagePayload | undefined;
   const imageUrls = resolveMessageImageUrls(payload);
@@ -578,14 +621,22 @@ function MessageBubble({
       ]}
     >
       {isOwn ? null : (
-        <View style={[styles.avatarContainer, styles.avatarContainerLeft]}>
+        <Animated.View
+          style={[
+            styles.avatarContainer,
+            styles.avatarContainerLeft,
+            avatarEnterStyle,
+          ]}
+        >
           <Avatar uri={avatarUrl} size={36} />
-        </View>
+        </Animated.View>
       )}
-      <View
+      <Animated.View
         style={[
           styles.bubbleColumn,
           isOwn ? styles.bubbleColumnOwn : styles.bubbleColumnOther,
+          isOwn ? styles.bubbleOriginOwn : styles.bubbleOriginOther,
+          bubbleEnterStyle,
         ]}
       >
         {imageUrls.length > 0 && (
@@ -670,7 +721,7 @@ function MessageBubble({
             )}
           </Pressable>
         )}
-      </View>
+      </Animated.View>
       {canShowMenu && (
         <FloatingActionMenu
           visible={menuVisible}
@@ -749,6 +800,17 @@ export default function ChatScreen() {
   const inputRef = useRef<RichTextInputRef>(null);
   const flatListRef = useRef<FlatList>(null);
   const mountedRef = useRef(true);
+
+  // 本次「新到」的消息 id：只有这些行播入场动画（首屏缓存、刷新、翻历史都不播）
+  const freshMessageIdsRef = useRef<Set<string>>(new Set());
+  const markMessageFresh = useCallback((messageId?: string | null) => {
+    if (!messageId) return;
+    freshMessageIdsRef.current.add(messageId);
+    // 动画播完就摘掉标记：列表回收重挂时不会再弹一次
+    setTimeout(() => {
+      freshMessageIdsRef.current.delete(messageId);
+    }, CHAT_ENTER.freshWindowMs);
+  }, []);
 
   const { bottom: safeBottom } = useSafeAreaInsets();
 
@@ -997,7 +1059,8 @@ export default function ChatScreen() {
           return updated;
         }
 
-        // Add new message
+        // Add new message（只有真新增的才播入场；换掉乐观气泡的 id 不算新增）
+        markMessageFresh(newMessage.id);
         return [newMessage, ...prev];
       });
 
@@ -1061,8 +1124,7 @@ export default function ChatScreen() {
       );
       messageSocketClient.off("connected", handleConnected);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, user?.id, fetchMessages]);
+  }, [id, user?.id, fetchMessages, markMessageFresh]);
 
   // Load emoji groups (cached first, then refresh from API).
   useEffect(() => {
@@ -1169,13 +1231,14 @@ export default function ChatScreen() {
     };
 
     // Add optimistic message immediately
+    markMessageFresh(pendingId);
     setMessages((prev) => [optimisticMsg, ...prev]);
 
     // 乐观消息先上屏，落库结果回来再整条替换
     void deliverMessage(pendingId, html);
 
     setSending(false);
-  }, [userId, sending, user, richContent, emojiGroups, deliverMessage]);
+  }, [userId, sending, user, richContent, emojiGroups, deliverMessage, markMessageFresh]);
 
   const keyboardIsVisible = useKeyboardState((s) => s.isVisible);
   useEffect(() => {
@@ -1295,6 +1358,8 @@ export default function ChatScreen() {
         isOwn ? user?.avatar : counterpart?.avatar,
         "large",
       );
+      const animateEnter =
+        msg.id != null && freshMessageIdsRef.current.has(String(msg.id));
       return (
         <MessageBubble
           message={msg}
@@ -1302,6 +1367,7 @@ export default function ChatScreen() {
           avatarUrl={avatarUrl}
           theme={theme}
           colors={colors}
+          animateEnter={animateEnter}
           onImagePress={handleImagePress}
           onRecall={handleRecallMessage}
         />
@@ -1573,6 +1639,13 @@ const styles = StyleSheet.create({
   },
   bubbleColumnOther: {
     alignItems: "flex-start",
+  },
+  /** 「尾角弹出」的缩放原点：贴头像那一侧的底角（同气泡尾巴） */
+  bubbleOriginOwn: {
+    transformOrigin: "100% 100%",
+  },
+  bubbleOriginOther: {
+    transformOrigin: "0% 100%",
   },
   bubble: {
     paddingHorizontal: 14,
