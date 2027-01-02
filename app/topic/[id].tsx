@@ -191,7 +191,7 @@ const TopicArticleList = React.memo(function TopicArticleList({
       data={articles}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
-      removeClippedSubviews
+      removeClippedSubviews={false}
       initialNumToRender={6}
       maxToRenderPerBatch={6}
       windowSize={10}

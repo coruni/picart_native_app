@@ -136,15 +136,12 @@ export default function PrivacySettingsScreen() {
         setSavingKey(null);
       }
     },
-    [config, persistToStore, t],
+    [config, persistToStore],
   );
 
   return (
     <SettingsScreen contentStyle={{ paddingTop: 16 }}>
-      <SettingsSection
-        title={t("privacySettingPage.sectionTitle")}
-        footer={t("privacySettingPage.footer")}
-      >
+      <SettingsSection title={t("privacySettingPage.sectionTitle")}>
         {PRIVACY_KEYS.map((key, index) => (
           <SettingsSwitchRow
             key={key}

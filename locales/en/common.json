@@ -309,14 +309,14 @@
   "settingsPage": {
     "title": "Settings",
     "appFallbackName": "Staring",
-    "groupAccount": "Account",
+    "groupAccount": "Account & Privacy",
     "groupNotification": "Notifications",
     "groupGeneral": "General",
-    "groupAbout": "About",
+    "groupAbout": "Help & About",
     "accountManagement": "Account Management",
     "shippingAddress": "Shipping Address",
     "inAppNotification": "In-App Notifications",
-    "pushSettings": "Push Settings",
+    "pushSettings": "Push Notifications",
     "privacySettings": "Privacy Settings",
     "blockedUsers": "Blocked Users",
     "widgets": "Widgets",
@@ -327,7 +327,7 @@
     "about": "About {{name}}",
     "clearCache": "Clear Cache",
     "cacheSize": "212MB",
-    "cacheSizeUnknown": "Calculating...",
+    "cacheSizeUnknown": "Calculating…",
     "cacheSizeEmpty": "0 B",
     "clearCacheTitle": "Clear cache?",
     "clearCacheMessage": "This will free up space used by images and temporary files. Your login will not be affected.",
@@ -473,13 +473,10 @@
   "widgetSettingPage": {
     "title": "Widgets",
     "enable": "Enable home screen widget",
-    "enableHint": "Add a widget to your home screen to see the latest content",
     "showHistory": "Show browsing history",
-    "showHistoryHint": "Display recently viewed content in the widget",
     "statusSection": "Status",
     "statusLabel": "Widget support",
-    "statusValue": "Coming soon",
-    "footer": "Widgets are in development. Configuration will be available once released."
+    "statusValue": "Coming soon"
   },
   "feedbackPage": {
     "title": "Feedback",
@@ -542,19 +539,18 @@
   "systemSettingsPage": {
     "title": "System Settings",
     "language": "Language",
-    "languageAuto": "Auto (Follow System)",
+    "languageAuto": "System default",
     "appearance": "Appearance",
-    "appearanceAuto": "Auto (Follow System)",
+    "appearanceAuto": "System default",
     "appearanceLight": "Light",
     "appearanceDark": "Dark",
     "translation": "Translation",
-    "autoTranslate": "Auto-translate recommended content",
-    "autoTranslateHint": "Automatically translate content into your current language"
+    "autoTranslate": "Auto-translate recommended content"
   },
   "notificationSettingPage": {
     "title": "In-App Notifications",
     "sectionTitle": "Notification Types",
-    "footer": "Turning one off stops the corresponding in-app notifications. Security notices are not affected.",
+    "footer": "Account security alerts are unaffected.",
     "saveFailed": "Failed to save settings, please try again later",
     "enableSystemNotification": "Receive system notifications",
     "enableCommentNotification": "Receive comment notifications",
@@ -569,17 +565,17 @@
     "enablePushNotification": "Receive push notifications"
   },
   "pushSettingPage": {
-    "title": "Push Settings",
+    "title": "Push Notifications",
     "sectionTitle": "Push Types",
     "pushComment": "Comments on me",
     "pushLike": "Likes on me",
     "pushFollow": "New followers",
     "pushRecommend": "Recommended content",
     "pushFollowing": "People I follow",
-    "hint": "Push notifications apply to this device only. Turning one off stops the corresponding in-app notifications.",
+    "hint": "Applies to this device only.",
     "channelName": "Default",
     "systemSectionTitle": "System Notifications",
-    "systemFooter": "Notification permission is controlled by the OS. When off, in-app messages still arrive but no banners are shown.",
+    "systemFooter": "You can still read messages in the app when system notifications are off.",
     "permissionLabel": "Notification permission",
     "permissionGranted": "On",
     "permissionDenied": "Off",
@@ -600,7 +596,6 @@
   "privacySettingPage": {
     "title": "Privacy Settings",
     "sectionTitle": "Visibility",
-    "footer": "When enabled, the item is hidden from others but still visible to you.",
     "saveFailed": "Failed to save settings, please try again later",
     "hideFavorites": "Hide my favorites",
     "hideComments": "Hide my comments",
@@ -860,18 +855,16 @@
     "stats": "{{posts}} posts / {{followers}} followers"
   },
   "privacyGate": {
-    "title": "Privacy Policy and Terms",
-    "intro": "We only collect what a feature needs, and we never sell your personal information. Please read and accept the following before you continue.",
-    "pointAccount": "Account: phone number or email, nickname and avatar you provide.",
-    "pointDevice": "Device: a randomly generated install identifier, device model and OS version, used to keep you signed in and to diagnose crashes.",
-    "pointPermission": "Permissions: camera, photos and notifications are requested only when you use the related feature, and you can revoke them in system settings.",
+    "title": "Welcome to Staring",
+    "intro": "Please review the terms and privacy policy. We use your phone number or email to manage your account, and an installation ID and device information to keep you signed in and troubleshoot issues.",
+    "permissions": "We ask for camera, photo and notification access only when needed. You can decline these requests.",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
     "agree": "Agree and continue",
     "disagree": "Disagree",
-    "disagreeTitle": "Cannot continue",
-    "disagreeMessage": "You cannot use this app without accepting the privacy policy. You may reopen it later and choose to agree.",
-    "exit": "Exit app",
-    "back": "Go back",
-    "iosHint": "Please close the app manually",
+    "declinedTitle": "You declined",
+    "declinedMessage": "Online services are off. You can still read both documents here or review your choice later.",
+    "review": "Review my choice",
     "close": "Close"
   }
 }

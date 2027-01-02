@@ -4,7 +4,7 @@ import imagePlaceholder from "@/assets/images/placeholder/photo-default.png";
 import { useTheme } from "@/hooks/useTheme";
 import { Image, ImageProps } from "expo-image";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 type AsyncImageProps = Omit<ImageProps, "placeholder"> & {
   placeholder?: ImageProps["placeholder"];
@@ -97,7 +97,7 @@ function ImageSkeleton() {
   );
 }
 
-const AsyncImage: React.FC<AsyncImageProps> = ({
+const ImageRequest: React.FC<AsyncImageProps> = ({
   placeholder = imagePlaceholder,
   errorImage = imageError,
   showLoading = true,
@@ -112,7 +112,8 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
   onError,
   ...rest
 }) => {
-  const [failedKey, setFailedKey] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  const [retried, setRetried] = useState(false);
   const [loadingKey, setLoadingKey] = useState<string>();
   const loadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -120,7 +121,18 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
   const loadingImage = placeholder === imagePlaceholder ? imageLoading : placeholder;
   const imageSource = stabilizeSource(hasSource ? source : placeholder ?? errorImage);
   const sourceKey = getImageSourceKey(imageSource) ?? undefined;
-  const hasError = hasSource && !!sourceKey && failedKey === sourceKey;
+  const retryPending = failed && !retried && /^https?:\/\//i.test(sourceKey ?? "");
+  const hasError = hasSource && failed && !retryPending;
+
+  // 同一张网络图片最多重试一次。切换图片或离开列表时取消等待。
+  useEffect(() => {
+    if (!retryPending) return;
+    const timer = setTimeout(() => {
+      setFailed(false);
+      setRetried(true);
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [retryPending]);
   // 会话内已加载过：跳过骨架、跳过淡入，直接显示（滚动回收复用时最常见）
   const hasLoadedSource = sourceKey
     ? loadedImageSourceKeys.has(sourceKey)
@@ -139,7 +151,7 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
 
   const handleLoadStart = useCallback(() => {
     clearLoadingTimer();
-    setFailedKey(undefined);
+    setFailed(false);
     setLoadingKey(undefined);
     if (!needsOverlay) return;
 
@@ -155,7 +167,7 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
       loadedImageSourceKeys.add(sourceKey);
       pruneLoadedKeys();
     }
-    setFailedKey(undefined);
+    setFailed(false);
     setLoadingKey(undefined);
   }, [clearLoadingTimer, hasSource, sourceKey]);
 
@@ -163,21 +175,22 @@ const AsyncImage: React.FC<AsyncImageProps> = ({
     clearLoadingTimer();
     if (sourceKey) loadedImageSourceKeys.delete(sourceKey);
     setLoadingKey(undefined);
-    setFailedKey(sourceKey);
+    setFailed(true);
   }, [clearLoadingTimer, sourceKey]);
 
   useEffect(() => clearLoadingTimer, [clearLoadingTimer]);
 
   const resolvedTransition =
     transition ??
-    (hasLoadedSource
-      ? undefined
+    (Platform.OS === "android" || hasLoadedSource
+      ? 0
       : { duration: 200, effect: "cross-dissolve" as const });
 
   return (
     <View style={[style, styles.container]}>
       <Image
         {...rest}
+        key={retried ? "retry" : "initial"}
         source={imageSource}
         contentFit={!hasSource && placeholder === imagePlaceholder ? "contain" : rest.contentFit}
         placeholder={showLoading && hasSource ? loadingImage : undefined}
@@ -236,4 +249,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default AsyncImage;
+// 列表复用时隔离不同图片的定时器、失败状态和原生回调。
+export default function AsyncImage(props: AsyncImageProps) {
+  return <ImageRequest key={getImageSourceKey(props.source)} {...props} />;
+}

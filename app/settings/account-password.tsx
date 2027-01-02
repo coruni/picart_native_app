@@ -130,7 +130,7 @@ export default function AccountPasswordScreen() {
           ) : null}
           <Button
             label={t("accountSettingPage.submit")}
-            size="lg"
+            size="md"
             fullWidth
             loading={submitting}
             onPress={() => {

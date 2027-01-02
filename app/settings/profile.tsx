@@ -89,7 +89,7 @@ export default function ShippingAddressScreen() {
             />
             <Button
               label={t("infoManagementPage.address.submit")}
-              size="lg"
+              size="md"
               fullWidth
               loading={submittingAddress}
               onPress={() => {

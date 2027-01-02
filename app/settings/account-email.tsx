@@ -180,7 +180,7 @@ export default function AccountEmailScreen() {
           ) : null}
           <Button
             label={t("accountSettingPage.emailActions.confirm")}
-            size="lg"
+            size="md"
             fullWidth
             loading={submitting}
             onPress={() => {

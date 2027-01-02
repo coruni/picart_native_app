@@ -560,7 +560,7 @@ export default function AccountVerifyScreen() {
               ? t("accountSettingPage.certify.resubmit")
               : t("accountSettingPage.certify.submit")
           }
-          size="lg"
+          size="md"
           fullWidth
           loading={submitting}
           disabled={uploading}

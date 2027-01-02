@@ -72,7 +72,6 @@ export default function SystemSettingsScreen() {
       <SettingsSection title={t("systemSettingsPage.translation")}>
         <SettingsSwitchRow
           label={t("systemSettingsPage.autoTranslate")}
-          hint={t("systemSettingsPage.autoTranslateHint")}
           checked={autoTranslate}
           onCheckedChange={setAutoTranslate}
         />

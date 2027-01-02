@@ -82,7 +82,7 @@ export default function AccountSettingsScreen() {
         setSavingWatermark(false);
       }
     },
-    [watermarkEnabled, t],
+    [watermarkEnabled],
   );
 
   const accountRows: { key: string; label: string; onPress: () => void }[] = [

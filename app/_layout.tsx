@@ -1,6 +1,7 @@
 import { initializeApiClient } from "@/api";
 import { primeEmojiCache } from "@/components/comment/CommentComposerModal/emojiCache";
 import PrivacyConsentGate from "@/components/legal/PrivacyConsentGate";
+import StartupSplash from "@/components/ui/StartupSplash";
 import ThemedIcon from "@/components/ui/ThemedIcon";
 import { ConfirmProvider } from "@/hooks/useConfirm";
 import { useMessageSocket } from "@/hooks/useMessageSocket";
@@ -90,6 +91,7 @@ function ConsentedApp() {
   const hydrateSettings = useSettingsStore((s) => s.hydrate);
   const fetchConfig = useConfigStore((s) => s.fetchConfig);
   const [appReady, setAppReady] = useState(false);
+  const [feedReady, setFeedReady] = useState(false);
 
   useMessageSocket();
   usePushNotifications(appReady);
@@ -129,14 +131,14 @@ function ConsentedApp() {
     let cancelled = false;
 
     void (async () => {
-      // 启动图只等首页：配置、分类、圈子 feed 都挪到隐藏启动图之后继续跑，并给首页 feed 加超时兜底，避免弱网下一直停在启动图上。
+      // 首页预取与动画并行，弱网或失败时由首页展示骨架屏。
       await Promise.race([
-        prefetchHomeFeed(),
+        Promise.resolve().then(() => prefetchHomeFeed()).catch(() => undefined),
         new Promise((resolve) => setTimeout(resolve, SPLASH_WAIT_TIMEOUT_MS)),
       ]);
 
       if (cancelled) return;
-      await SplashScreen.hideAsync();
+      setFeedReady(true);
 
       // 首帧之后再占用 JS 线程与网络：表情缓存是一次文件读 + 一次请求，打开表情面板时也会自行预热，这里只是预热，可以晚一点。
       // InteractionManager 在 RN 0.85 已废弃，空闲调度换 requestIdleCallback（RN 全局注入，有原生实现）
@@ -157,11 +159,7 @@ function ConsentedApp() {
     };
   }, [appReady, fetchConfig]);
 
-  if (!appReady) {
-    return null;
-  }
-
-  return (
+  const content = appReady ? (
     <KeyboardProvider>
       <BottomSheetModalProvider>
         <ToastProvider>
@@ -367,6 +365,13 @@ function ConsentedApp() {
         </ToastProvider>
       </BottomSheetModalProvider>
     </KeyboardProvider>
+  ) : null;
+
+  return (
+    <>
+      {content}
+      <StartupSplash ready={feedReady} />
+    </>
   );
 }
 

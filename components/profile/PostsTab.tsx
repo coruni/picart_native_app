@@ -151,7 +151,7 @@ export default function PostsTab({
       alwaysBounceVertical={false}
       maxToRenderPerBatch={10}
       windowSize={10}
-      removeClippedSubviews
+      removeClippedSubviews={false}
       ListEmptyComponent={
         !initialLoading ? (
           <View style={styles.emptyWrap}>

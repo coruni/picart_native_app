@@ -159,22 +159,22 @@ export default function SettingsScreenPage() {
     {
       key: "account",
       title: t("settingsPage.groupAccount"),
-      rows: ["account", "profile", "blocked"],
+      rows: ["account", "profile", "privacy", "blocked"],
     },
     {
       key: "notification",
       title: t("settingsPage.groupNotification"),
-      rows: ["notification", "push", "privacy"],
+      rows: ["notification", "push"],
     },
     {
       key: "general",
       title: t("settingsPage.groupGeneral"),
-      rows: ["system", "widget", "cache", "update", "feedback"],
+      rows: ["system", "widget", "cache", "update"],
     },
     {
       key: "about",
       title: t("settingsPage.groupAbout"),
-      rows: ["community", "privacyPolicy", "about"],
+      rows: ["feedback", "community", "privacyPolicy", "about"],
     },
   ];
 
@@ -214,9 +214,12 @@ export default function SettingsScreenPage() {
               key={rowKey}
               label={rowMeta[rowKey].label}
               value={rowMeta[rowKey].value}
-              chevron
+              chevron={rowKey !== "cache" && rowKey !== "update"}
               showBorder={hasNextRow(group.rows.length, index)}
-              disabled={rowKey === "cache" && clearing}
+              disabled={
+                (rowKey === "cache" && clearing) ||
+                (rowKey === "update" && checkingUpdate)
+              }
               onPress={handlers[rowKey]}
             />
           ))}

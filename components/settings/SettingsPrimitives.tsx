@@ -62,6 +62,7 @@ export function SettingsSection({
         <ThemedText
           size={13}
           color={theme.mutedForeground}
+          accessibilityRole="header"
           style={styles.sectionTitle}
         >
           {title}
@@ -156,6 +157,7 @@ export function SettingsRow({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityValue={value ? { text: value } : undefined}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         rowStyle,

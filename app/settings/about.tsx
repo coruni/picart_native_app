@@ -15,7 +15,7 @@ import * as Linking from "expo-linking";
 import { useNavigation } from "expo-router";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const CURRENT_VERSION = Constants.expoConfig?.version ?? "1.0.0";
@@ -102,6 +102,12 @@ export default function AboutSettingsScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.brand}>
+        <Image
+          accessible={false}
+          source={require("@/assets/images/staring-logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
         <ThemedText size={22} fontWeight="700">
           {appName}
         </ThemedText>
@@ -164,6 +170,7 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: 32,
   },
+  logo: { width: 96, height: 96 },
   brand: {
     alignItems: "center",
     gap: 6,

@@ -179,7 +179,7 @@ const ArticleList = React.memo(function ArticleList({
       data={articles}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
-      removeClippedSubviews
+      removeClippedSubviews={false}
       initialNumToRender={6}
       maxToRenderPerBatch={6}
       windowSize={10}

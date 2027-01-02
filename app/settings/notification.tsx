@@ -149,7 +149,7 @@ export default function NotificationSettingsScreen() {
         setSavingKey(null);
       }
     },
-    [config, persistToStore, t],
+    [config, persistToStore],
   );
 
   return (

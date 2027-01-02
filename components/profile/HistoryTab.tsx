@@ -359,7 +359,7 @@ export default function HistoryTab({
       alwaysBounceVertical={false}
       maxToRenderPerBatch={10}
       windowSize={10}
-      removeClippedSubviews
+      removeClippedSubviews={false}
       ListEmptyComponent={
         initialLoading ? <CommentCardSkeletonList count={5} /> : (
           <View style={styles.emptyWrap}>

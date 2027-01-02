@@ -373,7 +373,7 @@ export default function ActivityScreen() {
       }
       maxToRenderPerBatch={10}
       windowSize={10}
-      removeClippedSubviews
+      removeClippedSubviews={false}
       ListEmptyComponent={
         <View style={styles.emptyWrap}>
           <ThemedText size={14} color={theme.secondary}>

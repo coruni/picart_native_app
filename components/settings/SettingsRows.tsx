@@ -84,7 +84,7 @@ export function SettingsActionArea({ children }: { children: ReactNode }) {
   return <View style={styles.actionArea}>{children}</View>;
 }
 
-/** 设置页唯一的彩色操作：主色 8% 底 + 主色字，52 高 / 圆角 26 */
+/** 设置页唯一的彩色操作：主色 8% 底 + 主色字，与设置表单的中号按钮对齐 */
 export function SettingsLogoutButton({
   label,
   loading = false,
@@ -113,7 +113,7 @@ export function SettingsLogoutButton({
       {loading ? (
         <ActivityIndicator size="small" color={colors.primary} />
       ) : (
-        <ThemedText size={16} fontWeight="600" color={theme.primary}>
+        <ThemedText size={14} fontWeight="600" color={theme.primary}>
           {label}
         </ThemedText>
       )}
@@ -128,9 +128,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   logout: {
-    minHeight: 52,
+    minHeight: 44,
     marginHorizontal: 16,
-    borderRadius: 26,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -103,7 +103,7 @@ export default function FeedbackSettingsScreen() {
             />
             <Button
               label={t("feedbackPage.sendByMail")}
-              size="lg"
+              size="md"
               fullWidth
               onPress={handleMailto}
             />

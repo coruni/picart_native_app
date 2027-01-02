@@ -193,7 +193,7 @@ export default function HomeScreen() {
       }
       maxToRenderPerBatch={10}
       windowSize={10}
-      removeClippedSubviews
+      removeClippedSubviews={false}
       ListHeaderComponent={
         <View style={{ paddingHorizontal: 16 }}>
           <HomeBanner refreshSignal={refreshSignal} />

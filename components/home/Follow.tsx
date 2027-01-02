@@ -171,7 +171,7 @@ export default function FollowScreen() {
       }
       maxToRenderPerBatch={10}
       windowSize={10}
-      removeClippedSubviews
+      removeClippedSubviews={false}
       ListHeaderComponent={listHeader}
       ListEmptyComponent={
         !initialLoading ? (
