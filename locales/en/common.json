@@ -573,7 +573,6 @@
     "pushFollow": "New followers",
     "pushRecommend": "Recommended content",
     "pushFollowing": "People I follow",
-    "hint": "Applies to this device only.",
     "channelName": "Default",
     "systemSectionTitle": "System Notifications",
     "systemFooter": "You can still read messages in the app when system notifications are off.",

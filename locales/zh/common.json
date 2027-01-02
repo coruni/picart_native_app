@@ -573,7 +573,6 @@
     "pushFollow": "关注我",
     "pushRecommend": "推荐内容",
     "pushFollowing": "关注的人",
-    "hint": "仅对当前设备生效。",
     "channelName": "默认通知",
     "systemSectionTitle": "系统通知",
     "systemFooter": "关闭系统通知后，仍可在应用内查看消息。",

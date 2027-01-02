@@ -8,7 +8,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { ensureLoggedInForAction } from "@/lib/authGate";
 import { getImageUrl } from "@/lib/image";
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
-import Forward01Icon from "@hugeicons/core-free-icons/Forward01Icon";
+import Share01Icon from "@hugeicons/core-free-icons/Share01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon";
 import {
@@ -758,7 +758,7 @@ export default function TopicLayout() {
             </Animated.View>
 
             <Pressable onPress={handleShare} hitSlop={8} style={styles.navIcon}>
-              <HugeIcon icon={Forward01Icon} size={24} color="white" />
+              <HugeIcon icon={Share01Icon} size={22} color="white" />
             </Pressable>
           </View>
         </View>

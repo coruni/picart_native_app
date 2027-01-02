@@ -874,12 +874,14 @@ export default function PublishScreen() {
         ) : (
           <>
         <View style={styles.editorArea}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              dismissKeyboardBeforeSheet();
-              sectionSheetRef.current?.present();
-            }}
+          {/* 固定在上方，底部留白让滚动内容贴上来时不会紧挨着选择版区 */}
+          <View style={styles.topOptions}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                dismissKeyboardBeforeSheet();
+                sectionSheetRef.current?.present();
+              }}
             style={[styles.optionRow, styles.sectionRow, { backgroundColor: theme.muted }]}
           >
             {selectedSection?.avatar ? (
@@ -961,6 +963,7 @@ export default function PublishScreen() {
               ) : null}
             </View>
           ) : null}
+          </View>
 
           <KeyboardAvoidingView
             style={styles.flex}
@@ -1414,9 +1417,12 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: PAGE_PADDING,
   },
+  topOptions: {
+    paddingBottom: 16,
+  },
   editorContent: {
     flexGrow: 1,
-    paddingTop: 16,
+    paddingTop: 0,
     paddingBottom: 16,
     gap: 20,
   },

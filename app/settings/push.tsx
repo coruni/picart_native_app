@@ -1,7 +1,6 @@
 import {
   SettingsScreen,
   SettingsSection,
-  SettingsRow,
 } from "@/components/settings/SettingsPrimitives";
 import {
   hasNextRow,
@@ -12,10 +11,8 @@ import {
   refreshPushStatus,
   requestPushPermission,
   registerPushToken,
-  type PushPermissionState,
 } from "@/lib/push";
 import { PushSettingKey, useSettingsStore } from "@/store/settingsStore";
-import Clipboard from "@react-native-clipboard/clipboard";
 import { useNavigation } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,17 +26,6 @@ const PUSH_KEYS: PushSettingKey[] = [
   "pushFollowing",
 ];
 
-function permissionKey(state: PushPermissionState) {
-  switch (state) {
-    case "granted":
-      return "pushSettingPage.permissionGranted";
-    case "denied":
-      return "pushSettingPage.permissionDenied";
-    default:
-      return "pushSettingPage.permissionUndetermined";
-  }
-}
-
 export default function PushSettingsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation();
@@ -47,7 +33,7 @@ export default function PushSettingsScreen() {
   const push = useSettingsStore((s) => s.push);
   const setPushSetting = useSettingsStore((s) => s.setPushSetting);
 
-  const { permission, token, error, syncing } = usePushStatus();
+  const { permission, syncing } = usePushStatus();
   const requesting = useRef(false);
   const pendingSettings = useRef<{ key?: PushSettingKey } | null>(null);
 
@@ -98,58 +84,9 @@ export default function PushSettingsScreen() {
     }
   }, [openSystemSettings, setPushSetting]);
 
-  const handlePermissionPress = () => {
-    if (permission === "granted") {
-      void openSystemSettings();
-    } else {
-      void enableNotifications();
-    }
-  };
-
-  const handleCopyToken = useCallback(() => {
-    if (!token) return;
-    Clipboard.setString(token);
-  }, [token]);
-
   return (
     <SettingsScreen contentStyle={{ paddingTop: 16 }}>
-      <SettingsSection
-        title={t("pushSettingPage.systemSectionTitle")}
-        footer={t("pushSettingPage.systemFooter")}
-      >
-        <SettingsRow
-          label={t("pushSettingPage.permissionLabel")}
-          value={t(permissionKey(permission))}
-          chevron
-          showBorder={hasNextRow(3, 0)}
-          disabled={syncing}
-          onPress={handlePermissionPress}
-        />
-        <SettingsRow
-          label={t("pushSettingPage.tokenLabel")}
-          value={token ? `${token.slice(0, 16)}…` : t("pushSettingPage.tokenEmpty")}
-          showBorder={hasNextRow(3, 1)}
-          disabled={!token}
-          onPress={handleCopyToken}
-        />
-        <SettingsRow
-          label={t("pushSettingPage.refreshToken")}
-          value={syncing ? t("pushSettingPage.refreshing") : undefined}
-          disabled={syncing}
-          onPress={() => void enableNotifications()}
-        />
-      </SettingsSection>
-
-      {error ? (
-        <SettingsSection title={t("pushSettingPage.lastError")}>
-          <SettingsRow label={error} />
-        </SettingsSection>
-      ) : null}
-
-      <SettingsSection
-        title={t("pushSettingPage.sectionTitle")}
-        footer={t("pushSettingPage.hint")}
-      >
+      <SettingsSection title={t("pushSettingPage.sectionTitle")}>
         {PUSH_KEYS.map((key, index) => (
           <SettingsSwitchRow
             key={key}
